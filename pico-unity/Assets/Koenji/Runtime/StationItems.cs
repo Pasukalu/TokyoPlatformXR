@@ -159,7 +159,7 @@ namespace Koenji
             held = p.t; item = p; PhysicsMode(p, false); p.collider.enabled = false;
             Sound("sfx_paper_rustle", held.position, .45f);
             Hint(Title(held.name) + (input.hand
-                ? L("  /  食指捏合使用 · 腕边「放下」", "  /  人差し指で使う・手首の「置く」", "  /  Index pinch: Use · Wrist DROP")
+                ? L("  /  捏合空处使用 · 菜单「放下」", "  /  人差し指で使う・手首の「置く」", "  /  Pinch empty space to use · Menu to drop")
                 : L("  /  点击使用 · 握把/G 放下", "  /  選択で使う・グリップで置く", "  /  Select: Use · Grip/G: Drop")));
         }
         public void Drop()
@@ -195,14 +195,16 @@ namespace Koenji
             Quaternion q = input.grip;
             if (item.can) q *= Quaternion.Euler(-10, 0, 0);
             else if (held.name != "Item_Flashlight") q *= Quaternion.Euler(-69, 180, 0);
-            held.SetPositionAndRotation(at, q);
+            float follow=input.hand?1f-Mathf.Exp(-24f*Time.unscaledDeltaTime):1f;
+            if ((at-held.position).sqrMagnitude>.18f) follow=1f;
+            held.SetPositionAndRotation(Vector3.Lerp(held.position,at,follow),Quaternion.Slerp(held.rotation,q,follow));
         }
         Collider Pick(Ray ray, ref Vector3 dot)
         {
-            // Pure hand-tracking direct proximity grab: reach out within 30 cm to interact naturally!
-            if (input.hand && (input.rightTracked || input.leftTracked))
+            // Near grab only with tracked thumb and index. A distant large collider must not steal the ray.
+            if (input.hand && input.nearValid)
             {
-                Collider near = null; float nearD = 0.34f;
+                Collider near = null; float nearD = .115f;
                 foreach (var kv in interactive)
                 {
                     var c = kv.Value;
@@ -212,7 +214,7 @@ namespace Koenji
                 }
                 if (near) { dot = near.bounds.center; return near; }
             }
-            float max = 3.2f;
+            float max = 4.5f;
             if (Physics.Raycast(ray, out var wall, max, Solid, QueryTriggerInteraction.Ignore)) max = wall.distance + .29f;
             int n = Physics.SphereCastNonAlloc(ray, input.hand ? .075f : .038f, hits, max, 1 << 8, QueryTriggerInteraction.Collide);
             Collider best = null; float score = 99;
@@ -220,6 +222,7 @@ namespace Koenji
             {
                 var h = hits[i]; var c = h.collider;
                 float x = h.distance + Vector3.Cross(c.bounds.center - ray.origin, ray.direction).magnitude * .47f;
+                if(h.distance>3.2f && (!post || c!=post.center && c!=post.waves && c!=post.wheels)) continue;
                 if (x >= score || h.distance < .015f) continue;
                 score = x; best = c; dot = ray.GetPoint(h.distance + .018f);
             }
@@ -351,8 +354,8 @@ namespace Koenji
                 case "Btn_Language": CycleLanguage(); Hint(Title(n)); break;
                 case "Btn_Comfort": CycleQuality(); break;
                 case "EchoRing": TouchEchoRing(); break;
-                case "TideSea": if(post) post.Press(-1); break;
-                case "TideRail": if(post) post.Press(1); break;
+                case "TideSea": PressPost(-1); break;
+                case "TideRail": PressPost(1); break;
                 default: ToggleMenu(); break;
             }
         }

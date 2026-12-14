@@ -353,7 +353,7 @@ namespace Koenji
                 if (t >= transitLength)
                 {
                     cross = -1; wave = night = disk = 0; t = -1; rate = 1; age = 0; front = 0; frontOpened = false;
-                    ApplyEra(!crossFrom);
+                    ApplyEra(!crossFrom); Save();
                     Hint((future ? "2126" : "2026") + "    /    " + Goals(), 4.5f);
                 }
             }

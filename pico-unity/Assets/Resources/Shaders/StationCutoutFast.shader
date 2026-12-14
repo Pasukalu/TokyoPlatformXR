@@ -1,5 +1,5 @@
 // V5.1 fast foliage shader (Comfort/Auto/Balanced/Custom-fast only; High/Cinematic keeps StationCutout full).
-// Alpha-tested, one texture sample, simple light + SH ambient + fog + V4Resolve. No AlphaToMask, no PBR maps, no wind.
+// Vertex diffuse + leaf transmission, one alpha sample; the full High shader is unchanged.
 // Probe evidence: disabling cutout on 2126 raised 44 -> 90 FPS (GPU 22 -> 10.6 ms); this path targets that cost.
 Shader "TokyoPlatform/Astra02/CutoutFast"
 {
@@ -41,7 +41,7 @@ Shader "TokyoPlatform/Astra02/CutoutFast"
             {
                 float4 pos:SV_POSITION;
                 float2 uv:TEXCOORD0;
-                float3 wn:TEXCOORD1;
+                half3 diffuse:TEXCOORD1;
                 half4 color:COLOR;
                 UNITY_FOG_COORDS(2)
                 UNITY_VERTEX_OUTPUT_STEREO
@@ -51,8 +51,11 @@ Shader "TokyoPlatform/Astra02/CutoutFast"
                 V o; UNITY_SETUP_INSTANCE_ID(v); UNITY_INITIALIZE_OUTPUT(V, o); UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
                 o.pos = UnityObjectToClipPos(v.vertex);
                 o.uv = TRANSFORM_TEX(v.uv, _MainTex);
-                o.wn = UnityObjectToWorldNormal(v.normal);
-                o.color = v.color;
+                half3 n=UnityObjectToWorldNormal(v.normal);
+                half sun=dot(n,_WorldSpaceLightPos0.xyz);
+                half3 transmission=saturate(-sun)*half3(.095,.152,.044)*step(_Cull,.5);
+                o.diffuse=(ShadeSH9(half4(n,1))+_LightColor0.rgb*(.22+.78*saturate(sun)+transmission))*(_EraGain*.78);
+                o.color=half4(_UseVertexColor>.5?GammaToLinearSpace(v.color.rgb):half3(1,1,1),1);
                 UNITY_TRANSFER_FOG(o, o.pos);
                 return o;
             }
@@ -60,11 +63,8 @@ Shader "TokyoPlatform/Astra02/CutoutFast"
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
                 half4 c = tex2D(_MainTex, i.uv) * _Color;
-                if (_UseVertexColor > .5) c.rgb *= GammaToLinearSpace(i.color.rgb);
                 clip(c.a - _Cutoff);
-                float3 n = normalize(i.wn);
-                float ndl = saturate(dot(n, _WorldSpaceLightPos0.xyz)) * .78 + .22;
-                float3 lit = c.rgb * (_LightColor0.rgb * ndl + ShadeSH9(half4(n, 1))) * _EraGain * .78;
+                half3 lit=c.rgb*i.color.rgb*i.diffuse;
                 lit = V4Resolve(lit, _TPSun.w, _TPEvent.x);
                 fixed4 o = fixed4(lit, c.a);
                 UNITY_APPLY_FOG(i.fogCoord, o);

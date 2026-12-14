@@ -132,6 +132,13 @@ namespace Koenji.Editor
         }
         [MenuItem("高円寺/4  生成本地 Android APK")]
         public static void Apk()=>Build(false);
+        public static void ApkV55(){
+            buildVersion="5.5.0"; buildCode=550; buildApkName="Koenji-XR-V5.5.apk";
+            if (!AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/TidePost.prefab")
+                || !AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Resources/Brand/Reunion55.png"))
+                throw new Exception("Missing V5.5 Tide assets");
+            Build(false);
+        }
         [MenuItem("高円寺/6 生成 V5.4 潮汐邮局 APK（独立版本）")]
         public static void ApkV54(){
             if(!AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/TidePost.prefab"))throw new Exception("缺少 TidePost.prefab，请先运行 TideAtelier.Bind");

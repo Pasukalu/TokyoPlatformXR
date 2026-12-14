@@ -42,10 +42,22 @@ public class TidePost : MonoBehaviour {
     public bool delivered, rail;
     private float beat, pressed=-9f, clock;
     private int row=-1, language, lastPage=-1;
-    private bool listening;
+    private bool listening, suspended;
+    public float Beat => beat;
+    public bool Ready => listening && Time.time-pressed>=.26f;
+    public void Restore(int step, bool express, float elapsed) {
+        page=step; rail=express; delivered=false; pressed=-9f;
+        float min=step==10?21f:step>=8?13.6f:step==7?6.8f:0f;
+        float max=step>=8?21f:step==7?13.6f:step==6?6.8f:3f;
+        beat=Mathf.Clamp(elapsed,min,max);
+        listening=false; suspended=true;
+        if(step>=6 && step<10) {
+            music.clip=score[6]; music.time=Mathf.Min(beat,Mathf.Max(0,music.clip.length-.05f));
+        }
+    }
     // The player writes a reply by choosing one of the two acoustic keys.
     public void Press(int key) {
-        if (!listening || page==0 || Time.time-pressed<.38f) return;
+        if (!Ready || page==0) return;
         if (page==3 && key==0 || page!=3 && key!=0) return;
         if (page>=6 && page<10) return;
         pressed=Time.time;
@@ -64,24 +76,31 @@ public class TidePost : MonoBehaviour {
         Pose(page,beat,rail,language);
     }
     public void Cancel() {
-        page=1; beat=0; music.Stop(); foley.Stop();
+        page=1; beat=0; delivered=false; suspended=false; music.Stop(); foley.Stop();
         pressed=-9f; listening=false;
         Pose(1,0,false,language);
     }
-    public void Drive(bool here,bool unlocked,int lang,float dist,float song,float fx) {
+    public void Drive(bool here,bool unlocked,int lang,float dist,float song,float fx,bool pause=false) {
         bool visible=here && dist<23f;
-        if (!visible || !unlocked || dist>6f) {
-            if (page>=2) Cancel();
+        if(!unlocked && page>=2) Cancel();
+        bool freeze=pause || !visible || dist>6f;
+        if (freeze!=suspended) {
+            suspended=freeze;
+            if (freeze) { music.Pause(); foley.Pause(); }
+            else {
+                music.UnPause(); foley.UnPause();
+                if(page>=6 && page<10 && !music.isPlaying) music.Play();
+            }
         }
         if (cabinet.gameObject.activeSelf!=visible) cabinet.gameObject.SetActive(visible);
-        listening=visible && dist<4.5f && unlocked;
-        if (!visible) { if(center.enabled) center.enabled=false; return; }
+        listening=visible && dist<=4.5f && unlocked && !pause;
+        if (!visible) { center.enabled=waves.enabled=wheels.enabled=false; lastPage=-1; return; }
         language=lang;
         if (page<2) page=unlocked?1:0;
         if (dist>6f && lastPage==page && row==lang*11+page) return;
         music.volume=song*.78f; foley.volume=fx;
-        if (page>=2) beat+=Mathf.Min(Time.deltaTime,.1f);
-        if (page>=6) {
+        if (!suspended && page>=2) beat+=Mathf.Min(Time.deltaTime,.1f);
+        if (!suspended && page>=6) {
             if (page==6 && beat>=6.8f) {
                 page=7; foley.PlayOneShot(score[rail?5:4],.94f);
             }

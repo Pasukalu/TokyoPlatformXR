@@ -5,7 +5,7 @@ Shader "Pasukalu/Canopy" {
   _EraGain("Era",Float)=1
  }
  SubShader {
-  Tags { "Queue"="Geometry+42" "RenderType"="Opaque" }
+  Tags { "Queue"="AlphaTest" "RenderType"="TransparentCutout" }
   Pass {
    Tags{"LightMode"="ForwardBase"}
    Cull Back ZWrite On
@@ -36,7 +36,8 @@ Shader "Pasukalu/Canopy" {
    half4 frag(v2f i):SV_Target {
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
     half4 a=tex2D(_MainTex,i.uv);
-    half3 base=lerp(half3(.39,.44,.23),a.rgb,saturate(a.a*1.9));
+    clip(a.a-.34h);
+    half3 base=a.rgb;
     half4 c=half4(V4Resolve(i.lit*base,_TPSun.w,_TPEvent.x),1);
     UNITY_APPLY_FOG(i.fogCoord,c);return c;
    }

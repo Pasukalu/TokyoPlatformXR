@@ -68,11 +68,14 @@ float4 frag(Vary i):SV_Target
         float2 hit=(cell+.24+.52*float2(hs,TPNoise(cell+7.7)))/1.9;
         slope+=.058*TPRing(p-hit,life,.29)*rain*(1.-smoothstep(.32,.82,life));
     }
-    slope*=1.-.83*smoothstep(6.,27.,dist);
+    float shore=deep?0.:1.-smoothstep(.015,.175,margin);
+    slope*=(1.-.83*smoothstep(6.,27.,dist))*(1.-.73*shore);
     float3 n=normalize(float3(-slope.x,1.,slope.y));
     float3 r=reflect(-v,n);
     float3 transmission=refract(-v,n,.7502);
-    float waterZ=deep?.74:clamp(.011+margin*.29,.008,.108);
+    // Deeper toward the flooded rail bed, shallower beside the platform wall.
+    float channel=smoothstep(4.19,5.82,loc.x);
+    float waterZ=deep?lerp(.26,.82,channel):clamp(.011+margin*.29,.008,.108);
     float opticalPath=waterZ/max(.12,-transmission.y);
     float q=(_OpticalQuality>.5 && _TPFast<.5)?1.:0.;
     float2 hitFloor=w.xz+transmission.xz*opticalPath;
@@ -94,7 +97,7 @@ float4 frag(Vary i):SV_Target
             bed*=1.-.72*Minnow(hitFloor,t*.37+4.,float2(-1.19,11.8),.116);
         }
     }
-    bed=lerp(waterLight,bed,extinction)*dim;
+    bed=lerp(waterLight,bed,extinction)*dim*(1.-.19*shore);
     float tr=(3.52-w.y)/max(.025,r.y);
     float2 roof=w.xz+tr*r.xz;
     float coverage=(1.-smoothstep(3.23,3.6,abs(roof.x)))*(1.-smoothstep(30.3,32.1,abs(roof.y)))*smoothstep(.005,.056,r.y);
@@ -119,6 +122,7 @@ float4 frag(Vary i):SV_Target
     reflected+=float3(1.,.90,.752)*exp2(540.*(sun-1.))*(1.-coverage)*3.2*(1.-rain);
     reflected*=dim*(1.+.135*cine);
     float fresnel=.024+.957*pow(1.-saturate(dot(n,v)),4.7);
+    fresnel*=1.-.33*shore;
     float a=deep?.965:saturate(.235+.83*fresnel+waterZ*.78);
     // Compensate transparent film so the hardware blend contributes exactly F of the reflected ray.
     float3 result=lerp(bed,reflected,saturate(fresnel/a));

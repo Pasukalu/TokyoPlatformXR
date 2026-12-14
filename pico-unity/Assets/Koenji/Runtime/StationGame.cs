@@ -143,8 +143,7 @@ namespace Koenji
         GameObject echoRing;
         TidePost post;
         int tideReply;
-        string tideHintKey = "";
-        float tideHintAt;
+        int tideHintKey=-1;
         int tideTest, tideTestStep;
         float tideTestAt;
         bool tideTestDone;
@@ -155,7 +154,7 @@ namespace Koenji
         public bool EchoRingHeard => echoRingHeard;
         public bool EndingActive => endingActive;
         public int EndingVariant => endingVariant;
-        public bool EchoSaved => PlayerPrefs.GetInt(Pref + "echoRingHeard", 0) != 0;
+        public bool EchoSaved => store.GetInt(Pref + "echoRingHeard", 0) != 0;
         public void CheckEra(int era)
         {
             bool f = era == 2126;
@@ -186,7 +185,7 @@ namespace Koenji
             if (echoRing) echoRing.SetActive(true);
             if (board != null) { board.HideStart(); board.ShowMenuChip(true); }
             tutorialStep=-1;
-            if (post) { post.Cancel(); post.Drive(true,true,lang,1.8f,.8f,.8f); }
+            if(post) { post.Cancel(); post.Drive(true,true,lang,1.8f,.8f,.8f); }
             TouchEchoRing();
             Debug.Log("V5ECHO CHECK invoked ringName=" + (echoRing ? echoRing.name : "null"));
         }
@@ -199,10 +198,10 @@ namespace Koenji
             Debug.Log("V5ECHO CHECK closed seen=" + endingSeen + " heard=" + echoRingHeard + " saved=" + EchoSaved);
         }
         int volMaster = 4, volAmbient = 4, volSfx = 4, volPa = 4;
-        float dwell, down, originRetry, noticeUntil, strideAccum, flashAlpha, photoCountdown;
+        float dwell, originRetry, noticeUntil, strideAccum, flashAlpha, photoCountdown;
         int lastCountdownSec;
         string lastKey = "", info = "";
-        bool downLock, tracking;
+        bool tracking;
         float seatOffset;
 
         static Vector3 Flat(Vector3 d) => Vector3.ProjectOnPlane(d, Vector3.up).normalized;
@@ -211,57 +210,58 @@ namespace Koenji
 
         int Read(string key, int init = 0)
         {
-            if (PlayerPrefs.HasKey(Pref + key)) return PlayerPrefs.GetInt(Pref + key, init);
-            if (PlayerPrefs.HasKey(LegacyPref2 + key)) return PlayerPrefs.GetInt(LegacyPref2 + key, init);
-            if (PlayerPrefs.HasKey(LegacyPref1 + key)) return PlayerPrefs.GetInt(LegacyPref1 + key, init);
+            if (store.HasKey(Pref + key)) return store.GetInt(Pref + key, init);
+            if (store.HasKey(LegacyPref2 + key)) return store.GetInt(LegacyPref2 + key, init);
+            if (store.HasKey(LegacyPref1 + key)) return store.GetInt(LegacyPref1 + key, init);
             return init;
         }
         float ReadFloat(string key, float init = 0f)
         {
-            if (PlayerPrefs.HasKey(Pref + key)) return PlayerPrefs.GetFloat(Pref + key, init);
-            if (PlayerPrefs.HasKey(LegacyPref2 + key)) return PlayerPrefs.GetFloat(LegacyPref2 + key, init);
+            if (store.HasKey(Pref + key)) return store.GetFloat(Pref + key, init);
+            if (store.HasKey(LegacyPref2 + key)) return store.GetFloat(LegacyPref2 + key, init);
             return init;
         }
         void Save()
         {
-#if UNITY_EDITOR
-            if (Application.isBatchMode) return;
-#endif
-            PlayerPrefs.SetInt(Pref + "quick", quick ? 1 : 0); PlayerPrefs.SetInt(Pref + "snap", snap ? 1 : 0);
-            PlayerPrefs.SetInt(Pref + "lang", lang); PlayerPrefs.SetInt(Pref + "speed", speed);
-            PlayerPrefs.SetInt(Pref + "quality", high ? 1 : 0); PlayerPrefs.SetInt(Pref + "weather", weather);
-            PlayerPrefs.SetInt(Pref + "qualityMode", qualityMode);
-            PlayerPrefs.SetInt(Pref + "tutorialDone", tutorialDone ? 1 : 0);
-            PlayerPrefs.SetInt(Pref + "endingSeen", endingSeen ? 1 : 0);
-            PlayerPrefs.SetInt(Pref + "mode", playMode);
-            PlayerPrefs.SetInt(Pref + "vMaster", volMaster); PlayerPrefs.SetInt(Pref + "vAmb", volAmbient);
-            PlayerPrefs.SetInt(Pref + "vSfx", volSfx); PlayerPrefs.SetInt(Pref + "vPa", volPa);
-            PlayerPrefs.SetInt(Pref + "memory", memories); PlayerPrefs.SetInt(Pref + "return", recycled);
-            PlayerPrefs.SetInt(Pref + "photos", photosTaken);
-            PlayerPrefs.SetInt(Pref + "saveVer", 5);
+            if (!started || atStartGate || store==null) return;
+            if (!Crossing && !chair && Head && Clear(EyeFloor)) {
+                lastSaveX=EyeFloor.x; lastSaveZ=EyeFloor.z; lastSaveYaw=Head.eulerAngles.y; lastSaveEra=future?2126:2026;
+            }
+            store.SetInt(Pref + "quick", quick ? 1 : 0); store.SetInt(Pref + "snap", snap ? 1 : 0);
+            store.SetInt(Pref + "lang", lang); store.SetInt(Pref + "speed", speed);
+            store.SetInt(Pref + "quality", high ? 1 : 0); store.SetInt(Pref + "weather", weather);
+            store.SetInt(Pref + "qualityMode", qualityMode);
+            store.SetInt(Pref + "tutorialDone", tutorialDone ? 1 : 0);
+            store.SetInt(Pref + "endingSeen", endingSeen ? 1 : 0);
+            store.SetInt(Pref + "mode", playMode);
+            store.SetInt(Pref + "vMaster", volMaster); store.SetInt(Pref + "vAmb", volAmbient);
+            store.SetInt(Pref + "vSfx", volSfx); store.SetInt(Pref + "vPa", volPa);
+            store.SetInt(Pref + "memory", memories); store.SetInt(Pref + "return", recycled);
+            store.SetInt(Pref + "photos", photosTaken);
+            store.SetInt(Pref + "saveVer", 6);
             bool anySave = started || tutorialDone || memories != 0 || photosTaken != 0 || endingSeen;
-            PlayerPrefs.SetInt(Pref + "hasSave", anySave ? 1 : 0);
-            PlayerPrefs.SetInt(Pref + "leftHanded", leftHanded ? 1 : 0);
-            PlayerPrefs.SetInt(Pref + "seated", seatedMode ? 1 : 0);
-            PlayerPrefs.SetInt(Pref + "subtitles", subtitles ? 1 : 0);
-            PlayerPrefs.SetInt(Pref + "largeText", largeText ? 1 : 0);
-            PlayerPrefs.SetInt(Pref + "guidance", guidanceMode);
-            PlayerPrefs.SetInt(Pref + "diag", diagOn ? 1 : 0);
-            PlayerPrefs.SetFloat(Pref + "heightTrim", heightTrim);
-            PlayerPrefs.SetInt(Pref + "resumeEra", lastSaveEra);
-            PlayerPrefs.SetFloat(Pref + "resumeX", lastSaveX);
-            PlayerPrefs.SetFloat(Pref + "resumeZ", lastSaveZ);
-            PlayerPrefs.SetFloat(Pref + "resumeYaw", lastSaveYaw);
-            PlayerPrefs.SetFloat(Pref + "customScale", customScale);
-            PlayerPrefs.SetInt(Pref + "customShadow", customShadow);
-            PlayerPrefs.SetInt(Pref + "customMsaa", customMsaa);
-            PlayerPrefs.SetInt(Pref + "customBeams", customBeams);
-            PlayerPrefs.SetInt(Pref + "customWater", customWater);
-            PlayerPrefs.SetInt(Pref + "customFfr", customFfr);
-            PlayerPrefs.SetInt(Pref + "customFast", customFast);
-            PlayerPrefs.SetInt(Pref + "tideReply", tideReply);
-            PlayerPrefs.SetInt(Pref + "echoRingHeard", echoRingHeard ? 1 : 0);
-            PlayerPrefs.Save();
+            store.SetInt(Pref + "hasSave", anySave ? 1 : 0);
+            store.SetInt(Pref + "leftHanded", leftHanded ? 1 : 0);
+            store.SetInt(Pref + "seated", seatedMode ? 1 : 0);
+            store.SetInt(Pref + "subtitles", subtitles ? 1 : 0);
+            store.SetInt(Pref + "largeText", largeText ? 1 : 0);
+            store.SetInt(Pref + "guidance", guidanceMode);
+            store.SetInt(Pref + "diag", diagOn ? 1 : 0);
+            store.SetFloat(Pref + "heightTrim", heightTrim);
+            store.SetInt(Pref + "resumeEra", lastSaveEra);
+            store.SetFloat(Pref + "resumeX", lastSaveX);
+            store.SetFloat(Pref + "resumeZ", lastSaveZ);
+            store.SetFloat(Pref + "resumeYaw", lastSaveYaw);
+            store.SetFloat(Pref + "customScale", customScale);
+            store.SetInt(Pref + "customShadow", customShadow);
+            store.SetInt(Pref + "customMsaa", customMsaa);
+            store.SetInt(Pref + "customBeams", customBeams);
+            store.SetInt(Pref + "customWater", customWater);
+            store.SetInt(Pref + "customFfr", customFfr);
+            store.SetInt(Pref + "customFast", customFast);
+            store.SetInt(Pref + "tideReply", tideReply);
+            store.SetInt(Pref + "echoRingHeard", echoRingHeard ? 1 : 0);
+            CommitJourney(anySave);
         }
         void LoadSettings()
         {
@@ -280,7 +280,7 @@ namespace Koenji
             volPa = Mathf.Clamp(Read("vPa", 4), 0, 5);
             photosTaken = Read("photos", 0);
             int m = Read("memory");
-            if (!PlayerPrefs.HasKey(Pref + "memory") && !PlayerPrefs.HasKey(LegacyPref2 + "memory") && PlayerPrefs.HasKey(LegacyPref1 + "memory"))
+            if (!store.HasKey(Pref + "memory") && !store.HasKey(LegacyPref2 + "memory") && store.HasKey(LegacyPref1 + "memory"))
             {
                 int mig = 0;
                 if ((m & 1) != 0) mig |= 1;
@@ -310,6 +310,7 @@ namespace Koenji
             customFast = Read("customFast", 1) > 0 ? 1 : 0;
             tideReply = Mathf.Clamp(Read("tideReply",0),0,2);
             echoRingHeard = Read("echoRingHeard", 0) != 0;
+            LoadChapter();
             AudioListener.volume = 1f;
         }
 
@@ -345,11 +346,13 @@ namespace Koenji
         }
         void Start()
         {
+            OpenJourney();
             LoadSettings();
             bool skipStart = false, autoStart = false;
             bool startIn2126 = false;
             string probe = "";
 #if UNITY_ANDROID && !UNITY_EDITOR
+            if (store.Isolated) {
             int lq = LaunchInt("v5quality");
             if (lq >= 0) qualityMode = Mathf.Clamp(lq, 0, 4);
             if (LaunchInt("v5skiptutorial") == 1) tutorialDone = true;
@@ -376,6 +379,7 @@ namespace Koenji
             probe = LaunchStr("v5probe");
             int cutD = LaunchInt("v5cut"); if (cutD >= 0) cullCutoutDist = cutD;
             tideTest = LaunchInt("v5tide");
+            }
 #endif
             perfRefresh = forceRefresh > 0 ? forceRefresh : DetectRefreshRate();
             autoRefresh = perfRefresh; perfBudget = 1000f / perfRefresh;
@@ -403,6 +407,7 @@ namespace Koenji
             if (!string.IsNullOrEmpty(probe)) ApplyPerfProbe(probe);
             perfProbe = !string.IsNullOrEmpty(probe);
             testWalkFlipAt = Time.unscaledTime + 7f; testTransitAt = Time.unscaledTime + 12f; testTransitLogAt = Time.unscaledTime + 8f;
+            if (tideTest>0 && store.Isolated) { tutorialDone=true; skipStart=true; }
             if (tideTest > 0) tideTestAt = Time.unscaledTime + 8f;
             // Branded boot / continue gate. Tests and perf runs can bypass via SkipStartGate or launch extras.
             BuildEchoRing();
@@ -442,10 +447,11 @@ namespace Koenji
         void OnApplicationPause(bool paused)
         {
             if (board == null) return;
+            appPaused=paused && !Application.isBatchMode; CancelPointer();
             if (paused) Save();
             else
             {
-                ConfigureTracking(); down = 0; dwell = 0; menuDwell = skipDwell = 0f; startDwell = 0f;
+                ConfigureTracking(); dwell = 0; menuDwell = skipDwell = 0f; startDwell = 0f;
                 originRetry = Time.time + 1f;
                 if (started && !atStartGate) Hint(L("已恢复旅程  ·  手部丢失时请抬起双手，或用视线打开右上菜单", "旅を再開  ·  手が見えない時は両手を上げるか、右上メニューを視線で", "Journey resumed  ·  raise hands if tracking drops, or gaze at the top-right MENU"), 4f);
                 Debug.Log("V5RESUME app pause=false era=" + (future ? 2126 : 2026));
@@ -453,6 +459,8 @@ namespace Koenji
         }
         void OnApplicationFocus(bool focused)
         {
+            // Unattended editor players never receive window focus.
+            focusLost=!focused && !Application.isBatchMode; CancelPointer();
             if (!focused && board != null && started) Save();
         }
         void OnApplicationQuit()
@@ -555,6 +563,10 @@ namespace Koenji
             var cm = channelPlane ? channelPlane.GetComponent<Renderer>().sharedMaterial : null;
             if (pm) pm.SetFloat("_OpticalQuality", opt);
             if (cm) cm.SetFloat("_OpticalQuality", opt);
+            // Sample sloping surface detail more densely without supersampling the eye buffers.
+            if(aggregate) aggregate.anisoLevel=qHigh?8:4;
+            if(scuffs) scuffs.anisoLevel=qHigh?8:4;
+            if(moss) moss.anisoLevel=qHigh?4:2;
             GatherSunbeams();
             if (sunbeams != null)
             {
@@ -693,6 +705,7 @@ namespace Koenji
             perfLogs++;
             int draws = 0, tris = 0, verts = 0;
             try { if (recDraw.Valid) draws = (int)recDraw.LastValue; if (recTri.Valid) tris = (int)recTri.LastValue; if (recVert.Valid) verts = (int)recVert.LastValue; } catch (Exception) { }
+            Debug.Log("V55METRIC texturesMB="+(Texture.currentTextureMemory/1048576UL)+" mips="+QualitySettings.globalTextureMipmapLimit+" dynamic="+view.allowDynamicResolution+" viewport="+XRSettings.renderViewportScale+" anisotropy="+QualitySettings.anisotropicFiltering+" focus="+Application.isFocused+" stage="+(post?post.page:0));
             Debug.Log("V5PERF n=" + perfLogs + " mode=" + qualityMode + "(" + QualityName() + ") fps=" + fps.ToString("0.0") + " refresh=" + perfRefresh.ToString("0") + " budgetMs=" + perfBudget.ToString("0.00") + " avgMs=" + avg.ToString("0.00") + " p50Ms=" + p50.ToString("0.00") + " p95Ms=" + p95.ToString("0.00") + " p99Ms=" + p99.ToString("0.00") + " maxMs=" + perfMax.ToString("0.0") + " frames=" + perfFrames + " drops=" + perfDrops + " late=" + perfLate + " hitch=" + perfHitches + " severe=" + perfSevere + " dropPct=" + dropPct.ToString("0.0") + " cpuMs=" + cpu.ToString("0.00") + " gpuMs=" + gpu.ToString("0.00") + " mainMs=" + main.ToString("0.00") + " renderMs=" + render.ToString("0.00") + " scale=" + XRSettings.eyeTextureResolutionScale.ToString("0.00") + " eye=" + XRSettings.eyeTextureWidth + "x" + XRSettings.eyeTextureHeight + " ffr=" + FoveationName() + " shadowM=" + QualitySettings.shadowDistance.ToString("0") + " aa=" + QualitySettings.antiAliasing + " hand=" + ((input.hand || input.handTrackingActive) ? "on" : "off") + " handLost=" + (input.handLost ? "1" : "0") + " gc=" + GC.CollectionCount(0) + " memMB=" + lastMem + " draw=" + draws + " tris=" + tris + " verts=" + verts + " grove=" + GroveShown + " beams=" + EnabledBeams() + "/" + (sunbeams != null ? sunbeams.Length : 0) + " tutorial=" + tutorialStep + " future=" + (future ? 2126 : 2026) + " gate=" + (atStartGate ? 1 : 0));
             perfFrames = 0; perfElapsed = 0f; perfMin = 999f; perfMax = 0f; perfDrops = perfLate = perfHitches = perfSevere = 0; perfCpu = perfGpu = perfMain = perfRender = 0f; perfCpuN = 0;
         }
@@ -795,10 +808,11 @@ namespace Koenji
         }
         void ToggleMenu()
         {
+            CancelPointer(); objectiveCache="";
             warpArmed = photo = false; dwell = 0; lastKey = "";
             menuDwell = skipDwell = 0f;
             board.Open(!MenuOpen);
-            if (MenuOpen) { RefreshMenu(); board.ShowMenuChip(false); board.SetGaze(0, 0); }
+            if (MenuOpen) { tutorialShownStep=-99; RefreshMenu(); board.ShowMenuChip(false); board.SetGaze(0, 0); }
             else if (!endingActive) board.ShowMenuChip(true);
         }
         public void StartPhotoTimer()
@@ -816,7 +830,7 @@ namespace Koenji
             if (on)
             {
                 board.Open(false);
-                Hint(L("35mm 摄影模式：食指捏合/扳机/P 立即快门 · 低头或菜单键退出", "35mm 撮影モード：ピンチ/トリガーで撮影・下向きで終了", "35mm Photo Mode: Pinch/Trigger/P to Snap · Look down to exit"), 4.2f);
+                Hint(L("35mm 摄影模式：食指捏合/扳机/P 立即快门 · 右上菜单退出", "35mm 撮影モード：ピンチ/トリガーで撮影・右上のメニューで終了", "35mm Photo Mode: Pinch/Trigger/P to Snap · Top-right MENU to exit"), 4.2f);
             }
         }
         public void SnapPhotograph()
@@ -907,9 +921,9 @@ namespace Koenji
                         "[ECHO 3/5  2126 — THE REWILDED STATION]\n\nA century after the 14.65s eclipse, Kōenji is held by ferns, trees, moss and shallow water.\nThe canopy reflects in pools; koi drift beneath.\n\n- Carry the Torch and KOENJI PASS from 2026 to wake the rusted vending machine and the century capsule.\n- Visit the north wind-chime, the mossy capsule and the Tide Post.");
                 case 3:
                     return L(
-                        "【残响 4/5  不用手柄也能完成旅程】\n\n- 选择 / 抓取 / 使用 / 传送：瞄准后「食指+拇指」轻捏；靠近物品 34cm 内也可直接抓取\n- 菜单：抬起非惯用手，用惯用手食指捏合腕边「菜单」；右上「菜单」、终端、手柄菜单键也可\n- 移动：看向地面橙色光环捏合传送，或手柄/WASD\n- 转向 / 放下：腕边「← →」「放下」；支持单手、坐姿与视线备用",
-                        "【残響 4/5  コントローラなしでも旅は完結】\n\n- 決定・つかむ・使う・移動：狙って「親指＋人差し指」ピンチ。34cm以内なら直接つかめます\n- メニュー：利き手でない手を上げ、利き手の人差し指で手首の「メニュー」をピンチ。右上「メニュー」・端末・メニューボタンでも可\n- 移動：床のオレンジの輪をピンチでテレポート。スティック/WASDも可\n- 旋回・置く：手首の「← →」「置く」。片手・坐姿・視線メニューにも対応",
-                        "[ECHO 4/5  COMPLETE THE JOURNEY WITHOUT CONTROLLERS]\n\n- Select / Grab / Use / Teleport: aim and pinch Thumb+Index; reach within 34 cm to grab directly\n- Menu: raise your non-dominant hand and pinch its wrist MENU with your dominant index; top-right MENU, terminal and controller Menu also work\n- Move: pinch the orange floor ring to teleport, or use stick/WASD\n- Turn / Drop: wrist ← → and DROP; one-hand, seated and gaze fallbacks supported");
+                        "【残响 4/5  单手指南】\n\n指向按钮，光点变青时捏合，松开确认。移开取消。\n右上「菜单」可轻捏，也可让头朝向它停留。\n捏合地面传送。快捷菜单可转向、放下物品和手动保存。\n集齐十枚后，从「潮汐邮局」查看进度、重听或改选。",
+                        "【残響 4/5  片手ガイド】\n\n青い印でピンチ、離して決定。外すと取消。\n右上のメニューは顔を向けて待っても開きます。\n床で移動。メニューで旋回、置く、保存。\n十個集めたら潮汐郵便局で再生・再選択。",
+                        "[4/5  ONE HAND]\n\nAim for teal. Pinch and release. Move off to cancel.\nPinch MENU at top right or turn your head towards it and wait.\nPinch floor to travel. Turn, drop or save from Quick Menu.\nGather ten Echoes to replay either reply at the Tide Post.");
                 default:
                     return L(
                         "05     三日月澪  /  アオイ\n\n澪在最后一班车开走后，把站门的钥匙和一张单程票留给百年后的旅人。\n\nアオイ录下潮声，也录下列车。你想让澪听见哪一种？\n\n2126 年 · 潮汐邮局",
@@ -988,15 +1002,21 @@ namespace Koenji
             string helpText = customEditor
                 ? L("选择任意项循环调整；阴影/分辨率/AA/光束/水体/FFR 均实时生效；「完成并返回」保留设置", "項目を選択して循環調整。影・解像度・AA・光束・水面・FFRは即時反映。「完了して戻る」で保存", "Select an item to cycle it; shadows, scale, AA, beams, water and FFR apply live. Done keeps your settings.")
                 : L("食指捏合：选择/抓取/使用 · 腕边菜单：转向/放下 · 看右上「菜单」或腕边「菜单」打开 · 地面捏合传送", "人差し指ピンチ：決定/つかむ/使う · 手首メニュー：旋回/置く · 右上か手首の「メニュー」 · 床ピンチで移動", "Index pinch: Select/Grab/Use · Wrist strip: Turn/Drop · Top-right or wrist MENU · Pinch floor to teleport");
-            board.Paint(menuTab, future, MemoryCount, recycled, TabNames(), PageLabels(),
-                MemoryCol(false), MemoryCol(true), CodexBody(), L("百年残响", "百年の残響", "ECHOES OF A CENTURY"), goalText, helpText, codexPage);
-            board.SetUtilityText(L("教学", "教学", "TUTORIAL"), L("重置", "リセット", "RESET"));
+            if(menuTab>=5) {
+                goalText=menuTab==6?TideGoal():Goals();
+                helpText=menuTab==6?L("已归档","保存済み","Archived")+"   "+((archivedRoutes&1)!=0?"● ":"○ ")+L("潮声","波音","Tide")+"     "+((archivedRoutes&2)!=0?"● ":"○ ")+L("列车","電車","Train")
+                    :L("指向后捏合，松开确认。移开取消。上方标签可直接进入设置。","狙ってピンチ、離して決定。外すと取消。設定は上のタブへ。","Aim, pinch and release. Move off to cancel. Use the tabs above for settings.");
+            }
+            board.SetArchive(archivedRoutes!=0);
+            board.Paint(menuTab, future, MemoryCount, recycled, TabNames(), menuTab>=5?Shortcuts():PageLabels(),
+                MemoryCol(false), MemoryCol(true), CodexBody(), menuTab==6?L("潮汐邮局","潮汐郵便局","TIDE POST"):menuTab==5?L("快捷菜单","クイックメニュー","QUICK MENU"):L("百年残响", "百年の残響", "ECHOES OF A CENTURY"), goalText, helpText, codexPage);
+            board.SetUtilityText(L("快捷", "クイック", "QUICK"), L("重置", "リセット", "RESET"));
         }
 
         public void Command(int i)
         {
             Sound("sfx_ui_click", Head.position, .55f);
-            if (i == 14) { customEditor = false; board.Open(false); StartTutorial(true); return; }
+            if (i == 14) { OpenQuick(); return; }
             if (i == 15)
             {
                 customEditor = false;
@@ -1009,6 +1029,7 @@ namespace Koenji
                 return;
             }
             if (i >= 0 && i <= 4) { customEditor = false; menuTab = i; RefreshMenu(); return; }
+            if(menuTab>=5) { QuickCommand(i==16?0:i-4); return; }
             int slot = i==16 ? 0 : i-4; // 4 is the fifth navigation tab.
             if (customEditor)
             {
@@ -1110,7 +1131,7 @@ namespace Koenji
         }
 #if UNITY_EDITOR
         public void CheckHide() { photo = true; noticeUntil = 0; board.Caption("", false); board.Cursor(false, default, false, 0); board.SetPhotoOverlay(false, "", 0); }
-        public void CheckPanel(int tab = 0) { menuTab = tab; if (!MenuOpen) ToggleMenu(); else RefreshMenu(); }
+        public void CheckPanel(int tab = 0) => ShowPanel(tab);
         public void CheckLong() { quick = false; photo = false; }
         public void CheckTrainAt(float cycleSec) { railClock = cycleSec; ResetTrainCues(); TickAtmosphere(.05f); }
         public void CheckTutorialSet(int s) { tutorialStep = s; tutorialShownStep = -99; tutorialStepAt = Time.unscaledTime; tutorialShownAt = Time.unscaledTime; if (s == 3) tutorialStartYaw = Head.eulerAngles.y; }
@@ -1166,7 +1187,7 @@ namespace Koenji
             if (Clear(p) && Place(p))
             {
                 float dy = Mathf.DeltaAngle(Head.eulerAngles.y, resumeYaw);
-                rig.RotateAround(Head.position, Vector3.up, dy);
+                if(!tracking) rig.RotateAround(Head.position, Vector3.up, dy);
                 lastFoot = EyeFloor;
             }
             else Home();
@@ -1207,7 +1228,7 @@ namespace Koenji
             if (choice == 0)
             {
                 if (firstRun) { playMode = 0; StartTutorial(false); }
-                else { ApplyResume(); Hint(L("欢迎回来，拾响者  ·  继续百年残响的旅程", "おかえりなさい、響き守  ·  百年の残響の続きへ", "Welcome back, Echo Keeper  ·  continue the century of echoes"), 5f); }
+                else { ApplyResume(); ResumeGuide(); Hint(L("欢迎回来，拾响者  ·  继续百年残响的旅程", "おかえりなさい、響き守  ·  百年の残響の続きへ", "Welcome back, Echo Keeper  ·  continue the century of echoes"), 5f); }
             }
             else
             {
@@ -1215,6 +1236,7 @@ namespace Koenji
                 if (firstRun) { SkipTutorial(false); Hint(L("已跳过新手引导  ·  目标在左上角；随时可从菜单「教学」重玩", "ガイドを省略しました  ·  目標は左上。メニュー「チュートリアル」で再体験可能", "Guide skipped  ·  goal top-left; replay anytime from Tutorial in the menu"), 6f); }
                 else StartTutorial(true);
             }
+            if(store.Recovered) Hint(L("已加载可用记录，请核对进度","利用可能な記録を復元しました","Check progress after recovery"),6);
             Save();
             Debug.Log("V5START choice=" + choice + " firstRun=" + (firstRun ? "1" : "0") + " era=" + (future ? 2126 : 2026) + " memories=" + MemoryCount);
         }
@@ -1234,9 +1256,12 @@ namespace Koenji
             }
             int choice = board.StartPoint(input.ray);
             if (choice != startHover) { startHover = choice; startDwell = 0f; board.SetStartHover(choice, 0f); }
-            if (choice >= 0 && input.gaze) startDwell += dt;
+            bool confirm=ReleasedOn(choice<0?"":choice==0?"begin":"alternate");
+            board.Cursor(true,input.ray.GetPoint(Mathf.Max(.2f,Vector3.Distance(Head.position,board.StartWorld))),choice>=0,startDwell/.95f,click.Pressed);
+            if(handVis) handVis.Render(input,false,choice>=0,false,false,input.ray.GetPoint(1.5f),"");
+            if (choice >= 0 && input.gaze && !input.handLost) startDwell += dt;
             else if (!input.gaze) startDwell = 0f;
-            if (choice >= 0 && (input.select || (input.gaze && startDwell > .95f))) { ChooseStart(choice); return; }
+            if (choice >= 0 && (confirm || (input.gaze && startDwell > .95f))) { ChooseStart(choice); return; }
             board.SetStartHover(startHover, startDwell / .95f);
         }
         void TickFastCulling(bool force)
@@ -1344,42 +1369,28 @@ namespace Koenji
             echoRing=Instantiate(prefab,new Vector3(-1.90f,.04f,4.6f),Quaternion.Euler(0,180,0),world);
             echoRing.name="EchoRing";
             post=echoRing.GetComponent<TidePost>();
+            if(savedPage>=2) post.Restore(savedPage,savedRail,savedBeat);
             interactive["EchoRing"]=post.center;
             interactive["TideSea"]=post.waves;
             interactive["TideRail"]=post.wheels;
             echoRing.SetActive(false);
         }
+        bool PostPlaying => future && post && post.page>=6 && post.page<10 && Vector3.Distance(EyeFloor,post.transform.position)<=6f;
         void TickEchoRing(float dt)
         {
             if (!post) return;
             bool available=future && !Crossing;
             float distance=Vector3.Distance(EyeFloor,post.transform.position);
-            post.Drive(available, memories==AllMemoriesMask,lang,distance,volMaster/5f,volMaster*volSfx/25f);
-            // V5.4 guidance: make the Tide Post discoverable and the ticket -> sound -> boat -> photo -> archive flow explicit.
-            if (started && !atStartGate && !MenuOpen && !photo && !Crossing && tutorialStep < 0 && !endingActive && guidanceMode > 0)
-            {
-                string hk = "";
-                if (future && distance < 7.5f)
-                {
-                    if (memories != AllMemoriesMask) hk = "locked";
-                    else if (post.page == 1) hk = "ticket";
-                    else if (post.page == 3) hk = "keys";
-                    else if (post.page == 4 || post.page == 5) hk = "boat";
-                    else if (post.page >= 6 && post.page <= 9) hk = "ride";
-                    else if (post.page == 10) hk = "archive";
-                }
-                if (hk != tideHintKey && Time.unscaledTime >= tideHintAt)
-                {
-                    tideHintKey = hk; tideHintAt = Time.unscaledTime + (hk == "" ? 0f : 7.5f);
-                    if (hk == "locked") Hint(L("潮汐邮局尚未点亮  ·  集齐十枚残响后再来。", "潮汐郵便局はまだ灯っていません  ·  十の残響を集めてから。", "The Tide Post is still dark  ·  return with all ten Echoes."), 4.2f);
-                    else if (hk == "ticket") Hint(L("按下中央车票，拆开澪留下的信。", "中央の切符を押して、澪の手紙を開こう。", "Press the ticket in the centre to open Mio's letter."), 4.2f);
-                    else if (hk == "keys") Hint(L("左侧潮声 / 右侧列车  ·  替アオイ选一段声音。", "左は波音 / 右は電車  ·  アオイの返事を選ぼう。", "Left tide / right train  ·  choose the sound Aoi sends home."), 4.5f);
-                    else if (hk == "boat") Hint(L("按下折好的纸船，把回信寄往 2026。", "折った紙の船を押して、返事を2026年へ。", "Press the folded paper boat to send your reply to 2026."), 4.5f);
-                    else if (hk == "ride") Hint(L("纸船已启航  ·  重逢时按下合照，完成归档。", "紙の船が旅立った  ·  再会の写真を押してアーカイブしよう。", "The boat is away  ·  press the photo at the reunion to archive."), 4.5f);
-                    else if (hk == "archive") Hint(L("回信已归档  ·  再次按下邮资机可重听或重选。", "返信をアーカイブしました  ·  もう一度押すと再生・選び直し。", "Reply archived  ·  press again to replay or choose another."), 4.5f);
-                }
+            board.UsePostLayout(available && distance<=4.5f && post.page>=2);
+            int before=post.page;
+            post.Drive(available, memories==AllMemoriesMask,lang,distance,volMaster/5f,volMaster*volSfx/25f, MenuOpen || appPaused || focusLost || photo);
+            if(before!=post.page && post.page>=6 && !post.delivered) Save();
+            if (available && distance<=4.5f && !MenuOpen && tutorialStep<0 && !photo && guidanceMode>0) {
+                int key=post.page+lang*11;
+                if(tideHintKey!=key) { tideHintKey=key; Hint(TideGoal(),3.2f); }
             }
-            if (post.delivered)
+            else tideHintKey=-1;
+            if(post.delivered)
             {
                 post.delivered=false; echoRingHeard=true; endingSeen=true; tideReply=post.rail?2:1;
                 objectiveCache=""; Save();
@@ -1389,11 +1400,18 @@ namespace Koenji
         void TickTideTest()
         {
             if (!post || !started || atStartGate || Crossing) return;
+            if(!store.Isolated || tideTest<1 || tideTest>2) return;
             if (tideTestStep == 0)
             {
                 if (Time.unscaledTime < tideTestAt) return;
-                CheckEchoRing();
-                Place(post.transform.TransformPoint(new Vector3(0f, 0f, -2.06f)));
+                // QA slot only. Simulate nine earlier discoveries, collect the actual last echo.
+                if(!future) ApplyEra(true);
+                if(memories!=AllMemoriesMask) { memories=511; Touch(FindSite("Prop_TimeCapsule_2126")); }
+                if(!Place(post.transform.TransformPoint(new Vector3(0f, 0f, -2.06f))) || memories!=AllMemoriesMask) {
+                    Debug.LogError("V55TEST unlock or approach failed"); tideTestDone=true; return;
+                }
+                post.Drive(true,true,lang,2.06f,.8f,.8f);
+                Touch(post.center);
                 tideTestStep = 1; tideTestAt = Time.unscaledTime + 2.2f;
                 Debug.Log("V5TIDETEST start route=" + tideTest + " page=" + post.page);
                 return;
@@ -1418,7 +1436,11 @@ namespace Koenji
                     Debug.Log("V5TIDETEST delivered page=" + post.page + " rail=" + post.rail + " reply=" + tideReply + " heard=" + echoRingHeard);
                     Touch(post.center); tideTestStep = 6; tideTestAt = Time.unscaledTime + 1.5f; break;
                 case 6:
-                    Debug.Log("V5TIDETEST PASS page=" + post.page + " reply=" + tideReply + " heard=" + echoRingHeard + " saved=" + EchoSaved + " expected=" + (tideTest == 2 ? 2 : 1));
+                    var disk=new JourneyStore(Path.Combine(Application.persistentDataPath,"Journeys","qa-"+testSlot),false);
+                    bool ok=!saveFailed && post.page==1 && disk.GetInt(Pref+"tideReply")==tideTest &&
+                        disk.GetInt(Pref+"endingSeen")==1 && disk.GetInt(Pref+"echoRingHeard")==1 &&
+                        disk.GetInt(Pref+"memory")==1023 && (disk.GetInt(Pref+"archived")&tideTest)!=0;
+                    Debug.Log("V55TEST "+(ok?"PASS":"FAIL")+" stage="+post.page+" route="+tideTest+" archived="+archivedRoutes);
                     tideTestDone = true; break;
             }
         }
@@ -1431,7 +1453,7 @@ namespace Koenji
             endingActive=endingPending=false;
             board.ShowTutorial(false); board.SetObjective(""); board.ShowMenuChip(true);
             noticeUntil=0; objectiveCache=""; PlayTheme(false,0);
-            post.Press(0);
+            PressPost(0);
         }
         public void SkipStartGate()
         {
@@ -1523,7 +1545,7 @@ namespace Koenji
         {
             StopTutorialVoice();
             memories = 0; recycled = 0; endingSeen = false; tutorialDone = false;
-            if(post) post.Cancel(); tideReply=0; echoRingHeard = false; endingVariant = 0;
+            if(post) post.Cancel(); archivedRoutes=0; tideReply=0; echoRingHeard = false; endingVariant = 0;
             endingPending = endingActive = false; tutorialStep = -1; tutorialShownStep = -99;
             playMode = 0; started = true; atStartGate = false; startBoot = false;
             future = false; ApplyEra(false);
@@ -1561,9 +1583,9 @@ namespace Koenji
             {
                 case 0:
                     title = L("欢迎，拾响者", "ようこそ、響き守", "Welcome, Echo Keeper");
-                    body = L("2026 年的黄昏，站台尽头传来百年后的残响。\n\n拇指与食指轻轻捏合，开始聆听。\n（可注视右下「跳过引导」）",
-                             "2026年の夕暮れ、ホームの奥から百年後の残響が届く。\n\n親指と人差し指をそっと合わせて、聴きはじめる。\n（右下「ガイドをスキップ」で省略可）",
-                             "Dusk, 2026. A century-old echo reaches the end of the platform.\n\nPinch thumb and index to start listening.\n(Gaze at 'Skip Guide' lower-right to skip.)");
+                    body = L("伸出一只手。拇指和食指轻轻合拢，再松开。\n光环亮起，就听见了第一声回响。",
+                             "片手を上げ、親指と人差し指を合わせて離そう。\n光の輪が最初の響きです。",
+                             "Raise one hand. Touch thumb to index and release.\nWatch for the ring of light.");
                     prog = "01 / 07  ·  " + L("开始", "はじめる", "Begin"); break;
                 case 1:
                     title = L("菜单就在手边", "メニューは手元に", "Your Menu Is Always At Hand");
@@ -1603,9 +1625,7 @@ namespace Koenji
                     prog = "07 / 07  ·  " + L("时空穿越", "時代移動", "Era Transit"); break;
                 case 8:
                     title = L("拾起十枚残响", "十の残響を集めよう", "Gather the Ten Echoes");
-                    body = L("你已抵达百年后的高円寺。\n收集 10 枚残響；集齐后，去北端「残響の輪・潮汐郵便局」聆听百年回响。\n\n目标常驻左上角；菜单「旅程」可查看全景。",
-                             "百年後の高円寺に到着。\n10の残響を集め、北端の「残響の輪・潮汐郵便局」で百年の残響を聴こう。\n\n目標は左上に常駐。メニュー「旅程」で全体を確認できます。",
-                             "You have reached Kōenji a century later.\nGather 10 Echoes, then listen at the Tide Post at the north end.\n\nYour goal stays top-left; open Journey in the menu for the full picture.");
+                    body=L("先返回 2026，取车票验票。集齐十枚残响，再到 2126 年的潮汐邮局。","2026年へ戻り、切符を改札に。十個集めて2126年の潮汐郵便局へ。","Return to 2026 and scan a ticket. Gather ten Echoes, then visit the Tide Post in 2126.");
                     prog = L("旅程  ·  10 枚残響", "旅程  ·  10の残響", "Journey  ·  10 Echoes"); break;
                 default:
                     title = L("百年の残響 回帰", "百年の残響 回帰", "Echoes of a Century — Return");
@@ -1614,13 +1634,19 @@ namespace Koenji
                              "Ten echoes return; a century's gap closes.\nKōenji's dusk and summer meet on the same Chūō Line.\n\nHear the last letter at the Tide Post.");
                     prog = L("残響  ·  A PASUKALU ORIGINAL", "残響  ·  A PASUKALU ORIGINAL", "Echoes  ·  A PASUKALU ORIGINAL"); break;
             }
-            board.ShowTutorial(true, title, body, prog, tutorialStep != 8);
+            if(tutorialStep==1) body=L("一只手指向右上「菜单」，捏合再松开。\n也可让头朝向按钮，停留到按钮变橙。","片手で右上を狙いピンチして離す。\n顔を向けて待っても開きます。","Pinch and release MENU at top right.\nOr face the button until it turns orange.");
+            if(tutorialStep==2) body=L("指向前方地面。出现青色落点后捏合、松开。\n移动一米以上，跟随橙色光环。","前方の床の青い印でピンチして離す。\nオレンジの輪まで1m以上移動。","Aim at clear floor. Pinch and release on teal.\nMove over one metre towards the orange ring.");
+            if(tutorialStep==4) body=L("靠近售货机，指向咖啡键。\n光点变青后，捏合再松开取饮料。","自販機のコーヒーを狙う。\n青い印でピンチして離す。","Point at Coffee on the vending machine.\nWhen the dot turns teal, pinch and release.");
+            if(tutorialStep==5) body=L("轻捏右上菜单，选择「放下手中物品」。","右上のメニューで「手から離す」を選ぶ。","Open MENU and choose Put down.");
+            if(tutorialStep==8 && memories!=0) body=Goals();
+            if(tutorialStep==8) body+="\n"+L("捏合并松开结束教学","ピンチして離すと終了","Pinch and release to finish");
+            board.ShowTutorial(true, title, body, prog, true);
             voiceHintStep = -1;
             PlayTutorialVoice(tutorialStep);
         }
         void PlayTutorialVoice(int step, bool force = false)
         {
-            if (voiceSrc == null) return;
+            if (voiceSrc == null || lang==1 || step==1 || step==2 || step==4 || step==5 || step==8) return;
             if (!force && voiceStep == step && voiceSrc.isPlaying) return;
             // Offline recordings: zh + en. Japanese currently falls back to the English guide voice (on-screen JA text remains).
             string code = lang == 0 ? "zh" : "en";
@@ -1642,11 +1668,11 @@ namespace Koenji
             string msg;
             switch (tutorialStep)
             {
-                case 0: msg = L("轻捏拇指与食指即可开始；手部未追踪时可注视「跳过引导」或稍候", "親指と人差し指を合わせて開始。追跡できない時は「ガイドをスキップ」を注視", "Pinch thumb + index to begin; if tracking is unavailable, gaze at Skip Guide or wait"); break;
+                case 0: msg = L("轻捏拇指与食指即可开始；手部未追踪时可注视「跳过引导」或重新抬手", "親指と人差し指を合わせて開始。追跡できない時は「ガイドをスキップ」を注視", "Pinch thumb + index to begin; if tracking is unavailable, gaze at Skip Guide or raise one open hand"); break;
                 case 1: msg = L("备用方式：看右上「菜单」、站台终端，或按手柄菜单键", "代替：右上「メニュー」、端末、またはコントローラのメニューボタン", "Fallback: gaze at top-right MENU, use the terminal, or press the controller menu button"); break;
                 case 2: msg = L("备用方式：手柄左摇杆 / WASD 移动；或看向地面光环再捏合", "代替：左スティック / WASD で移動、または床の輪を見てピンチ", "Fallback: left stick / WASD, or look at the floor ring and pinch"); break;
                 case 4: msg = L("备用方式：走近售货机再瞄准咖啡按钮；手柄扳机/鼠标左键亦可；或注视右下跳过", "代替：自販機に近づきコーヒーボタンを狙う。トリガー/左クリックも可。右下でスキップ", "Fallback: step closer to the vending machine and aim at Coffee; trigger/left-click also works; or gaze Skip Guide"); break;
-                case 5: msg = L("备用方式：轻捏中指、张开手放低，或菜单「旅程」→ 放下手中物品", "代替：中指ピンチ、手を開いて下ろす、またはメニュー「旅程」→ アイテムを置く", "Fallback: middle pinch, open/lower your hand, or Menu → Journey → Drop Held Item"); break;
+                case 5: msg = L("轻捏右上「菜单」，再选「放下手中物品」。","右上メニュー → 手から離す。","Pinch MENU, then choose Put down."); break;
                 case 6: msg = L("备用方式：站台终端「2126」按钮、手柄菜单键，或右上「菜单」", "代替：端末の「2126」ボタン、コントローラのメニューボタン、右上「メニュー」", "Fallback: terminal 2126 button, controller menu button, or top-right MENU"); break;
                 default: msg = ""; break;
             }
@@ -1708,6 +1734,7 @@ namespace Koenji
             if (tutorialStep < 0) return;
             if (MenuOpen)
             {
+                tutorialShownStep=-99;
                 if (tutorialStep == 1) { tutorialStep = 2; tutorialStepAt = Time.unscaledTime; tutorialShownStep = -99; }
                 board.ShowTutorial(false); board.ShowMenuChip(false); board.SetObjective("");
                 return;
@@ -1718,7 +1745,7 @@ namespace Koenji
                 if (tutorialStep >= 6 && tutorialStep < 7) { tutorialStep = 7; tutorialShownStep = -99; PlayTutorialVoice(7); }
                 return;
             }
-            if (tutorialStep == 7)
+            if(tutorialStep == 7)
             {
                 if (Future) { tutorialStep = 8; tutorialStepAt = Time.unscaledTime; tutorialShownStep = -99; }
                 else { tutorialStep = 6; tutorialShownStep = -99; }
@@ -1731,7 +1758,7 @@ namespace Koenji
             switch (tutorialStep)
             {
                 case 0:
-                    if (input.select || (input.gaze && since > 6f) || since > 14f) { tutorialStep = 1; tutorialStepAt = Time.unscaledTime; tutorialShownStep = -99; }
+                    if (input.select && board.ChipPoint(input.ray,out _) < 0) { tutorialStep = 1; tutorialStepAt = Time.unscaledTime; tutorialShownStep = -99; }
                     break;
                 case 2:
                     if (tutorialBeacon)
@@ -1740,18 +1767,18 @@ namespace Koenji
                         float pulse = 1f + .08f * Mathf.Sin(Time.unscaledTime * 4.2f);
                         tutorialBeacon.transform.localScale = new Vector3(pulse, 1f, pulse);
                     }
-                    if (Vector3.Distance(EyeFloor, spawn.position) > 1.15f || since > 14f)
+                    if (Vector3.Distance(EyeFloor, spawn.position) > 1.15f)
                     {
                         if (tutorialBeacon) tutorialBeacon.SetActive(false);
                         tutorialStep = 3; tutorialStepAt = Time.unscaledTime; tutorialStartYaw = Head.eulerAngles.y; tutorialShownStep = -99;
                     }
                     break;
                 case 3:
-                    if (Mathf.Abs(Mathf.DeltaAngle(tutorialStartYaw, Head.eulerAngles.y)) > 18f || since > 5.5f)
+                    if (Mathf.Abs(Mathf.DeltaAngle(tutorialStartYaw, Head.eulerAngles.y)) > 18f)
                     { tutorialStep = 4; tutorialStepAt = Time.unscaledTime; tutorialShownStep = -99; }
                     break;
                 case 4:
-                    if (HasItem) { tutorialStep = 5; tutorialStepAt = Time.unscaledTime; tutorialShownStep = -99; }
+                    if (HasItem && item!=null && item.can) { tutorialStep = 5; tutorialStepAt = Time.unscaledTime; tutorialShownStep = -99; }
                     break;
                 case 5:
                     if (!HasItem) { tutorialStep = 6; tutorialStepAt = Time.unscaledTime; tutorialShownStep = -99; }
@@ -1760,7 +1787,7 @@ namespace Koenji
                     if (Future) { tutorialStep = 7; tutorialStepAt = Time.unscaledTime; tutorialShownStep = -99; }
                     break;
                 case 8:
-                    if (input.select || (input.gaze && Time.unscaledTime - tutorialShownAt > 2.2f) || Time.unscaledTime - tutorialStepAt > 10f)
+                    if (input.select && board.ChipPoint(input.ray,out _) < 0)
                     {
                         tutorialStep = -1; tutorialDone = true; tutorialShownStep = -99;
                         StopTutorialVoice();
@@ -1774,37 +1801,34 @@ namespace Koenji
         }
         void TickChips(float dt)
         {
-            if (MenuOpen || Crossing || photo || endingActive) { board.SetGaze(0, 0); return; }
-            // Keep the paper legible while watching. Looking away restores the gaze chip.
-            if (post && post.page>=2 && Vector3.Dot(Head.forward,(post.center.transform.position+Vector3.up*1.58f-Head.position).normalized)>.92f)
-            {
-                menuDwell=0; board.SetGaze(0,0); board.ShowMenuChip(false); return;
-            }
+            if (MenuOpen || Crossing || endingActive) { board.SetGaze(0, 0); return; }
+            if (Time.unscaledTime<chipCooldown) { board.SetGaze(0,0); return; }
             board.PlaceGazeChips(Head, TutorialActive);
             board.ShowMenuChip(true);
             var mp = board.MenuChipWorld;
             float md = Vector3.Dot(Head.forward, (mp - Head.position).normalized);
-            if (md > .992f) menuDwell += dt; else menuDwell = 0f;
-            if (menuDwell > .60f) { menuDwell = 0f; ToggleMenu(); return; }
+            if (md > .996f && !input.pressed) menuDwell += dt; else menuDwell = 0f;
+            if (menuDwell > .8f) { menuDwell=0; OpenQuick(); return; }
             float sd = 0f;
             if (TutorialActive)
             {
                 var sp = board.SkipChipWorld;
                 sd = Vector3.Dot(Head.forward, (sp - Head.position).normalized);
-                if (sd > .992f) skipDwell += dt; else skipDwell = 0f;
-                if (skipDwell > .60f) { skipDwell = 0f; SkipTutorial(); return; }
+                if (sd > .997f && !input.pressed && !input.handLost) skipDwell += dt; else skipDwell = 0f;
+                if (skipDwell > 1.35f) { skipDwell = 0f; SkipTutorial(); return; }
             }
             else skipDwell = 0f;
-            board.SetGaze(menuDwell / .60f, skipDwell / .60f);
+            board.SetGaze(menuDwell / .8f, skipDwell / 1.35f);
         }
         void TickExperience(float dt)
         {
             TickChips(dt);
             TickTutorial(dt);
-            if (input.handLost && started && !atStartGate && Time.unscaledTime > lastHandLostHint + 6f)
+            if(savedTutorial!=tutorialStep && tutorialStep>=0) Save();
+            if(input.handLost && started && !atStartGate && Time.unscaledTime > lastHandLostHint + 6f)
             {
                 lastHandLostHint = Time.unscaledTime;
-                Hint(L("手势追踪短暂丢失  ·  请抬起双手；视线菜单、右上「菜单」与站台终端仍可使用", "手の追跡が一瞬切れました  ·  両手を上げてください。視線メニュー・右上「メニュー」・端末は利用可能", "Hand tracking briefly lost  ·  raise both hands; gaze menu, top-right MENU and terminal still work"), 4.5f);
+                Hint(L("手势追踪短暂丢失  ·  张开一只手，缓慢抬起。头朝右上菜单停留也能打开", "手の追跡が一瞬切れました  ·  片手を開いて上げるか、右上のメニューに顔を向けてください", "Hand tracking briefly lost  ·  raise one open hand or face the top-right menu"), 4.5f);
                 Debug.Log("V5HANDLOST hint");
             }
             if (endingPending && !endingActive && tutorialStep < 0 && !suppressEnding && Time.unscaledTime >= endingAt)
@@ -1816,18 +1840,18 @@ namespace Koenji
             if (Time.unscaledTime >= objectiveAt)
             {
                 objectiveAt = Time.unscaledTime + .45f;
-                bool showObj = (!post || post.page<2) && tutorialStep < 0 && !endingActive && !endingPending && !MenuOpen && !Crossing && !photo && playMode != 2 && guidanceMode > 0;
+                bool showObj = !PostPlaying && tutorialStep < 0 && !endingActive && !endingPending && !MenuOpen && !Crossing && !photo && playMode != 2 && guidanceMode > 0;
                 if (showObj)
                 {
                     UpdateGoalTarget();
-                    string g = Goals(); string t = L("目标  ", "目標  ", "GOAL  ") + g + "   " + MemoryCount + "/10";
-                    string sub = GoalSubtitle();
+                    string g = memories==AllMemoriesMask?TideGoal():Goals(); string t = L("目标  ", "目標  ", "GOAL  ") + g + "   " + MemoryCount + "/10";
+                    string sub = memories==AllMemoriesMask?L("快捷菜单 · 潮汐邮局","クイック · 潮汐郵便局","Quick menu · Tide Post"):GoalSubtitle();
                     if (objectiveCache != t || goalHintCache != sub) { objectiveCache = t; goalHintCache = sub; board.SetObjective(t, sub); }
                     board.ShowMenuChip(true);
                 }
                 else
                 {
-                    board.SetObjective("");
+                    board.SetObjective(""); objectiveCache="";
                     if (goalBeacon && goalBeacon.activeSelf) goalBeacon.SetActive(false);
                     goalNear = false;
                 }
@@ -2066,6 +2090,7 @@ namespace Koenji
         void Update()
         {
             if (!tracking && Time.time > originRetry) { originRetry = Time.time + 2; ConfigureTracking(); }
+            if(appPaused || focusLost) return;
             input.leftHanded = leftHanded;
             input.Tick(origin, Head, snap, HasItem);
             if (input.InputMode != lastInputMode) { lastInputMode = input.InputMode; Debug.Log("V5INPUT mode=" + lastInputMode + " hand=" + ((input.hand || input.handTrackingActive) ? "1" : "0") + " lost=" + (input.handLost ? "1" : "0") + " ctrlTracked=" + (input.InputMode == "controller" ? "1" : "0")); }
@@ -2079,7 +2104,13 @@ namespace Koenji
             TickPerformance(dt);
             if (atStartGate) { TickStartGate(dt); return; }
             TickDiagnostics(dt);
+            int guideBefore = tutorialStep;
             TickExperience(dt);
+            if(guideBefore!=tutorialStep && guideBefore>=0 && tutorialStep>=0) {
+                Sound("sfx_ui_click",Head.position,.42f);
+                Debug.Log("V55GUIDE "+guideBefore+" -> "+tutorialStep);
+            }
+            if(guideBefore!=tutorialStep && input.select) { click.Cancel(); return; }
             TickTutorialFocus();
             TickEchoRing(dt);
             if (tideTest > 0 && !tideTestDone) TickTideTest();
@@ -2101,13 +2132,7 @@ namespace Koenji
                 if (handVis) handVis.Render(input, true, false, false, false, default, "");
                 return;
             }
-            if (Head.forward.y < -.92f && !warpArmed)
-            {
-                down += dt;
-                if (down > 1.05f && !downLock) { downLock = true; ToggleMenu(); }
-            }
-            else { down = 0; downLock = false; }
-            if (input.menu) ToggleMenu();
+            if(input.menu) { if(MenuOpen) ToggleMenu(); else OpenQuick(); return; }
             if (warpArmed && Time.unscaledTime > noticeUntil + 6) warpArmed = false;
             if (input.back) { if (MenuOpen) ToggleMenu(); else if (photo || warpArmed) photo = warpArmed = false; else if (chair) Stand(); else ToggleMenu(); }
 #if UNITY_EDITOR || UNITY_STANDALONE
@@ -2121,6 +2146,12 @@ namespace Koenji
 
             if (photo)
             {
+                if(board.ChipPoint(ray,out var exitPoint)==0) {
+                    board.Cursor(true,exitPoint,true,0,click.Pressed);
+                    if(ReleasedOn("exit-photo")) OpenQuick();
+                    return;
+                }
+                bool shutter=ReleasedOn("shutter");
                 board.Cursor(false, default, false, 0);
                 string timerTxt = "";
                 if (photoCountdown > 0f)
@@ -2137,13 +2168,13 @@ namespace Koenji
                 board.SetPhotoOverlay(showFrame, stock + "  ·  #" + photosTaken, flashAlpha, timerTxt);
                 if (handVis) handVis.Render(input, true, false, false, false, default, "");
                 if (input.use) StartPhotoTimer();
-                else if (input.select || input.shutter) SnapPhotograph();
+                else if (shutter || input.shutter) SnapPhotograph();
                 return;
             }
             board.SetPhotoOverlay(false, "", 0);
             if (input.shutter) SnapPhotograph();
             bool viewClean = playMode == 2 && !MenuOpen && tutorialStep < 0 && !endingActive;
-            if (viewClean)
+            if (viewClean && !input.hand)
             {
                 board.Cursor(false, default, false, 0); board.Caption("", false);
                 if (handVis) handVis.Render(input, true, false, false, false, default, "");
@@ -2153,38 +2184,52 @@ namespace Koenji
             int cmd = -1; Collider target = null;
             Vector3 dot = ray.GetPoint(1.7f);
             bool landing = false;
+            int chip=-1;
             if (MenuOpen) cmd = board.Point(ray, out dot);
+            else if ((chip=board.ChipPoint(ray,out var chipPoint))>=0) {
+                dot=chipPoint;
+                board.SetGaze(chip==0?.72f:0,chip==1?.72f:0);
+            }
             else
             {
                 if (!warpArmed) target = Pick(ray, ref dot);
                 if (!target && !chair && Physics.Raycast(ray, out var h, 11, Solid, QueryTriggerInteraction.Ignore) && h.collider == floor && Clear(h.point))
                 { landing = true; dot = h.point; }
             }
-            string key = MenuOpen ? (cmd >= 0 ? "b" + cmd : "") : target ? target.name : landing && warpArmed ? "warp" : "";
-            dwell = (key != "" && key == lastKey && input.gaze && XRSettings.isDeviceActive) ? dwell + dt : 0;
-            lastKey = key;
-            bool fire = input.select || dwell > 1.25f;
-            if (fire) { dwell = -100; input.Click(); }
+            bool teleport=landing && (warpArmed || input.hand && !held);
+            string key=MenuOpen?(cmd>=0?"button"+cmd:""):chip>=0?(chip==0?"menu":"skip"):
+                target?target.name:teleport?"warp":chair?"stand":held?"use":"";
+            if(input.began) pressPoint=dot;
+            if(key=="warp" && click.Pressed && (dot-pressPoint).sqrMagnitude>1.44f) key="";
+            if(key!=lastKey || !input.gaze || input.handLost) dwell=0;
+            else if(MenuOpen && cmd>=0 && cmd!=15 && XRSettings.isDeviceActive) dwell+=dt;
+            lastKey=key;
+            bool fire=ReleasedOn(key) || dwell>1.25f;
+            if(fire) dwell=-100;
 
             if (handVis)
             {
                 bool showGhost = TutorialActive && !MenuOpen && !endingActive && (tutorialStep == 0 || tutorialStep == 1 || tutorialStep == 4 || tutorialStep == 5 || tutorialStep == 6) && (!input.hand || Time.unscaledTime - tutorialShownAt < 3.2f);
-                handVis.Render(input, false, MenuOpen ? cmd >= 0 : target != null, landing, warpArmed, dot, L("高円寺  菜单", "高円寺 メニュー", "KŌENJI MENU"), showGhost, Head);
+                handVis.Render(input, false, MenuOpen ? cmd >= 0 : target != null || chip>=0, landing, warpArmed, dot, L("高円寺  菜单", "高円寺 メニュー", "KŌENJI MENU"), showGhost, Head);
             }
 
-            board.Cursor(MenuOpen || target || (landing && (warpArmed || input.hand)) || (!input.gaze && !landing) || warpArmed || (!XRSettings.isDeviceActive && !MenuOpen), dot, landing, dwell / 1.25f);
-            string tip = target ? Title(target.name) : held ? Title(held.name) : "";
-            if (post && target==post.center) tip="";
-            if (landing && warpArmed) tip = L("传送", "移動", "Teleport");
-            if (input.holdingWalk) tip = L("手势前行中…", "ハンド歩行中…", "Hand walking…");
-            if (down > .28f && !downLock) tip = L("继续低头打开菜单", "下を向いてメニュー", "Keep looking down for menu");
-            bool showInfo = subtitles && Time.unscaledTime < noticeUntil;
-            board.Caption(MenuOpen ? "" : showInfo ? info : tip, showInfo);
-
+            board.Cursor(MenuOpen || chip>=0 || target || teleport || !input.gaze || warpArmed || !XRSettings.isDeviceActive, dot, key!="", click.Pressed?1:dwell/1.25f,click.Pressed,Time.unscaledTime-clickedAt<.22f);
+            string tip=target?Title(target.name):held?Title(held.name):"";
+            if(post && target==post.center) tip=TideGoal();
+            if(teleport) tip=L("传送","移動","Teleport");
+            if(click.Pressed) tip=L("松开确认 · 移开取消","離して決定 · 外すと取消","Release to confirm · move away to cancel");
+            bool quiet=PostPlaying && !MenuOpen && chip<0 && !input.handLost && !saveFailed && !click.Pressed;
+            if(quiet && !target && !teleport) board.Cursor(false,default,false,0);
+            bool showInfo=subtitles && Time.unscaledTime<noticeUntil && !click.Pressed;
+            board.Caption(quiet?"":saveFailed?L("未保存 · 请检查存储空间","未保存 · 空き容量を確認","Unsaved · check storage"):MenuOpen?(resetConfirmUntil>Time.unscaledTime || click.Cancelled?info:""):showInfo?info:tip,showInfo);
+            if(chip>=0) {
+                if(fire) { if(chip==0) OpenQuick(); else SkipTutorial(); }
+                return;
+            }
             if (MenuOpen) { if (fire && cmd >= 0) Command(cmd); return; }
             if (input.drop && held) Drop();
             else if (input.use && held) UseItem();
-            else if (landing && (input.warp || fire && (warpArmed || input.hand && !held))) { Place(dot); warpArmed = false; }
+            else if (landing && (input.warp || fire && (warpArmed || input.hand && !held))) { Place(fire?pressPoint:dot); warpArmed = false; Save(); }
             else if (input.warp) { warpArmed = !warpArmed; }
             else if (fire && target) Touch(target);
             else if (fire && chair) Stand();

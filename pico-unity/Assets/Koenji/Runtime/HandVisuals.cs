@@ -20,6 +20,7 @@ namespace Koenji
         Text turnLLabel, turnRLabel, dropLabel;
         LineRenderer ghostHalo, ghostThumb, ghostIndex, ghostWrist, ghostLinkA, ghostLinkB;
         Transform ghostRoot;
+        readonly LineRenderer[] folded=new LineRenderer[3];
         Material lineMat, nodeMat, tipMat;
 
         static readonly Color ColIdle   = new Color(0.94f, 0.96f, 0.92f, 0.52f);
@@ -97,12 +98,15 @@ namespace Koenji
             ghostWrist = MakeLine("GhostWrist", 0.003f, 0.003f, 18); ghostWrist.loop = true;
             ghostLinkA = MakeLine("GhostLinkA", 0.0026f, 0.0026f, 2);
             ghostLinkB = MakeLine("GhostLinkB", 0.0026f, 0.0026f, 2);
+            ghostLinkA.positionCount=4; ghostLinkB.positionCount=5;
+            for(int j=0;j<3;j++) folded[j]=MakeLine("FoldedFinger"+j,.006f,.0036f,5);
             SetGhostActive(false);
         }
 
         void SetGhostActive(bool on)
         {
             if (!ghostHalo) return;
+            foreach(var finger in folded) finger.enabled=on;
             ghostHalo.enabled = ghostThumb.enabled = ghostIndex.enabled = ghostWrist.enabled = ghostLinkA.enabled = ghostLinkB.enabled = on;
         }
         void SetLoop(LineRenderer lr, Vector3 center, Vector3 u, Vector3 v, float radius)
@@ -114,7 +118,7 @@ namespace Koenji
                 lr.SetPosition(i, center + (u * Mathf.Cos(a) + v * Mathf.Sin(a)) * radius);
             }
         }
-        void RenderGhost(Transform head)
+        void RenderGhost(Transform head,bool left)
         {
             if (!ghostHalo || !head) return;
             SetGhostActive(true);
@@ -125,7 +129,8 @@ namespace Koenji
             if (fwd.sqrMagnitude < .1f) fwd = head.forward;
             Vector3 right = Vector3.Cross(Vector3.up, fwd).normalized;
             Vector3 up = Vector3.up;
-            Vector3 basePos = head.position + fwd * .66f + right * .37f - up * .20f;
+            if(left) right=-right;
+            Vector3 basePos = head.position + fwd*.75f + right*.26f - up*.052f;
             float gap = Mathf.Lerp(.085f, .018f, pinch);
             Vector3 thumb = basePos - right * (gap * .5f) + up * .012f;
             Vector3 index = basePos + right * (gap * .5f) + up * .012f;
@@ -141,8 +146,24 @@ namespace Koenji
             SetLoop(ghostThumb, thumb, u, v, .022f);
             SetLoop(ghostIndex, index, u, v, .022f);
             SetLoop(ghostWrist, wrist, u, v, .030f);
-            ghostLinkA.SetPosition(0, wrist); ghostLinkA.SetPosition(1, thumb);
-            ghostLinkB.SetPosition(0, wrist); ghostLinkB.SetPosition(1, index);
+            Vector3 knuckle=basePos+right*.043f-up*.083f-fwd*.032f;
+            ghostLinkA.SetPosition(0,wrist);
+            ghostLinkA.SetPosition(1,wrist-right*.028f+up*.064f);
+            ghostLinkA.SetPosition(2,thumb-up*.035f-right*.013f);
+            ghostLinkA.SetPosition(3,thumb);
+            ghostLinkB.SetPosition(0,wrist); ghostLinkB.SetPosition(1,knuckle);
+            ghostLinkB.SetPosition(2,knuckle+up*.060f+fwd*.012f);
+            ghostLinkB.SetPosition(3,index+right*.017f+up*.008f);
+            ghostLinkB.SetPosition(4,index);
+            for(int j=0;j<3;j++) {
+                var finger=folded[j];
+                var root=knuckle+right*(.018f*(j+1))-up*(.008f*j);
+                finger.SetPosition(0,wrist+right*(.012f*(j+1))); finger.SetPosition(1,root);
+                finger.SetPosition(2,root+up*(.043f-.005f*j)+fwd*.02f);
+                finger.SetPosition(3,root+up*.034f+fwd*.049f);
+                finger.SetPosition(4,root+up*.009f+fwd*.05f);
+                finger.startColor=finger.endColor=new Color(.44f,.86f,.75f,.61f);
+            }
             Color lc = new Color(.42f, .86f, .78f, .55f);
             ghostLinkA.startColor = ghostLinkA.endColor = lc;
             ghostLinkB.startColor = ghostLinkB.endColor = lc;
@@ -210,7 +231,7 @@ namespace Koenji
         public void Render(RailInput input, bool hideAll, bool hasTarget, bool landing, bool warpActive, Vector3 dot, string palmText, bool tutorialGhost = false, Transform head = null)
         {
             if (hideAll || !tutorialGhost) SetGhostActive(false);
-            if (!hideAll && tutorialGhost && head) RenderGhost(head);
+            if (!hideAll && tutorialGhost && head) RenderGhost(head,input.leftHanded);
             if (hideAll)
             {
                 beam.enabled = arc.enabled = ring.enabled = ringInner.enabled = pinchHalo.enabled = false;
@@ -227,10 +248,10 @@ namespace Koenji
             SetNodes(rightNodes, input.rightTracked, input.rightPoints);
 
             // Dynamic pinch feedback halo between right/left thumb & index tip in pure hand tracking!
-            bool showHalo = input.hand && (input.rightTracked || input.leftTracked);
+            bool showHalo = input.hand && input.nearValid;
             if (showHalo)
             {
-                Vector3[] pts = input.rightTracked ? input.rightPoints : input.leftPoints;
+                Vector3[] pts = input.pointer==1 || input.pointer==11 ? input.leftPoints : input.rightPoints;
                 Vector3 center = (pts[2] + pts[3]) * 0.5f;
                 float gap = Vector3.Distance(pts[2], pts[3]);
                 float rHalo = Mathf.Clamp(gap * 0.42f, 0.008f, 0.032f);
