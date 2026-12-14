@@ -68,6 +68,8 @@ namespace Koenji.Editor
                 switch (step++)
                 {
                     case 0:
+                        g.SkipStartGate();
+                        g.SkipTutorial(true);
                         Check(!g.Future && g.day.activeSelf && !g.ruins.activeSelf, "2026 start");
                         Check(!g.Place(new Vector3(7, 0, 12)) && g.Place(p), "safety + spawn");
                         Check(g.Place(new Vector3(2.21f, 0, 14.46f)), "teleport"); g.Home();

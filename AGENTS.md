@@ -89,6 +89,7 @@
 | **UNITY-XR-V3.5** | PICO Unity 6 V3.5 接管、XR 稳定化；VRChat HDR 实验 | ⚠️ PICO APK/PlayCheck 通过；XR Film/Water 禁用；VRC 保持 V3，HDR 失败回滚 |
 | **UNITY-XR-V4** | PICO Unity 6 V4 与 VRChat V4 图形落地、VRChat 烘焙修复 | ✅ V4 双端构建：PICO V4 APK/PlayCheck/模拟器通过；VRChat V4 图集/水体/渲染/`.vrcw` 通过（候选场景；真机/客户端未验证） |
 | **UNITY-XR-V4.5** | 视觉品质/公共界面重做、VRC 电影级档位、连续游玩与时空穿越证据 | ✅ 双端 V4.5 构建：PICO APK/PlayCheck/模拟器、VRC 8 层烘焙/A-B/12 机位/序列/`.vrcw` 通过；真机/客户端未验证 |
+| **UNITY-XR-V5 / V5.1 / V5.2 / V5.3 / V5.4** | 《百年の残響 — Echoes of a Century》/《百年残响》(Pasukalu) 品牌与 V5 产品化；V5.3 潮汐邮局候选章（Astra 原创角色/机械邮局/双分支）；V5.4 双平台正式构建（TideCandidate + TidePost） | ⚠️ V5.4 APK（5.4.0/540，`AAE44D7E…`，Station.unity+TidePost）与 VRCW（`AA236D95…`，TideCandidate，35 Udon）已构建；V5.2（`CCBBA323…`/`8AF49D3F…`）保留；PICO ArtProof 双路线/归档/图鉴通过，VRC Proof/18 图通过；**V5.4 真机 2026/2126/潮汐邮局/穿越/6 min、v5grove A/B、v5tide 落盘、物理输入、VRC 客户端/PCVR/多人/晚加入未验证**；V5.2 真机基线 2026=90、2126 CutoutFast 66–71（Cutout 过绘为瓶颈）；High 未降；详见 handover/UNITY-XR-V5.4.md 与 reports/UNITY-XR-V5.4-report.md |
 | **FAST-01** | VRChat 构建修复/高级视觉；PICO Kotlin 暂停、保存常量地面可运行包 | ⚠️ VRChat 候选 `.vrcw` 构建成功；客户端/PCVR/多人未验证；正式场景未替换 |
 | WP-06O-3 | 资源结构、区域合批静态网格、加载释放优化 | ⚠️ 部分完成（样片/审计/编译/GateTest）；运行加载/内存/正式替换未完成，未生产集成 |
 | WP-07A ～ 07D | 电影式转场、环境动态/天气昼夜、空间音频、生活化设施与列车互动 | 规划 |

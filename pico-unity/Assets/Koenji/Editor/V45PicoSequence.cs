@@ -64,6 +64,8 @@ namespace Koenji.Editor
                 switch (step++)
                 {
                     case 0:
+                        g.SkipStartGate();
+                        g.SkipTutorial(true);
                         g.SetWeather(0); g.CheckHide(); g.Home();
                         Debug.Log("V45 PICO SEQ begin");
                         break;

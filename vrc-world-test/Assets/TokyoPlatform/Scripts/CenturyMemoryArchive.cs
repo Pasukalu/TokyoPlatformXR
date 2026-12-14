@@ -125,6 +125,13 @@ namespace TokyoPlatform.Udon
                 ? "\n\n★ " + loc.Tr("【JC 07 旅人金徽】高圆寺百年的十枚记忆已圆满！下一班中央线仍会在这里停靠。", "【JC 07 旅人金章】高円寺の十の記憶が揃いました！次の電車もここに止まります。", "[JC 07 GOLD CREST] All 10 Kōenji memories complete! The next train still stops here.")
                 : "\n\n" + loc.Tr("线索：手电筒与 KOENJI PASS 交通卡可跨时代携带；在 2026 长椅就座看列车开门可触发记忆 #08。", "ヒント：懐中電灯とICカードは時代を越えられます。2026年のベンチで停車を待つと記憶#08解放。", "Tip: Torch & IC Pass travel across eras; sit on a 2026 bench while Rapid opens doors for #08.");
 
+            if (unlockedMask == ALL_MASK) {
+                int answer = 0;
+                if (hasRestored) PlayerData.TryGetInt(Networking.LocalPlayer, "tp_tide_reply", out answer);
+                footer = "\n\n" + loc.Tr("2126 · 北端潮汐邮局   轻触车票，替アオイ回信。","2126・北端の潮汐郵便局　切符を押して返事を送ろう。","2126 · Tide Post, north end. Press the ticket to reply.");
+                if (answer == 1) footer += "\n" + loc.Tr("澪　我回来了。鞋里还进了点沙子。","澪　ただいま。靴にね、砂が入っちゃった。","Mio   I’m home. I’ve got a little sand in my shoes.");
+                if (answer == 2) footer += "\n" + loc.Tr("澪　我回来了。这次，我也坐到了靠窗那一侧。","澪　ただいま。今度は私も窓側に座れたよ。","Mio   I’m home. I finally got the window seat.");
+            }
             return s + footer;
         }
 

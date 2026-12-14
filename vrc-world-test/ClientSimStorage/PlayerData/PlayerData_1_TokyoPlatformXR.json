@@ -1,0 +1,114 @@
+{
+  "tp_cfg_ver": {
+    "LastUpdated": "2026-12-14T03:59:23.4187277+08:00",
+    "Key": "tp_cfg_ver",
+    "Value": {
+      "type": "Int",
+      "value": 1
+    }
+  },
+  "tp_cfg_lang": {
+    "LastUpdated": "2026-12-14T03:59:23.4202277+08:00",
+    "Key": "tp_cfg_lang",
+    "Value": {
+      "type": "Int",
+      "value": 0
+    }
+  },
+  "tp_cfg_photo_hide_hints": {
+    "LastUpdated": "2026-12-14T03:59:23.4202277+08:00",
+    "Key": "tp_cfg_photo_hide_hints",
+    "Value": {
+      "type": "Bool",
+      "value": false
+    }
+  },
+  "tp_cfg_show_guide": {
+    "LastUpdated": "2026-12-14T03:59:23.4207288+08:00",
+    "Key": "tp_cfg_show_guide",
+    "Value": {
+      "type": "Bool",
+      "value": true
+    }
+  },
+  "tp_cfg_comfort_mode": {
+    "LastUpdated": "2026-12-14T03:59:23.4207288+08:00",
+    "Key": "tp_cfg_comfort_mode",
+    "Value": {
+      "type": "Int",
+      "value": 0
+    }
+  },
+  "tp_cfg_seat_interact": {
+    "LastUpdated": "2026-12-14T03:59:23.4207288+08:00",
+    "Key": "tp_cfg_seat_interact",
+    "Value": {
+      "type": "Bool",
+      "value": true
+    }
+  },
+  "tp_cfg_vol_master": {
+    "LastUpdated": "2026-12-14T03:59:23.4207288+08:00",
+    "Key": "tp_cfg_vol_master",
+    "Value": {
+      "type": "Float",
+      "value": 0.85
+    }
+  },
+  "tp_cfg_vol_ambient": {
+    "LastUpdated": "2026-12-14T03:59:23.4207288+08:00",
+    "Key": "tp_cfg_vol_ambient",
+    "Value": {
+      "type": "Float",
+      "value": 0.75
+    }
+  },
+  "tp_cfg_vol_sfx": {
+    "LastUpdated": "2026-12-14T03:59:23.4207288+08:00",
+    "Key": "tp_cfg_vol_sfx",
+    "Value": {
+      "type": "Float",
+      "value": 0.8
+    }
+  },
+  "tp_cfg_vol_cinematic": {
+    "LastUpdated": "2026-12-14T03:59:23.4207288+08:00",
+    "Key": "tp_cfg_vol_cinematic",
+    "Value": {
+      "type": "Float",
+      "value": 0.85
+    }
+  },
+  "tp_cfg_gfx_preset": {
+    "LastUpdated": "2026-12-14T03:59:23.4207288+08:00",
+    "Key": "tp_cfg_gfx_preset",
+    "Value": {
+      "type": "Int",
+      "value": 1
+    }
+  },
+  "tp_cfg_gfx_shadows": {
+    "LastUpdated": "2026-12-14T03:59:23.4207288+08:00",
+    "Key": "tp_cfg_gfx_shadows",
+    "Value": {
+      "type": "Bool",
+      "value": true
+    }
+  },
+  "tp_cfg_gfx_fog": {
+    "LastUpdated": "2026-12-14T03:59:23.4207288+08:00",
+    "Key": "tp_cfg_gfx_fog",
+    "Value": {
+      "type": "Bool",
+      "value": true
+    }
+  },
+  "tp_cfg_gfx_fps_hud": {
+    "LastUpdated": "2026-12-14T03:59:23.4207288+08:00",
+    "Key": "tp_cfg_gfx_fps_hud",
+    "Value": {
+      "type": "Bool",
+      "value": true
+    }
+  }
+}

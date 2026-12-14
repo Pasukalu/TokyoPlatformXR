@@ -247,13 +247,23 @@ public static class V4Baker
                 var c=slice.GetPixels();
                 var pixels=new Color32[c.Length];
                 int pink=0;double luminance=0;
+                int nonFinite=0, nan=0, inf=0, badR=0, badG=0, badB=0, badA=0;
                 for(int k=0;k<c.Length;k++){
                     Color a=c[k];
+                    bool nr=!float.IsFinite(a.r), ng=!float.IsFinite(a.g), nb=!float.IsFinite(a.b), na=!float.IsFinite(a.a);
+                    if(nr||ng||nb||na){
+                        nonFinite++; if(nr)badR++; if(ng)badG++; if(nb)badB++; if(na)badA++;
+                        if(float.IsNaN(a.r)||float.IsNaN(a.g)||float.IsNaN(a.b)||float.IsNaN(a.a))nan++; else inf++;
+                    }
                     if(a.r>.96f && a.g<.01f && a.b>.96f)pink++;
                     pixels[k]=new Color32(Encode(a.r),Encode(a.g),Encode(a.b),255);luminance+=a.g;
                 }
-                Log($"PLATE {j} linearG={luminance/c.Length:F4} magenta={pink}");
-                if(pink>c.Length/200||double.IsNaN(luminance)||luminance<=0)throw new Exception("Invalid HDR plate "+j);
+                if(nonFinite>0)
+                    Log($"PLATE {j} RGBA_NONFINITE n={nonFinite} NaN={nan} Inf={inf} R={badR} G={badG} B={badB} A={badA} linearG={luminance/c.Length:F4} magenta={pink}");
+                else
+                    Log($"PLATE {j} linearG={luminance/c.Length:F4} magenta={pink} nonFinite=0");
+                if(nonFinite>0||double.IsNaN(luminance)||double.IsInfinity(luminance)||pink>c.Length/200||luminance<=0)
+                    throw new Exception($"Invalid HDR plate {j}: nonFinite={nonFinite} (NaN={nan} Inf={inf}; R={badR} G={badG} B={badB} A={badA}) pink={pink}");
                 map.SetPixels32(0,j*h,w,h,pixels);
             }
             map.Apply(false,false);

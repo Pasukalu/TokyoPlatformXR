@@ -8,11 +8,30 @@
 > Fan project. Original concept, code and assets: **norio / tokyo-platform**, MIT, commit `77e10dba6e52ea762614c1d0130e032cb2667e5c`. See [License & credits](#license--credits).  
 > 非官方同人作品。原作与 MIT 许可见仓库内 `upstream/tokyo-platform/LICENSE`、`LICENSE` 与 `THIRD_PARTY_NOTICES.md`。
 
-**Current public release:** [V4.5 — UNITY-XR](https://github.com/Pasukalu/TokyoPlatformXR/releases/tag/v4.5)
+**Current public release:** [V4.5 — UNITY-XR](https://github.com/Pasukalu/TokyoPlatformXR/releases/tag/v4.5)  
+**Current source snapshot:** **UNITY-XR V5.4 — 潮汐邮局 / Tide Post** (PICO 5.4.0 + VRChat `TideCandidate.unity`; local builds, not uploaded to PICO/VRChat yet)
 
 ---
 
 ## 中文
+
+### V5.4 潮汐邮局（当前源码）
+
+《百年の残響 — Echoes of a Century》在 2026⇄2126 车站主线上新增原创章节 **潮汐邮局（Tide Post）**：2126 北端的机械邮局、三日月澪与アオイ的相纸插画、折纸船回信、潮声/列车双分支与重逢演出；集齐十枚残响后按车票→选潮声或列车→放纸船→重逢合照→归档，个人回信仅写入自己的存档（PICO `tideReply` / VRChat `PlayerData("tp_tide_reply")`），可重听/重选/归档。原 V5.2 主线、High 画质上限、包名与存档兼容性保留。
+
+- **PICO V5.4**：`Koenji-XR-V5.4.apk`（5.4.0/540，`Station.unity` + `Resources/TidePost.prefab`；258,425,139 B，`AAE44D7E…`）。
+- **VRChat V5.4**：`TokyoPlatform-V5.4.vrcw`（由 `Assets/Tide/TideCandidate.unity` 构建，35 个 UdonSharp 程序；139,920,266 B，`AA236D95…`）。
+- **已验证**：PICO Editor ArtProof 双路线/归档/图鉴（`TIDE BOTH REPLIES PASS`、`GROVE ready 136`）；VRC Editor Proof（`TIDE RELOAD PROOF PASS`）与 18 机位（12 站台/环境 + 6 邮局页）。
+- **待验证**：V5.4 真机性能（2026/2126/邮局/穿越/6 min）、`v5grove=0/1` A/B（默认仍 0；静态 14→136 区块、面积 −10.84%、三角面不变、资产 18.2 MB，不能等同 FPS 提升）、`v5tide` 真机落盘、物理输入；VRChat 客户端/PCVR/多人/晚加入。详见 [`handover/UNITY-XR-V5.4.md`](handover/UNITY-XR-V5.4.md) 与 [`reports/UNITY-XR-V5.4-report.md`](reports/UNITY-XR-V5.4-report.md)。
+
+<table>
+<tr>
+<td align="center"><img src="docs/media/v54/pico-tide-contact.png" alt="PICO V5.4 潮汐邮局双分支" width="100%"><br><sub>PICO · 潮汐邮局：车票、双分支、重逢、归档与图鉴</sub></td>
+<td align="center"><img src="docs/media/v54/vrc-tide-contact.png" alt="VRChat V5.4 TideCandidate" width="100%"><br><sub>VRChat · TideCandidate：12 机位 + 邮局 6 页</sub></td>
+</tr>
+</table>
+
+> 原创美术/音乐/故事由 Astra 与 Pasukalu 制作；角色插画等 5 张 PNG 为 AI 辅助生成（OpenAI 图像生成，按账户条款用于本项目；发布时标注）。上游 norio/tokyo-platform (MIT) 与 CC0 来源保留。
 
 ### 项目亮点
 

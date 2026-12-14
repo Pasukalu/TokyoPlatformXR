@@ -454,19 +454,17 @@ namespace Koenji
             // Live JR East Platform 4 Next-Train LED status on station kiosk
             if (board != null)
             {
-                string tLine;
-                if (future)
-                    tLine = L("4番線  2126 廃線   自然再野化生态站台", "4番線  2126 廃線   緑に包まれた高円寺", "PLAT 4  2126 OVERGROWN   Reclaimed by Nature");
-                else if (cyc < 10.5f)
-                    tLine = L("4番線  快速 東京行   まもなく到着 / 列车进站中", "4番線  快速 東京行   まもなく到着します", "PLAT 4  RAPID TOKYO   Approaching Platform");
-                else if (cyc < 22.8f)
-                    tLine = L("4番線  快速 東京行   停車中 / 车门已开启", "4番線  快速 東京行   ただいま停車中", "PLAT 4  RAPID TOKYO   Boarding (Doors Open)");
-                else
+                int key = future ? 0 : (cyc < 10.5f ? 1 : cyc < 22.8f ? 2 : 3);
+                int waitSec = key == 3 ? Mathf.Max(1, Mathf.CeilToInt(TrainCycle - cyc)) : 0;
+                if (key != trainLineKey || waitSec != trainLineWait)
                 {
-                    int waitSec = Mathf.Max(1, Mathf.CeilToInt(TrainCycle - cyc));
-                    tLine = L("4番線  快速 東京行   下班车约 " + waitSec + " 秒后进站", "4番線  快速 東京行   次の電車 あと " + waitSec + " 秒", "PLAT 4  RAPID TOKYO   Next Train in " + waitSec + "s");
+                    trainLineKey = key; trainLineWait = waitSec;
+                    if (key == 0) trainLineCache = L("4番線  2126 廃線   自然再野化生态站台", "4番線  2126 廃線   緑に包まれた高円寺", "PLAT 4  2126 OVERGROWN   Reclaimed by Nature");
+                    else if (key == 1) trainLineCache = L("4番線  快速 東京行   まもなく到着 / 列车进站中", "4番線  快速 東京行   まもなく到着します", "PLAT 4  RAPID TOKYO   Approaching Platform");
+                    else if (key == 2) trainLineCache = L("4番線  快速 東京行   停車中 / 车门已开启", "4番線  快速 東京行   ただいま停車中", "PLAT 4  RAPID TOKYO   Boarding (Doors Open)");
+                    else trainLineCache = L("4番線  快速 東京行   下班车约 " + waitSec + " 秒后进站", "4番線  快速 東京行   次の電車 あと " + waitSec + " 秒", "PLAT 4  RAPID TOKYO   Next Train in " + waitSec + "s");
                 }
-                board.UpdateTrainStatus(tLine);
+                board.UpdateTrainStatus(trainLineCache);
             }
 
             if (particles) particles.Tick(Head.position, future, weather, night, disk);

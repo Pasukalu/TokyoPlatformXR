@@ -23,6 +23,10 @@ public static class Astra02Build
     public static void Run()
     {
         var args = Environment.GetCommandLineArgs();
+        // V5.4: prevent the legacy builder from silently packaging the old V5.2 scene for the Tide chapter.
+        // Use TideBuild.Run (Assets/Tide/TideCandidate.unity) for V5.4; pass -astraOld only to reproduce V5.2.
+        if (Array.IndexOf(args, "-astraOld") < 0 && scene.Contains("Astra02Candidate/Candidate.unity"))
+            throw new Exception("Legacy V5.2 builder guard: use TideBuild.Run for V5.4 TideCandidate; pass -astraOld for V5.2 evidence.");
         int i = Array.IndexOf(args, "-astraFormal");
         if (i >= 0) scene = "Assets/TokyoPlatform/Scenes/TokyoPlatformXR.unity";
         int j = Array.IndexOf(args, "-astraLog");

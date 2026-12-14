@@ -1,5 +1,51 @@
 # Tokyo Platform XR — STATUS
 
+- **UNITY-XR-V5.4 潮汐邮局正式化 · 2026-12-15**：PICO `Koenji-XR-V5.4.apk`（258,425,139 B，`AAE44D7E…`，5.4.0/540，`Station.unity`+TidePost）；VRC `TokyoPlatform-V5.4.vrcw`（139,920,266 B，`AA236D95…`，由 `TideCandidate.unity` 构建，35 Udon 脚本）；V5.2 稳定包保留。PICO ArtProof 双路线/归档/图鉴通过（`TIDE BOTH REPLIES PASS`、`GROVE ready 136`）；VRC Proof `TIDE RELOAD PROOF PASS`，18 机位/邮局 6 页渲染。**真机 V5.4 性能/grove A/B/6 min/`v5tide`/物理输入未采集**（HMD 频繁休眠+Guardian）；`v5grove` 默认仍 0；`v5tide` 设备钩子与 `tools/v5_v54_suite.ps1` 已备。详见 `handover/UNITY-XR-V5.4.md`、`reports/UNITY-XR-V5.4-report.md`。
+- **V5.3 候选章**：PICO 原 `Station.unity` 接入 TidePost，VRC `Assets/Tide/TideCandidate.unity`，35 Udon 脚本已编译；角色插画/邮局/折纸船/分支/重逢演出与宣传片由 Astra 提供；见 `handover/UNITY-XR-V5.3.md`。
+
+- **UNITY-XR-V5.3 候选章《潮汐邮局》 · 2026-12-15**。PICO 原场景接入 TidePost，双分支已在 Play Mode 验证。VRChat 35 个 UdonSharp 程序已编译，另存 Assets/Tide/TideCandidate.unity，Editor 重开和实拍通过。两端均未构建新安装包。V5.2 稳定包保留。详见 handover/UNITY-XR-V5.3.md。
+- 植被实验 v5grove=1，14 组拆 136 区块，275156 三角面不变，卡片面积减 10.84%，需 DeepSeek 后续真机 A/B。未测新 FPS。新增角色美术、配乐、实体纸剧场与宣传片素材见 shared-assets/Tide、tools/tide、builds/Tide。
+
+- 前期基线：**UNITY-XR V5.2 — 真机性能验证/2126 Cutout 优化与 Astra 基线（2026-12-15）**；继承 V5.1 品牌与功能，不新增剧情/场景/美术、不降 High 上限、不发布。
+
+## V5.2 性能验证快照（详见 `docs/V5.2-PERF-BASELINE.md`）
+
+- **最终 APK**：`builds/UNITY-XR/Koenji-XR-V5.apk`（**215,814,677 B**，SHA256 `CCBBA3233B1C7AB5A917356B2D1736B88630B2DD98D8B3B76F1D89A311C4E873`；真机 `versionName=5.1.0`/`versionCode=510`）；含 `StationCutoutFast`、Cutout LOD 32m、快速水体/patina、Auto 恢复+上限 .72、Echo Ring 命名修复、walk/transit/probe 测试钩子。VRCW 仍为 `8AF49D3F…`（未改）。
+- **2026 真机 Comfort**：**90.0 FPS**，P95 13.0 ms，severe=0，GPU 9.60 ms/CPU 5.69 ms/84%/51.2℃ → 达标。**2026 Auto**：87.6–89.5 FPS（恢复 .72→.74→.72）；最终上限 .72。
+- **2126 基线**：Comfort 43.6–44.5 FPS / GPU 22.1–22.9 ms；探针 `water off` 44.5、`opaque off` GPU 18.07、**`cutout off` 90.0 FPS / GPU 10.61** → **Cutout 植被（91 renderers/331k tris）是唯一主瓶颈**；`cutout off` 画面枯枝不可接受。
+- **CutoutFast（最终 APK）**：手动窗口 **66.4–70.7 FPS**，P95 20–25 ms，severe=0，GPU ~15.9–18.3 ms（PxrMetric 混有 SeeThrough 覆盖层帧）；较基线 +22–27 FPS、GPU −6 ms，**仍 <90 且 P95 偏高**；需干净复测。
+- **未完成（阻塞）**：6 分钟长跑（步行+完整 2026↔2126 穿越）、`v5cut=8`、最终 Auto/Comfort 2126 干净读数、开始门/教程/残响之环/存档真机实操。原因：头显反复休眠 + PICO VrGuardian/SeeThrough 抢占；未绕过安全守卫；脚本 `tools/v5_longrun.ps1`、`tools/v5_cutout_suite.ps1` 已就绪。battery 采样：51%、34℃；无持续 app 数据。
+- **阻塞修复**：残响之环 `V5_EchoRing`→`EchoRing`（原会误开菜单）；`V5EchoCheck` Editor 通过（真结局/`echoRingHeard`/`endingSeen`）；`PlayCheck`/`TutorialShots` 通过；`V5CutoutShot` 记录 Cutout LOD/关闭对比（`builds/V5-PICO/cutout`）。
+- **High 未降**：High=1.0/46m 软影/10 束/MSAA2/FFR Low/原 Cutout+全量 patina/完整水体；Custom 电影恢复全量；2126 High 18 FPS / 2026 High 30 FPS 为保留上限。
+- **Astra 建议**：优先重制 Cutout 叶片（LOD/图集/减卡/拆分巨型合并 renderer/控过绘，目标 Cutout GPU≤1–2 ms），再谈 2126 90；当前基线 2026=90、2126≈66–71（待复测）。
+
+- 当前阶段：**UNITY-XR V5.1 — 《百年の残響 — Echoes of a Century》/《百年残响》（Pasukalu 原创企划）产品化与品牌升级交付**（V4.5/V4/V3.6 完整保留，本地交付未发布）。
+
+## V5.1 交付产物（2026-12-14）
+
+- **PICO V5.1**：`builds/UNITY-XR/Koenji-XR-V5.apk`（**216,868,752 B**，SHA256 `838CE05F455D386B0B150CC4433FDBF363830F3CFE32202267A269553D118F4D`）；真机安装复核 `versionName=5.1.0` / `versionCode=510`，包名保持 `com.pasukalu.tokyoplatform.xr`；已 `pm clear` 重置为首次启动（待佩戴验收）。
+- **VRChat V5.1**：`builds/V5-VRC/TokyoPlatform-V5.vrcw`（**116,357,956 B**，SHA256 `8AF49D3F353C4E6E6C7581B82248C7C88D8C18C969C1E70DDC9AE4915A13BFF7`）；品牌/原创故事/署名更新；12 机位重新渲染；`EXIT 0`。
+- **品牌/原创**：正式名《百年の残響 — Echoes of a Century》/《百年残响》，开发者 Pasukalu；原创 Logo/徽记/图标（日食+回声环）、60 s 纯合成主题曲、2.5 s 启动演出、三日月澪/アオイ/响き守/残響の輪世界观、图鉴 5 页三语、残响之环原创场景与真结局（`echoRingHeard`）、中文/日文/英文 UI 品牌化；2026 材质保持全量、High 保留全部电影画质。
+- **产品完整性**：手部生命周期/0.22 s 容错/捏合恢复/惯用手/单手回退；自动画质改刷新率+1.6 s 窗+迟滞；性能统计含 ≥500 ms 帧与 p50/p95/p99/max/dropPct/severe；教程虚拟手/目标高亮/zh·en 语音/失败提示/备用操作；开始门/继续/自动存档；安全容错；隐藏诊断；自定义逐项+材质细节；舒适·无障碍五 Tab；VRC 晚加入/owner 迁移/公共穿越多人规则。
+- **真机性能证据**（V5.0 中间构建，`logs/V5/ab1|ab2|modes1|modes2`）：2026 High 30.1、Comfort 89.1（旧 2 束）/4 束 89.1、base70_aa4 88.0、Balanced 65.6、shadow14 77.5、sh10 75.2、nearA76 66.0、Auto旧 82.9（缺陷：卡 0.78 不动作）。**2126 快速材质前仅 31–43 FPS（GPU 22 ms）**，是当前最大风险；已加 `_TPFast` patina 快速路径（13+→约 6 采样，High 保留全量），Editor 画面正常，**真机 FPS 待复测**。
+- **Editor 验证**：最终代码 `PlayCheck` → `KOENJI PLAY OK`（`pico-playcheck-v51-final.log`）；`TutorialShots` → 10 图含品牌开始门/虚拟手/目标高亮（`pico-tutorial-brand2.log`）；`V5TUTORIAL SHOTS OK`。
+- **未验证（不宣称通过）**：2126 快速材质与最终 Auto/Comfort(4 束/水 .55) 真机读数；物理手势/腕部/单手/坐姿/休眠恢复；最终真机教程语音/失败提示/残响之环/结局；长时稳定与功耗；VRChat 客户端/PCVR/多人。HMD 23:33 后休眠，VrGuardian 以 `screenUsable=false/displayInteractive=false` 延迟启动，未绕过安全守卫；最终 `fast2126` 仅启动日志。
+- **证据**：`reports/UNITY-XR-V5-report.md`、`reports/UNITY-XR-V5-FILE-LIST.md`、`reports/UNITY-XR-V5-review-bundle.zip`、`builds/V5-evidence/v51/`、`builds/V5-PICO/tutorial/`、`builds/V5-VRC/vrc-shots/`、`logs/V5/`、`docs/V5-RELEASE-READINESS.md`。
+- **下一步（最高优先）**：佩戴 PICO 复测 2126 fast/Auto/Comfort → 若 <90 缩减 Cutout/水体/远裁剪；真机首启/教程/残响之环/输入/坐姿/休眠；`tools/v5_longrun.ps1 -Minutes 5`；VRC 客户端/PCVR/多人；再进入原创第二章「澪的十封信」/回响模式。
+
+- 当前阶段：**UNITY-XR-V5 真机可玩性、手势/菜单/新手教程与独立头显性能升级完成**（V4.5/V4/V3.6 完整保留，本地交付未发布）。
+
+## V5 交付产物（2026-12-14）
+
+- **PICO V5**：`builds/UNITY-XR/Koenji-XR-V5.apk`（214,038,577 B，SHA256 `804100583604C7368CDFC3BE3239F9ED25792F680D6576C1EA8E2FB78191D2D8`）；`KOENJI PLAY OK`；`V5 TUTORIAL SHOTS OK`（9 卡）。
+- **真机实测**（PICO B3110 / `PB3110MGLC070182B` / Adreno 840 / Android 16）：V4.5 等效 High 全特效 **30.0 FPS** → V5 默认流畅·舒适 **90.0 FPS**（1824×1680、无实时阴影、2/10 光束、FFR High、手部追踪 on）；Auto **79.6 FPS**（0.84→0.92）；均衡 **59.3 FPS**；自定义 **45.0 FPS**；High **30.0 FPS**。数据来自真机 logcat `V5PERF`，非模拟器/Editor。
+- **手势/菜单**：官方 Aim/关节 + 食指捏合迟滞（0.55/0.30）+ 0.22 s 丢失缓存；34 cm 抓取、7.5 cm 球射线；左手腕常显菜单/←/→/放下；右上「菜单」、右下「跳过引导」视线停留 0.6 s；终端/左掌/小指保留；多指组合仅可选。
+- **教程/目标/结局**：首次进入 8 步教程（可视线跳过、可菜单「教学」重玩）；左上常驻目标 HUD；10/10 结局卡；菜单「重置」二次确认清空记忆/教程（照片保留）；`qualityMode`/`tutorialDone`/`endingSeen` 入档。
+- **真实画质档位**：自动 / 流畅·舒适（默认）/ 均衡 / 高画质 / 自定义（柔影组合），真实控制分辨率、FFR、阴影、MSAA、光束、水体。
+- **VRChat V5**：`builds/V5-VRC/TokyoPlatform-V5.vrcw`（116,394,538 B，SHA256 `099AA6E536508258069042101F2516305E3FA979F324FCE45A9170FF53F0AA53`）；终端/个人菜单探索页/系统帮助补充新玩家目标与三步上手；12 机位渲染通过；`SUCCESS / EXIT 0`。
+- **证据**：`reports/UNITY-XR-V5-report.md`、`reports/UNITY-XR-V5-FILE-LIST.md`、`reports/UNITY-XR-V5-review-bundle.zip`、`builds/V5-evidence/`、`builds/V5-PICO/tutorial/`、`builds/V5-VRC/vrc-shots/`、`logs/V5/`。
+- **未验证**：真机物理手势/腕部按钮/抓取/穿越/结局/重置确认未由代理实际操作；VRChat 客户端/PCVR/多人未实测；High/自定义非流畅档；GC 未归零；V5 未上传 GitHub。
+
 - 当前阶段：**UNITY-XR-V4.5 视觉品质、公共界面与连续游玩升级完成**（V4/V3.6 完整保留）。PICO V4.5 APK 已构建、PlayCheck 通过、官方模拟器 `KOENJI READY`；VRChat V4.5 已构建 `.vrcw`、电影级/标准 A/B 与四段连续序列通过。
 
 ## V4.5 交付产物

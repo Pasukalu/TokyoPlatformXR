@@ -11,7 +11,7 @@ public static class Astra02Render
 {
     class View { public string id; public int era; public float[] p; public float[] q; }
     static string root = @"E:\TokyoPlatformXR";
-    static string logDir = Path.Combine(root, "builds/V4.5-VRC/vrc-shots");
+    static string logDir = Path.Combine(root, "builds/V5-VRC/vrc-shots");
     static Vector3 V(float[] a) => new Vector3(-a[0], a[1], a[2]);
 
     public static void SetEnv(TokyoEraController c, StationEnvironmentController env, bool future, int weather, Vector4 evt, Vector4 wave)
@@ -70,15 +70,17 @@ public static class Astra02Render
 
     public static void Run()
     {
+        bool tide = Environment.GetEnvironmentVariable("V54_TIDE") == "1";
         // V4.5: capture the VRC cinematic tier by default; V45_CINE=0 renders the standard tier for A/B evidence.
         bool cine = Environment.GetEnvironmentVariable("V45_CINE") != "0";
         Shader.SetGlobalVector("_UdonTPCine", new Vector4(cine ? 1f : 0f, 0f, 0f, 0f));
-        logDir = Path.Combine(root, cine ? "builds/V4.5-VRC/vrc-shots" : "builds/V4.5-VRC/vrc-shots-standard");
+        logDir = Path.Combine(root, tide ? "builds/V5-VRC/v5.4-shots" : (cine ? "builds/V5-VRC/vrc-shots" : "builds/V5-VRC/vrc-shots-standard"));
         Directory.CreateDirectory(logDir);
-        EditorSceneManager.OpenScene("Assets/TokyoPlatform/Astra02Candidate/Candidate.unity");
+        EditorSceneManager.OpenScene(tide ? "Assets/Tide/TideCandidate.unity" : "Assets/TokyoPlatform/Astra02Candidate/Candidate.unity");
         var c = UnityEngine.Object.FindObjectOfType<TokyoEraController>();
         var env = UnityEngine.Object.FindObjectOfType<StationEnvironmentController>();
         var train = UnityEngine.Object.FindObjectOfType<StationTrainController>();
+        var tidePost = UnityEngine.Object.FindObjectOfType<TidePost>(true);
         if (!c) throw new Exception("TokyoEraController missing");
         var views = Newtonsoft.Json.JsonConvert.DeserializeObject<List<View>>(File.ReadAllText(Path.Combine(root, "tools/wp06r/views.json")));
 
@@ -101,7 +103,32 @@ public static class Astra02Render
             bool future = v.era == 2126;
             if (train && train.trainRoot) train.trainRoot.gameObject.SetActive(!future);
             SetEnv(c, env, future, 0, Vector4.zero, Vector4.zero);
+            if (tidePost) {
+                tidePost.cabinet.gameObject.SetActive(future);
+                if (future) tidePost.Pose(1, 0, false, 0);
+            }
             Shoot(cam, rt, $"vrc-{v.id}-{(future ? "2126" : "2026")}", V(v.p), V(v.q));
+        }
+
+        // V5.4 Tide Post chapter plates (VRC candidate scene, real Udon links).
+        if (tidePost)
+        {
+            SetEnv(c, env, true, 0, Vector4.zero, Vector4.zero);
+            if (train && train.trainRoot) train.trainRoot.gameObject.SetActive(false);
+            tidePost.cabinet.gameObject.SetActive(true);
+            var tr = tidePost.transform;
+            Shoot(cam, rt, "tide-01-letter", tr.TransformPoint(new Vector3(-.06f, 1.61f, -2.01f)), tr.TransformPoint(new Vector3(0, 1.515f, 0)));
+            tidePost.Pose(3, 2f, false, 0);
+            Shoot(cam, rt, "tide-02-question", tr.TransformPoint(new Vector3(-.06f, 1.61f, -2.01f)), tr.TransformPoint(new Vector3(0, 1.515f, 0)));
+            tidePost.Pose(4, 2f, false, 0);
+            Shoot(cam, rt, "tide-03-sea", tr.TransformPoint(new Vector3(-.06f, 1.61f, -2.01f)), tr.TransformPoint(new Vector3(0, 1.515f, 0)));
+            tidePost.Pose(5, 2f, true, 0);
+            Shoot(cam, rt, "tide-04-train", tr.TransformPoint(new Vector3(-.06f, 1.61f, -2.01f)), tr.TransformPoint(new Vector3(0, 1.515f, 0)));
+            tidePost.Pose(8, 14.3f, false, 0);
+            Shoot(cam, rt, "tide-05-reunion", tr.TransformPoint(new Vector3(-.06f, 1.61f, -2.01f)), tr.TransformPoint(new Vector3(0, 1.515f, 0)));
+            tidePost.Pose(10, 22f, false, 0);
+            Shoot(cam, rt, "tide-06-home", tr.TransformPoint(new Vector3(-.06f, 1.61f, -2.01f)), tr.TransformPoint(new Vector3(0, 1.515f, 0)));
+            tidePost.cabinet.gameObject.SetActive(false);
         }
 
         if (train && train.trainRoot) train.trainRoot.gameObject.SetActive(true);

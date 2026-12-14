@@ -413,12 +413,21 @@ namespace TokyoPlatform.Udon
                 string cdStr = cd > 0.05f
                     ? loc.Tr("公共冷却剩余：" + Mathf.CeilToInt(cd) + " 秒", "クールダウン残り：" + Mathf.CeilToInt(cd) + " 秒", "Shared Cooldown: " + Mathf.CeilToInt(cd) + "s")
                     : loc.Tr("状态：可发起公共时代切换", "状態：時代切替可能", "Status: Ready for Shared Era Switch");
-                exploreStatusText.text = loc.Tr("当前时代：", "現在の時代：", "Current Era: ") + eraLabel + "\n" + cdStr;
+                int mc = memoryArchive != null ? memoryArchive.GetUnlockedCount() : 0;
+                string goal = mc >= 10
+                    ? loc.Tr("十枚残响已集齐 · 去 2126 北端潮汐邮局：按车票 → 左键潮声/右键列车 → 放纸船 → 重逢合照 → 归档", "十の残響が揃いました · 2126北端「潮汐郵便局」へ：切符 → 左=波音/右=電車 → 紙の船 → 再会写真 → アーカイブ", "All 10 Echoes gathered · go to 2126 north-end Tide Post: ticket → left Sea / right Train → paper boat → reunion photo → archive")
+                    : mc == 0
+                        ? loc.Tr("先看站台导览板，再沿站台寻找第一枚百年记忆（[M] 查看操作）", "まず案内板を見て、ホームで最初の百年記憶を探す（[M] 操作説明）", "Read the station guide board, then find your first century memory along the platform ([M] controls)")
+                        : loc.Tr("继续寻找剩余 " + (10 - mc) + " 枚百年记忆 · 图鉴页有线索", "残り " + (10 - mc) + " の記憶を探す · 図鑑タブにヒント", "Find the remaining " + (10 - mc) + " century memories · see Guide tab for hints");
+                exploreStatusText.text = loc.Tr("当前时代：", "現在の時代：", "Current Era: ") + eraLabel + "\n" + cdStr + "\n" + loc.Tr("旅程目标：", "旅の目標：", "Journey Goal: ") + goal + "  (" + mc + "/10)";
             }
             SetTxt(exploreBtn2026Text, loc.Tr("切换至 2026（多人同步）", "2026年へ切替（全員同期）", "Switch to 2026 (Synced)"));
             SetTxt(exploreBtn2126Text, loc.Tr("切换至 2126（多人同步）", "2126年へ切替（全員同期）", "Switch to 2126 (Synced)"));
             SetTxt(exploreBtnSpawnText, loc.Tr("返回出生点（仅自己）", "初期地点へ戻る（ローカル）", "Return to Spawn (Local)"));
-            SetTxt(exploreStoryLockedText, loc.Tr("原版 14.65 秒电影式日食时空穿越演出已实装（可在舒适度页切换柔和模式）", "14.65秒シネマティック日食演出 実装済（快適性タブで短縮可）", "14.65s Cinematic Eclipse Transit Active (Toggle Gentle in Comfort)"));
+            SetTxt(exploreStoryLockedText, loc.Tr(
+                "原版 14.65 秒电影式日食演出已实装（舒适度页可切柔和模式）。多人：任何旅人可发起公共穿越（18 秒冷却，房主仲裁）；晚加入者自动同步当前时代与列车；房主离开时自动移交并续接进行中的穿越；个人记忆/回信/画质/声音设置仅本地保存。十枚残响集齐后，到 2126 北端潮汐邮局：按车票读信 → 左侧波音或右侧列车 → 放纸船 → 重逢时按合照 → 归档；个人回信只写入自己的 PlayerData。",
+                "14.65秒シネマティック日食演出 実装済（快適性タブで短縮可）。マルチ：誰でも公共時代移動を申請可（18秒クールダウン、オーナーが調停）。途中参加は時代・列車を自動同期。オーナー退出時は自動移譲し進行中の移動を継続。記憶・返信・画質・音量設定は個人保存。十の残響が揃ったら2126北端「潮汐郵便局」へ：切符 → 左=波音/右=電車 → 紙の船 → 再会写真 → アーカイブ。個人の返信は自分のPlayerDataのみに保存。",
+                "14.65s Cinematic Eclipse Transit active (Gentle mode in Comfort). Multiplayer: any traveller may request a public era switch (18s cooldown, owner-arbitrated); late joiners auto-sync era & train; if the owner leaves, ownership transfers and an in-progress transit continues; memories, replies, graphics and audio stay local to each player. After 10 echoes, visit the 2126 north-end Tide Post: ticket → left Sea / right Train → paper boat → reunion photo → archive. Your reply is saved only to your own PlayerData."));
 
             // Tab 1: Environment (Live)
             SetTxt(envTitleText, loc.Tr("环境天气、动态列车与生态", "天気・列車・環境演出", "Weather, Dynamic Train & Atmosphere"));
@@ -526,9 +535,9 @@ namespace TokyoPlatform.Udon
             SetTxt(sysLangEnText, "English" + (loc.currentLanguage == 2 ? " ✓" : ""));
             SetTxt(sysResetDefaultsText, loc.Tr("恢复默认设置（不清除未来游戏存档）", "設定を初期化（将来の進行データは保持）", "Reset Settings to Defaults (Keeps Save Progress)"));
             SetTxt(sysHelpCreditsText, loc.Tr(
-                "Tokyo Platform XR · 高圆寺站 2026 ⇄ 2126\n操作：桌面 [M] / PCVR 左手腕 / 公共终端；拾取道具后按左键或扳机使用；支持 10 枚百年记忆与多人同步列车/合影倒计时。\n原作致谢：norio / tokyo-platform (MIT) 及本项目原创 CC0 音频与道具。",
-                "Tokyo Platform XR · 高円寺駅 2026 ⇄ 2126\n操作：デスクトップ [M] / PCVR 左手首 / 案内端末；10の百年記憶・全員同期列車・集合写真タイマー対応。\n原作クレジット：norio / tokyo-platform (MIT) およびオリジナル CC0 素材。",
-                "Tokyo Platform XR · Koenji Station 2026 ⇄ 2126\nControls: Desktop [M] / PCVR Wrist / Terminal; 10 Century Memories, synced train & group photo timer.\nCredits: Based on norio/tokyo-platform (MIT) & original CC0 audio/props."));
+                "《百年の残響 — Echoes of a Century》／《百年残响》· Pasukalu 原创企划\n三日月澪（2026 站务员）与アオイ（2126 拾响者）被十枚残响连接；在 2126 北端启封时间胶囊，再去「残響の輪・潮汐郵便局」聆听百年回响：按车票读信 → 选潮声/列车 → 放纸船 → 重逢合照 → 归档。高円寺是这段百年叙事的起点。\n首次游玩：看导览板 → [M] / 腕部胶囊 / 终端开菜单 → 收集 10 枚残响 → 2126 时间胶囊 → 潮汐邮局。\n操作：桌面 WASD + 鼠标 / [M]；PCVR 左摇杆移动 + 右摇杆转向；左键/扳机互动。\n原作尊敬与授权：norio / tokyo-platform (MIT)；原创故事、角色插画、音乐、Logo、UI 与 CC0 素材为 Pasukalu 制作（AI 辅助美术按发布要求标注）。",
+                "《百年の残響 — Echoes of a Century》· Pasukalu オリジナル企画\n三日月澪（2026年 駅務員）とアオイ（2126年 残響拾い）を結ぶ十の残響。2126北端でタイムカプセルを開け、「残響の輪・潮汐郵便局」で百年越しの手紙を聴こう：切符 → 波音/電車 → 紙の船 → 再会写真 → アーカイブ。高円寺は百年叙事の始まりの駅。\n初回：案内板 → [M] / 手首カプセル / 端末でメニュー → 残響を10枚集める → 2126タイムカプセル → 潮汐郵便局。\n操作：デスクトップ WASD + マウス / [M]；PCVR 左スティック移動・右スティック旋回；左クリック/トリガーで操作。\n原作への敬意とライセンス：norio / tokyo-platform (MIT)。物語・キャラクター・音楽・ロゴ・UI・CC0素材は Pasukalu 制作（AI 補助美術は公開時表記）。",
+                "《百年の残響 — Echoes of a Century》· A Pasukalu Original\nTen Echoes connect Mio Mikazuki (2026 station attendant) and Aoi (2126 echo-gatherer). Open the Time Capsule at 2126's north end, then hear the century's last letter at the Tide Post: ticket → Sea/Train → paper boat → reunion photo → archive. Kōenji is where this century-spanning story begins.\nFirst visit: read the guide board → open the menu via [M] / wrist pill / terminal → gather 10 Echoes → Time Capsule in 2126 → Tide Post.\nControls: Desktop WASD + mouse / [M]; PCVR left stick move + right stick turn; click/trigger to interact.\nRespect & license: norio/tokyo-platform (MIT). Original story, characters, music, logo, UI and CC0 assets by Pasukalu (AI-assisted art disclosed at release)."));
 
             // Tab 9: Performance
             SetTxt(perfTitleText, loc.Tr("性能与个人设置状态", "パフォーマンスと設定状態", "Performance & Settings"));
@@ -571,4 +580,3 @@ namespace TokyoPlatform.Udon
         }
     }
 }
-

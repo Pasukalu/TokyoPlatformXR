@@ -16,6 +16,10 @@ namespace Koenji
         readonly Transform[] rightNodes = new Transform[7];
         RectTransform palmPill;
         Text palmLabel;
+        RectTransform turnLPill, turnRPill, dropPill;
+        Text turnLLabel, turnRLabel, dropLabel;
+        LineRenderer ghostHalo, ghostThumb, ghostIndex, ghostWrist, ghostLinkA, ghostLinkB;
+        Transform ghostRoot;
         Material lineMat, nodeMat, tipMat;
 
         static readonly Color ColIdle   = new Color(0.94f, 0.96f, 0.92f, 0.52f);
@@ -79,6 +83,98 @@ namespace Koenji
             tx.text = "JC07  MENU";
             palmLabel = tx;
             palmPill.gameObject.SetActive(false);
+
+            turnLPill = MakePill("WristTurnLeft", 88, 58, "←", font, uiOverlay, roundedSprite, out turnLLabel);
+            turnRPill = MakePill("WristTurnRight", 88, 58, "→", font, uiOverlay, roundedSprite, out turnRLabel);
+            dropPill = MakePill("WristDrop", 190, 54, "放下  DROP", font, uiOverlay, roundedSprite, out dropLabel);
+
+            // Tutorial ghost hand: two fingertips closing with a halo, shown when no real hands are tracked yet.
+            ghostRoot = new GameObject("TutorialGhostHand").transform;
+            ghostRoot.SetParent(transform, false);
+            ghostHalo = MakeLine("GhostHalo", 0.004f, 0.004f, 28); ghostHalo.loop = true;
+            ghostThumb = MakeLine("GhostThumb", 0.0036f, 0.0036f, 18); ghostThumb.loop = true;
+            ghostIndex = MakeLine("GhostIndex", 0.0036f, 0.0036f, 18); ghostIndex.loop = true;
+            ghostWrist = MakeLine("GhostWrist", 0.003f, 0.003f, 18); ghostWrist.loop = true;
+            ghostLinkA = MakeLine("GhostLinkA", 0.0026f, 0.0026f, 2);
+            ghostLinkB = MakeLine("GhostLinkB", 0.0026f, 0.0026f, 2);
+            SetGhostActive(false);
+        }
+
+        void SetGhostActive(bool on)
+        {
+            if (!ghostHalo) return;
+            ghostHalo.enabled = ghostThumb.enabled = ghostIndex.enabled = ghostWrist.enabled = ghostLinkA.enabled = ghostLinkB.enabled = on;
+        }
+        void SetLoop(LineRenderer lr, Vector3 center, Vector3 u, Vector3 v, float radius)
+        {
+            int n = lr.positionCount;
+            for (int i = 0; i < n; i++)
+            {
+                float a = i * Mathf.PI * 2f / Mathf.Max(1, n - 1);
+                lr.SetPosition(i, center + (u * Mathf.Cos(a) + v * Mathf.Sin(a)) * radius);
+            }
+        }
+        void RenderGhost(Transform head)
+        {
+            if (!ghostHalo || !head) return;
+            SetGhostActive(true);
+            float cyc = Mathf.Repeat(Time.unscaledTime, 2.6f) / 2.6f;
+            float pinch = Mathf.Clamp01(1f - Mathf.Abs(cyc - .58f) / .22f);
+            pinch = pinch * pinch * (3f - 2f * pinch);
+            Vector3 fwd = Vector3.ProjectOnPlane(head.forward, Vector3.up).normalized;
+            if (fwd.sqrMagnitude < .1f) fwd = head.forward;
+            Vector3 right = Vector3.Cross(Vector3.up, fwd).normalized;
+            Vector3 up = Vector3.up;
+            Vector3 basePos = head.position + fwd * .66f + right * .37f - up * .20f;
+            float gap = Mathf.Lerp(.085f, .018f, pinch);
+            Vector3 thumb = basePos - right * (gap * .5f) + up * .012f;
+            Vector3 index = basePos + right * (gap * .5f) + up * .012f;
+            Vector3 wrist = basePos - up * .17f - right * .015f;
+            Vector3 u = Vector3.Cross(fwd, up).normalized;
+            Vector3 v = Vector3.Cross(u, fwd).normalized;
+            Color cA = Color.Lerp(new Color(.42f, .94f, .86f, .86f), ColTarget, pinch);
+            ghostHalo.startColor = ghostHalo.endColor = new Color(cA.r, cA.g, cA.b, Mathf.Lerp(.28f, .95f, pinch));
+            SetLoop(ghostHalo, (thumb + index) * .5f, u, v, Mathf.Lerp(.052f, .030f, pinch));
+            ghostThumb.startColor = ghostThumb.endColor = new Color(.98f, .92f, .74f, .95f);
+            ghostIndex.startColor = ghostIndex.endColor = new Color(.98f, .92f, .74f, .95f);
+            ghostWrist.startColor = ghostWrist.endColor = new Color(.42f, .86f, .78f, .8f);
+            SetLoop(ghostThumb, thumb, u, v, .022f);
+            SetLoop(ghostIndex, index, u, v, .022f);
+            SetLoop(ghostWrist, wrist, u, v, .030f);
+            ghostLinkA.SetPosition(0, wrist); ghostLinkA.SetPosition(1, thumb);
+            ghostLinkB.SetPosition(0, wrist); ghostLinkB.SetPosition(1, index);
+            Color lc = new Color(.42f, .86f, .78f, .55f);
+            ghostLinkA.startColor = ghostLinkA.endColor = lc;
+            ghostLinkB.startColor = ghostLinkB.endColor = lc;
+        }
+
+        RectTransform MakePill(string name, int w, int h, string text, Font font, Material uiOverlay, Sprite rounded, out Text label)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Canvas));
+            var rt = go.GetComponent<RectTransform>();
+            rt.SetParent(transform, false);
+            rt.sizeDelta = new Vector2(w, h);
+            rt.localScale = Vector3.one * 0.00054f;
+            var cv = go.GetComponent<Canvas>();
+            cv.renderMode = RenderMode.WorldSpace;
+            cv.worldCamera = Camera.main;
+            cv.sortingOrder = 55;
+            var bg = new GameObject("Bg", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image)).GetComponent<Image>();
+            bg.rectTransform.SetParent(rt, false);
+            bg.rectTransform.anchorMin = Vector2.zero; bg.rectTransform.anchorMax = Vector2.one;
+            bg.rectTransform.offsetMin = Vector2.zero; bg.rectTransform.offsetMax = Vector2.zero;
+            bg.color = new Color(0.06f, 0.16f, 0.19f, 0.94f);
+            if (rounded) { bg.sprite = rounded; bg.type = Image.Type.Sliced; }
+            bg.material = uiOverlay; bg.raycastTarget = false;
+            var tx = new GameObject("Txt", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text)).GetComponent<Text>();
+            tx.rectTransform.SetParent(rt, false);
+            tx.rectTransform.anchorMin = Vector2.zero; tx.rectTransform.anchorMax = Vector2.one;
+            tx.rectTransform.offsetMin = new Vector2(6, 0); tx.rectTransform.offsetMax = new Vector2(-6, 0);
+            tx.font = font; tx.fontSize = 24; tx.alignment = TextAnchor.MiddleCenter;
+            tx.color = new Color(0.98f, 0.96f, 0.91f, 1f); tx.material = uiOverlay; tx.raycastTarget = false; tx.text = text;
+            label = tx;
+            go.SetActive(false);
+            return rt;
         }
 
         LineRenderer MakeLine(string name, float w0, float w1, int count)
@@ -111,12 +207,17 @@ namespace Koenji
             return go.transform;
         }
 
-        public void Render(RailInput input, bool hideAll, bool hasTarget, bool landing, bool warpActive, Vector3 dot, string palmText)
+        public void Render(RailInput input, bool hideAll, bool hasTarget, bool landing, bool warpActive, Vector3 dot, string palmText, bool tutorialGhost = false, Transform head = null)
         {
+            if (hideAll || !tutorialGhost) SetGhostActive(false);
+            if (!hideAll && tutorialGhost && head) RenderGhost(head);
             if (hideAll)
             {
                 beam.enabled = arc.enabled = ring.enabled = ringInner.enabled = pinchHalo.enabled = false;
                 if (palmPill.gameObject.activeSelf) palmPill.gameObject.SetActive(false);
+                if (turnLPill.gameObject.activeSelf) turnLPill.gameObject.SetActive(false);
+                if (turnRPill.gameObject.activeSelf) turnRPill.gameObject.SetActive(false);
+                if (dropPill.gameObject.activeSelf) dropPill.gameObject.SetActive(false);
                 SetNodes(leftNodes, false, input.leftPoints);
                 SetNodes(rightNodes, false, input.rightPoints);
                 return;
@@ -155,6 +256,17 @@ namespace Koenji
                 palmPill.position = input.palmMenuPos;
                 palmPill.rotation = input.palmMenuRot;
                 if (palmLabel.text != palmText) palmLabel.text = palmText;
+                turnLPill.position = input.turnLPos; turnLPill.rotation = input.palmMenuRot;
+                turnRPill.position = input.turnRPos; turnRPill.rotation = input.palmMenuRot;
+                if (!turnLPill.gameObject.activeSelf) turnLPill.gameObject.SetActive(true);
+                if (!turnRPill.gameObject.activeSelf) turnRPill.gameObject.SetActive(true);
+                bool showDrop = input.wristDropVisible;
+                if (dropPill.gameObject.activeSelf != showDrop) dropPill.gameObject.SetActive(showDrop);
+                if (showDrop) { dropPill.position = input.dropPos; dropPill.rotation = input.palmMenuRot; }
+            }
+            else if (turnLPill.gameObject.activeSelf || turnRPill.gameObject.activeSelf || dropPill.gameObject.activeSelf)
+            {
+                turnLPill.gameObject.SetActive(false); turnRPill.gameObject.SetActive(false); dropPill.gameObject.SetActive(false);
             }
 
             bool showRay = !input.gaze;

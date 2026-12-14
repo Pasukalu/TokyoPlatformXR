@@ -159,7 +159,7 @@ namespace Koenji
             held = p.t; item = p; PhysicsMode(p, false); p.collider.enabled = false;
             Sound("sfx_paper_rustle", held.position, .45f);
             Hint(Title(held.name) + (input.hand
-                ? L("  /  食指捏合使用 · 中指捏合放下", "  /  人差し指で使う・中指で置く", "  /  Index pinch: Use · Middle pinch: Drop")
+                ? L("  /  食指捏合使用 · 腕边「放下」", "  /  人差し指で使う・手首の「置く」", "  /  Index pinch: Use · Wrist DROP")
                 : L("  /  点击使用 · 握把/G 放下", "  /  選択で使う・グリップで置く", "  /  Select: Use · Grip/G: Drop")));
         }
         public void Drop()
@@ -178,6 +178,17 @@ namespace Koenji
             foreach (var p in props)
                 if (!p.body.isKinematic && p.t.gameObject.activeInHierarchy && (p.t.position.y < -.5f || Mathf.Abs(p.t.position.x) > 3.38f || Mathf.Abs(p.t.position.z) > 53.3f)) Restore(p);
             if (!held) return;
+            Vector3 hp = held.position;
+            if (float.IsNaN(hp.x) || float.IsNaN(hp.y) || float.IsNaN(hp.z) || !held.gameObject.activeInHierarchy || hp.y < -.6f || Mathf.Abs(hp.x) > 3.5f || Mathf.Abs(hp.z) > 53.5f)
+            {
+                string nm = held.name;
+                if (item != null) Restore(item);
+                if (nm == "Item_Flashlight" && torch) torch.enabled = false;
+                held = null; item = null;
+                Hint(L("物品已自动归位（检测到异常位置）", "アイテムを自動的に元の位置へ戻しました", "Item returned to its original spot (invalid position detected)"), 4f);
+                Debug.Log("V5ITEMRECOVER " + nm);
+                return;
+            }
             var ray = input.ray;
             var at = ray.GetPoint(input.gaze ? .48f : .18f);
             if (input.gaze) at += Head.right * .105f - Head.up * .13f;
@@ -191,7 +202,7 @@ namespace Koenji
             // Pure hand-tracking direct proximity grab: reach out within 30 cm to interact naturally!
             if (input.hand && (input.rightTracked || input.leftTracked))
             {
-                Collider near = null; float nearD = 0.30f;
+                Collider near = null; float nearD = 0.34f;
                 foreach (var kv in interactive)
                 {
                     var c = kv.Value;
@@ -203,7 +214,7 @@ namespace Koenji
             }
             float max = 3.2f;
             if (Physics.Raycast(ray, out var wall, max, Solid, QueryTriggerInteraction.Ignore)) max = wall.distance + .29f;
-            int n = Physics.SphereCastNonAlloc(ray, .038f, hits, max, 1 << 8, QueryTriggerInteraction.Collide);
+            int n = Physics.SphereCastNonAlloc(ray, input.hand ? .075f : .038f, hits, max, 1 << 8, QueryTriggerInteraction.Collide);
             Collider best = null; float score = 99;
             for (int i = 0; i < n; i++)
             {
@@ -221,6 +232,9 @@ namespace Koenji
             if (n.StartsWith("DrinkCan_")) return L("饮料", "ドリンク", "Drink");
             switch (n)
             {
+                case "EchoRing": return L("潮汐邮局 · 投递","潮汐郵便局・投函","Tide Post · Send");
+                case "TideSea": return L("寄回潮声","波音を送る","Send the tide");
+                case "TideRail": return L("寄回末班车","終電を送る","Send the train");
                 case "Item_Ticket_2026": return L("高圆寺车票", "高円寺の切符", "Kōenji Ticket");
                 case "Item_ICCard": return L("KOENJI PASS 交通卡", "KOENJI PASS 交通IC", "KOENJI PASS IC Card");
                 case "Item_Newspaper_2026": return L("高圆寺夕刊", "高円寺夕刊", "Evening Paper");
@@ -242,7 +256,7 @@ namespace Koenji
                 case "Btn_Respawn": return L("返回起点", "出発点", "Return");
                 case "Btn_PhotoMode": return L("35mm 摄影模式", "35mm 撮影モード", "35mm Photo Mode");
                 case "Btn_Language": return "中文 / 日本語 / EN";
-                case "Btn_Comfort": return L("转场舒适度", "快適さ", "Comfort");
+                case "Btn_Comfort": return L("画质", "画質", "Graphics");
                 default: return L("打开菜单", "メニュー", "Menu");
             }
         }
@@ -335,7 +349,10 @@ namespace Koenji
                 case "Btn_Respawn": Home(); break;
                 case "Btn_PhotoMode": SetPhotoMode(true); break;
                 case "Btn_Language": CycleLanguage(); Hint(Title(n)); break;
-                case "Btn_Comfort": quick = !quick; Save(); Hint(L("转场：", "演出：", "Transition: ") + (quick ? L("1.35s 舒适", "1.35s 短縮", "1.35s Short") : L("14.65s 电影", "14.65s 映画", "14.65s Film"))); break;
+                case "Btn_Comfort": CycleQuality(); break;
+                case "EchoRing": TouchEchoRing(); break;
+                case "TideSea": if(post) post.Press(-1); break;
+                case "TideRail": if(post) post.Press(1); break;
                 default: ToggleMenu(); break;
             }
         }

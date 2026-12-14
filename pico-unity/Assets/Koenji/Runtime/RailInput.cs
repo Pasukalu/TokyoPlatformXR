@@ -25,11 +25,24 @@ namespace Koenji
         public bool leftTracked, rightTracked, palmMenuVisible;
         public Vector3 palmMenuPos, pinchPoint;
         public Quaternion palmMenuRot;
+        public Vector3 turnLPos, turnRPos, dropPos;
+        public bool wristDropVisible;
+        public bool handTrackingActive, handLost;
+        public float pinchStrength;
+        public bool leftHanded;
+        public string InputMode => hand ? "hand" : (!gaze && active.isValid ? "controller" : "gaze");
         public readonly Vector3[] leftPoints = new Vector3[7];  // Wrist, Palm, Thumb, Index, Middle, Ring, Little
         public readonly Vector3[] rightPoints = new Vector3[7];
 
         bool wasSelect, wasMenu, wasUse, wasDrop, wasWarp, wasBack, wasShutter, turned;
-        bool wasLeftRing, wasRightRing, wasLeftLittle, wasMiddlePinch;
+        bool wasLeftRing, wasRightRing, wasLeftLittle, wasRightLittle, wasMiddlePinch;
+        bool rightPinchHeld, leftPinchHeld, rightPinchPrev, leftPinchPrev;
+        bool rightStablePrev, leftStablePrev, pinchNeedsRelease;
+        float rightHoldT, leftHoldT;
+        float handSeenAt = -9f, lastHandRaySet = -9f;
+        Ray lastHandRay;
+        Quaternion lastHandGrip;
+        Vector3 lastPinchPoint;
         Device active;
 
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -62,6 +75,7 @@ namespace Koenji
             var cancel = Key(left, Controls.secondaryButton);
             var snapPhoto = false;
 
+            bool wasHand = hand;
             hand = false; gaze = true; pinching = false; holdingWalk = false;
             leftTracked = false; rightTracked = false; palmMenuVisible = false;
             float handTurn = 0f;
@@ -80,88 +94,150 @@ namespace Koenji
             }
 
 #if UNITY_ANDROID && !UNITY_EDITOR
-            if (XRSettings.isDeviceActive && PXR_HandTracking.GetActiveInputDevice() == ActiveInputDevice.HandTrackingActive)
+            // V5 hand tracking: official PICO aim/pinch state + hysteresis, tracking-loss grace, wrist menu strip,
+            // and index-pinch-only core actions. Ring/middle/little gestures remain optional shortcuts only.
+            bool handMode = XRSettings.isDeviceActive && PXR_HandTracking.GetActiveInputDevice() == ActiveInputDevice.HandTrackingActive;
+            bool controllerTracked = active.isValid && active.TryGetFeatureValue(Controls.isTracked, out bool ctrk) && ctrk;
+            if (handMode || (!controllerTracked && XRSettings.isDeviceActive))
             {
-                bool found = false;
-                bool anyMiddle = false;
-                bool leftRing = false, rightRing = false, leftLittle = false;
-
-                // 1. Read aim states for Right (0) & Left (1) hands
-                for (int i = 0; i < 2; i++)
+                HandAimState rState = default, lState = default;
+                bool rAim = PXR_HandTracking.GetAimState(HandType.HandRight, ref rState);
+                bool lAim = PXR_HandTracking.GetAimState(HandType.HandLeft, ref lState);
+                if (rAim)
                 {
-                    HandAimState state = default;
-                    var side = i == 0 ? HandType.HandRight : HandType.HandLeft;
-                    if (!PXR_HandTracking.GetAimState(side, ref state) || (state.aimStatus & HandAimStatus.AimRayValid) == 0) continue;
-
-                    bool indexPinch = (state.aimStatus & (HandAimStatus.AimIndexPinching | HandAimStatus.AimRayTouched)) != 0;
-                    bool middlePinch = (state.aimStatus & HandAimStatus.AimMiddlePinching) != 0;
-                    bool ringPinch = (state.aimStatus & HandAimStatus.AimRingPinching) != 0;
-                    bool littlePinch = (state.aimStatus & HandAimStatus.AimLittlePinching) != 0;
-
-                    anyMiddle |= middlePinch;
-                    if (i == 0) rightRing = ringPinch;
-                    else { leftRing = ringPinch; leftLittle = littlePinch; }
-
-                    if (found && !indexPinch) continue;
-                    var pose = state.aimRayPose;
-                    grip = origin.rotation * pose.Orientation.ToQuat();
-                    ray = new Ray(origin.TransformPoint(pose.Position.ToVector3()), grip * Vector3.forward);
-                    pick |= indexPinch;
-                    pinching |= indexPinch;
-                    gaze = false; hand = found = true;
+                    rAim = (rState.aimStatus & (HandAimStatus.AimRayValid | HandAimStatus.AimComputed)) != 0;
+                    bool flag = (rState.aimStatus & HandAimStatus.AimIndexPinching) != 0;
+                    bool down = flag || rState.touchStrengthRay > 0.55f;
+                    bool up = !flag && rState.touchStrengthRay < 0.30f;
+                    rightPinchHeld = rightPinchPrev ? !up : down;
                 }
-
-                // 2. Read 3D joint skeletons for hand visuals & Left-Palm Menu Gesture
-                if (PXR_HandTracking.GetJointLocations(HandType.HandRight, ref rightJoints) && rightJoints.isActive != 0 && rightJoints.jointLocations != null)
+                if (lAim)
                 {
-                    rightTracked = true;
-                    for (int j = 0; j < 7; j++)
-                        rightPoints[j] = origin.TransformPoint(rightJoints.jointLocations[KeyJoints[j]].pose.Position.ToVector3());
-                    pinchPoint = (rightPoints[2] + rightPoints[3]) * 0.5f;
+                    lAim = (lState.aimStatus & (HandAimStatus.AimRayValid | HandAimStatus.AimComputed)) != 0;
+                    bool flag = (lState.aimStatus & HandAimStatus.AimIndexPinching) != 0;
+                    bool down = flag || lState.touchStrengthRay > 0.55f;
+                    bool up = !flag && lState.touchStrengthRay < 0.30f;
+                    leftPinchHeld = leftPinchPrev ? !up : down;
                 }
-                if (PXR_HandTracking.GetJointLocations(HandType.HandLeft, ref leftJoints) && leftJoints.isActive != 0 && leftJoints.jointLocations != null)
-                {
-                    leftTracked = true;
-                    for (int j = 0; j < 7; j++)
-                        leftPoints[j] = origin.TransformPoint(leftJoints.jointLocations[KeyJoints[j]].pose.Position.ToVector3());
-                    if (!rightTracked) pinchPoint = (leftPoints[2] + leftPoints[3]) * 0.5f;
+                bool rJoint = PXR_HandTracking.GetJointLocations(HandType.HandRight, ref rightJoints) && rightJoints.isActive != 0 && rightJoints.jointLocations != null;
+                bool lJoint = PXR_HandTracking.GetJointLocations(HandType.HandLeft, ref leftJoints) && leftJoints.isActive != 0 && leftJoints.jointLocations != null;
+                // Debounce: a pinch must be held ~2 frames before it can trigger anything; suppresses transient aim noise.
+                if (rAim && rightPinchHeld) rightHoldT += Time.unscaledDeltaTime; else if (!rightPinchHeld) rightHoldT = 0f;
+                if (lAim && leftPinchHeld) leftHoldT += Time.unscaledDeltaTime; else if (!leftPinchHeld) leftHoldT = 0f;
+                bool rightStable = rightPinchHeld && rightHoldT >= .022f;
+                bool leftStable = leftPinchHeld && leftHoldT >= .022f;
+                rightTracked = rJoint; leftTracked = lJoint;
+                if (rightTracked)
+                    for (int j = 0; j < 7; j++) rightPoints[j] = origin.TransformPoint(rightJoints.jointLocations[KeyJoints[j]].pose.Position.ToVector3());
+                if (leftTracked)
+                    for (int j = 0; j < 7; j++) leftPoints[j] = origin.TransformPoint(leftJoints.jointLocations[KeyJoints[j]].pose.Position.ToVector3());
 
-                    var palmPose = leftJoints.jointLocations[(int)HandJoint.JointPalm].pose;
-                    Vector3 palmWPos = origin.TransformPoint(palmPose.Position.ToVector3());
-                    Quaternion palmWRot = origin.rotation * palmPose.Orientation.ToQuat();
-                    // Check if left palm faces player eyes -> show floating wrist menu pill
-                    Vector3 toHead = (head.position - palmWPos).normalized;
-                    float facing = Mathf.Max(Vector3.Dot(palmWRot * Vector3.up, toHead), Vector3.Dot(palmWRot * (-Vector3.up), toHead));
-                    if (facing > 0.62f && Vector3.Distance(head.position, palmWPos) < 0.72f)
+                bool anyValid = rAim || lAim || rightTracked || leftTracked;
+                // Recovery guard: after a real tracking loss (or controller->hand handoff), never fire a ghost pinch
+                // from a finger that was already held. Wait for a full release first.
+                if (!wasHand && (rightPinchHeld || leftPinchHeld)) pinchNeedsRelease = true;
+                if (pinchNeedsRelease)
+                {
+                    if (!rightStable && !leftStable) pinchNeedsRelease = false;
+                    else { rightStable = false; leftStable = false; }
+                }
+                if (anyValid)
+                {
+                    handSeenAt = Time.unscaledTime; handLost = false; handTrackingActive = true;
+                    bool useLeft = lAim && (leftHanded
+                        ? (leftStable || !rAim || !rightStable)
+                        : (!rAim || (!rightStable && leftStable)));
+                    bool useRight = rAim && !useLeft;
+                    if (useRight || useLeft)
                     {
-                        palmMenuVisible = true;
-                        palmMenuPos = palmWPos + toHead * 0.085f + Vector3.up * 0.045f;
-                        palmMenuRot = Quaternion.LookRotation(-toHead, Vector3.up);
-                        // Pinching left little finger or tapping palm pill with right index opens menu
-                        if (rightTracked && Vector3.Distance(rightPoints[3], palmMenuPos) < 0.085f)
-                            panel = true;
+                        var st = useRight ? rState : lState;
+                        var pose = st.aimRayPose;
+                        grip = origin.rotation * pose.Orientation.ToQuat();
+                        ray = new Ray(origin.TransformPoint(pose.Position.ToVector3()), grip * Vector3.forward);
+                        lastHandRay = ray; lastHandGrip = grip; lastHandRaySet = Time.unscaledTime;
+                        pick = useRight ? rightStable : leftStable;
+                        pinching = pick;
+                        pinchStrength = useRight ? Mathf.Max(rState.touchStrengthRay, rightStable ? 0.7f : 0f) : Mathf.Max(lState.touchStrengthRay, leftStable ? 0.7f : 0f);
+                        pinchPoint = useRight && rightTracked ? (rightPoints[2] + rightPoints[3]) * 0.5f
+                                   : (!useRight && leftTracked ? (leftPoints[2] + leftPoints[3]) * 0.5f : lastPinchPoint);
+                        lastPinchPoint = pinchPoint;
+                        gaze = false; hand = true;
                     }
-                }
+                    else if (Time.unscaledTime - lastHandRaySet < 0.35f)
+                    {
+                        // Joints only (aim temporarily lost): keep the last stable ray for a short grace window.
+                        ray = lastHandRay; grip = lastHandGrip; gaze = false; hand = true;
+                        pick = leftStable || rightStable; pinching = pick;
+                    }
 
-                // 3. Pure hand-tracking movement, drop & 30-deg turn without controllers!
-                bool midEdge = Edge(anyMiddle, ref wasMiddlePinch);
-                if (hasHeldItem)
-                {
-                    if (midEdge) release = true; // Middle-pinch cleanly drops held item
+                    bool anchorLeft = !leftHanded;
+                    bool anchorTracked = anchorLeft ? leftTracked : rightTracked;
+                    if (anchorTracked)
+                    {
+                        Vector3 palm = anchorLeft ? leftPoints[1] : rightPoints[1];
+                        Vector3 toHead = (head.position - palm).normalized;
+                        palmMenuVisible = true;
+                        palmMenuPos = palm + toHead * 0.085f + Vector3.up * 0.050f;
+                        palmMenuRot = Quaternion.LookRotation(-toHead, Vector3.up);
+                        Vector3 rightDir = head.right;
+                        turnLPos = palmMenuPos - rightDir * 0.155f - Vector3.up * 0.010f;
+                        turnRPos = palmMenuPos + rightDir * 0.155f - Vector3.up * 0.010f;
+                        dropPos = palmMenuPos - Vector3.up * 0.118f;
+                        wristDropVisible = hasHeldItem;
+
+                        bool trigTracked = anchorLeft ? rightTracked : leftTracked;
+                        bool trigEdge = anchorLeft ? (rightStable && !rightStablePrev) : (leftStable && !leftStablePrev);
+                        if (trigTracked && trigEdge)
+                        {
+                            Vector3 tip = anchorLeft ? rightPoints[3] : leftPoints[3];
+                            if (Vector3.Distance(tip, palmMenuPos) < 0.108f) panel = true;
+                            else if (hasHeldItem && Vector3.Distance(tip, dropPos) < 0.105f) release = true;
+                            else if (Vector3.Distance(tip, turnLPos) < 0.105f) handTurn -= 30f;
+                            else if (Vector3.Distance(tip, turnRPos) < 0.105f) handTurn += 30f;
+                        }
+                    }
+
+                    // Optional shortcuts (never required by the tutorial or completion path).
+                    bool anyMiddle = (rAim && (rState.aimStatus & HandAimStatus.AimMiddlePinching) != 0) || (lAim && (lState.aimStatus & HandAimStatus.AimMiddlePinching) != 0);
+                    bool leftRing = lAim && (lState.aimStatus & HandAimStatus.AimRingPinching) != 0 && !pinchNeedsRelease;
+                    bool rightRing = rAim && (rState.aimStatus & HandAimStatus.AimRingPinching) != 0 && !pinchNeedsRelease;
+                    bool leftLittle = lAim && (lState.aimStatus & HandAimStatus.AimLittlePinching) != 0 && !pinchNeedsRelease;
+                    bool rightLittle = rAim && (rState.aimStatus & HandAimStatus.AimLittlePinching) != 0 && !pinchNeedsRelease;
+                    bool midEdge = Edge(anyMiddle, ref wasMiddlePinch);
+                    if (hasHeldItem) { if (midEdge) release = true; }
+                    else if (anyMiddle) { move.y = Mathf.Max(move.y, 0.85f); holdingWalk = true; }
+                    if (Edge(leftRing, ref wasLeftRing)) handTurn -= 30f;
+                    if (Edge(rightRing, ref wasRightRing)) handTurn += 30f;
+                    if (Edge(leftLittle, ref wasLeftLittle)) panel = true;
+                    if (Edge(rightLittle, ref wasRightLittle)) panel = true;
                 }
-                else if (anyMiddle)
+                else
                 {
-                    // Holding middle pinch walks smoothly forward along head direction!
-                    move.y = Mathf.Max(move.y, 0.85f);
-                    holdingWalk = true;
+                    // V5 fix: use the pre-Tick wasHand state and last stable ray. Earlier code reset hand=false at the
+                    // top of Tick, so this 0.22 s grace branch could never run.
+                    bool grace = wasHand && lastHandRaySet > 0f && Time.unscaledTime - lastHandRaySet < 0.22f;
+                    if (grace)
+                    {
+                        ray = lastHandRay; grip = lastHandGrip; gaze = false; hand = true; handTrackingActive = true;
+                        pick = (leftStable || rightStable) && !pinchNeedsRelease; pinching = pick;
+                    }
+                    else
+                    {
+                        hand = false; handTrackingActive = false;
+                        handLost = handSeenAt > 0f && Time.unscaledTime - handSeenAt < 2.0f;
+                        if (wasHand || rightStable || leftStable) pinchNeedsRelease = true;
+                    }
+                    palmMenuVisible = false; wristDropVisible = false;
                 }
-                if (Edge(leftRing, ref wasLeftRing)) handTurn -= 30f;
-                if (Edge(rightRing, ref wasRightRing)) handTurn += 30f;
-                if (Edge(leftLittle, ref wasLeftLittle)) panel = true;
+                rightPinchPrev = rightPinchHeld; leftPinchPrev = leftPinchHeld;
+                rightStablePrev = rightStable; leftStablePrev = leftStable;
             }
             else
             {
-                wasMiddlePinch = wasLeftRing = wasRightRing = wasLeftLittle = false;
+                wasMiddlePinch = wasLeftRing = wasRightRing = wasLeftLittle = wasRightLittle = false;
+                rightPinchHeld = leftPinchHeld = rightPinchPrev = leftPinchPrev = false;
+                rightStablePrev = leftStablePrev = false; pinchNeedsRelease = false; rightHoldT = leftHoldT = 0f;
+                handSeenAt = -9f; handTrackingActive = false; handLost = false;
             }
 #endif
 

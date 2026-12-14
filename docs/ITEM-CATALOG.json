@@ -1,0 +1,473 @@
+{
+  "schemaVersion": "1.0",
+  "project": "Tokyo Platform XR",
+  "phase": "WP-06P",
+  "coordinateSystem": {
+    "unityEngine": "Left-handed Y-up (Unity scene coords: x = -gltfX, y = gltfY, z = gltfZ)",
+    "picoSpatial": "Right-handed Y-up (convert via gltfX = -unityX, y = unityY, z = unityZ)"
+  },
+  "items": [
+    {
+      "itemId": "item_drink_greentea",
+      "category": "public_consumable",
+      "variantIndex": 0,
+      "names": {
+        "zh": "高圆寺煎茶（罐装）",
+        "ja": "高円寺 煎茶（缶）",
+        "en": "Koenji Green Tea (Can)"
+      },
+      "descriptions": {
+        "zh": "2026年站台自动售货机冰镇绿茶。按使用键依次开罐、饮用，空罐可投入身旁回收箱。",
+        "ja": "2026年ホーム自販機の冷たい煎茶。使用操作で開栓・飲用でき、空き缶は隣のリサイクルボックスへ投入可能です。",
+        "en": "Chilled green tea from the 2026 vending machine. Use to pop tab, sip, and finish; drop the empty can in the adjacent recycle bin."
+      },
+      "eraScope": "2026_only",
+      "pickupMode": "VRCPickup_ExactGrip_OneHand",
+      "useMode": "CycleConsumeStage (Sealed -> Opened -> HalfDrunk -> Empty)",
+      "physics": {
+        "massKg": 0.35,
+        "dimensionsMeters": [0.066, 0.124, 0.066],
+        "colliderType": "BoxCollider",
+        "drag": 0.25,
+        "angularDrag": 0.6
+      },
+      "initialPose": {
+        "source": "VRCObjectPool (VendingInteractive_2026, maxCapacity=4)",
+        "spawnPositionUnity": [-0.88, 0.52, 4.71],
+        "spawnRotationEuler": [0.0, -90.0, 0.0]
+      },
+      "states": ["sealed", "opened", "half_drunk", "empty"],
+      "resetRule": {
+        "fallThresholdY": -3.5,
+        "recycleBinSupported": true,
+        "manualResetProtectsHeld": true,
+        "eraLeaveAction": "ForceDropLocalAndOwnerReturnToPool",
+        "generationGuarded": true
+      },
+      "collectible": false,
+      "audioCategory": "sfx",
+      "assetSource": {
+        "mesh": "Original procedural 350ml beverage can mesh (WP06PItemAssetGenerator)",
+        "texture": "Original procedural Japanese green tea can label (PIL)",
+        "audio": "Original procedural CC0 WAV (can_open / drink_sip)",
+        "license": "Project Original / CC0 1.0"
+      }
+    },
+    {
+      "itemId": "item_drink_coffee",
+      "category": "public_consumable",
+      "variantIndex": 1,
+      "names": {
+        "zh": "深焙黑咖啡（罐装）",
+        "ja": "深煎り珈琲 BLACK（缶）",
+        "en": "Dark Roast Black Coffee (Can)"
+      },
+      "descriptions": {
+        "zh": "通勤族常喝的无糖黑咖啡。支持开罐、饮用与站台回收箱回收。",
+        "ja": "通勤ホーム定番の無糖ブラック珈琲。開栓・飲用・リサイクルボックス投入に対応。",
+        "en": "Unsweetened commuter black coffee. Supports opening, drinking, and platform recycle bin disposal."
+      },
+      "eraScope": "2026_only",
+      "pickupMode": "VRCPickup_ExactGrip_OneHand",
+      "useMode": "CycleConsumeStage (Sealed -> Opened -> HalfDrunk -> Empty)",
+      "physics": {
+        "massKg": 0.35,
+        "dimensionsMeters": [0.066, 0.124, 0.066],
+        "colliderType": "BoxCollider",
+        "drag": 0.25,
+        "angularDrag": 0.6
+      },
+      "initialPose": {
+        "source": "VRCObjectPool (VendingInteractive_2026, maxCapacity=4)",
+        "spawnPositionUnity": [-0.88, 0.52, 4.71],
+        "spawnRotationEuler": [0.0, -90.0, 0.0]
+      },
+      "states": ["sealed", "opened", "half_drunk", "empty"],
+      "resetRule": {
+        "fallThresholdY": -3.5,
+        "recycleBinSupported": true,
+        "manualResetProtectsHeld": true,
+        "eraLeaveAction": "ForceDropLocalAndOwnerReturnToPool",
+        "generationGuarded": true
+      },
+      "collectible": false,
+      "audioCategory": "sfx",
+      "assetSource": {
+        "mesh": "Original procedural 350ml beverage can mesh",
+        "texture": "Original procedural Japanese black coffee can label",
+        "audio": "Original procedural CC0 WAV (can_open / drink_sip)",
+        "license": "Project Original / CC0 1.0"
+      }
+    },
+    {
+      "itemId": "item_drink_cider",
+      "category": "public_consumable",
+      "variantIndex": 2,
+      "names": {
+        "zh": "东京微碳酸汽水（罐装）",
+        "ja": "東京サイダー（缶）",
+        "en": "Tokyo Cider Soda (Can)"
+      },
+      "descriptions": {
+        "zh": "清爽微甜的车站碳酸饮料。按使用键开罐起泡、饮用并可回收。",
+        "ja": "爽やかな駅ホームの炭酸サイダー。開栓・飲用・回収ボックス投入に対応。",
+        "en": "Crisp station soda. Open, drink, and recycle at the platform bin."
+      },
+      "eraScope": "2026_only",
+      "pickupMode": "VRCPickup_ExactGrip_OneHand",
+      "useMode": "CycleConsumeStage (Sealed -> Opened -> HalfDrunk -> Empty)",
+      "physics": {
+        "massKg": 0.35,
+        "dimensionsMeters": [0.066, 0.124, 0.066],
+        "colliderType": "BoxCollider",
+        "drag": 0.25,
+        "angularDrag": 0.6
+      },
+      "initialPose": {
+        "source": "VRCObjectPool (VendingInteractive_2026, maxCapacity=4)",
+        "spawnPositionUnity": [-0.88, 0.52, 4.71],
+        "spawnRotationEuler": [0.0, -90.0, 0.0]
+      },
+      "states": ["sealed", "opened", "half_drunk", "empty"],
+      "resetRule": {
+        "fallThresholdY": -3.5,
+        "recycleBinSupported": true,
+        "manualResetProtectsHeld": true,
+        "eraLeaveAction": "ForceDropLocalAndOwnerReturnToPool",
+        "generationGuarded": true
+      },
+      "collectible": false,
+      "audioCategory": "sfx",
+      "assetSource": {
+        "mesh": "Original procedural 350ml beverage can mesh",
+        "texture": "Original procedural Japanese cider can label",
+        "audio": "Original procedural CC0 WAV (can_open / drink_sip)",
+        "license": "Project Original / CC0 1.0"
+      }
+    },
+    {
+      "itemId": "item_drink_water",
+      "category": "public_consumable",
+      "variantIndex": 3,
+      "names": {
+        "zh": "奥多摩天然矿泉水（瓶装）",
+        "ja": "奥多摩 天然水（ペットボトル）",
+        "en": "Okutama Mineral Water (Bottle)"
+      },
+      "descriptions": {
+        "zh": "500ml 瓶装天然矿泉水，与饮料罐共享统一饮品对象池控制器。按使用键拧开瓶盖、饮用并投入回收箱。",
+        "ja": "500ml天然水ボトル。缶飲料と共通のコントローラーで動作し、開栓・飲用・回収に対応します。",
+        "en": "500ml mineral water bottle sharing the unified drink controller. Twist cap, drink, and dispose in the recycle bin."
+      },
+      "eraScope": "2026_only",
+      "pickupMode": "VRCPickup_ExactGrip_OneHand",
+      "useMode": "CycleConsumeStage (Sealed -> CapOpened -> HalfDrunk -> Empty)",
+      "physics": {
+        "massKg": 0.52,
+        "dimensionsMeters": [0.068, 0.205, 0.068],
+        "colliderType": "BoxCollider",
+        "drag": 0.25,
+        "angularDrag": 0.6
+      },
+      "initialPose": {
+        "source": "VRCObjectPool (VendingInteractive_2026, maxCapacity=4, shared pool)",
+        "spawnPositionUnity": [-0.88, 0.52, 4.71],
+        "spawnRotationEuler": [0.0, -90.0, 0.0]
+      },
+      "states": ["sealed", "opened", "half_drunk", "empty"],
+      "resetRule": {
+        "fallThresholdY": -3.5,
+        "recycleBinSupported": true,
+        "manualResetProtectsHeld": true,
+        "eraLeaveAction": "ForceDropLocalAndOwnerReturnToPool",
+        "generationGuarded": true
+      },
+      "collectible": false,
+      "audioCategory": "sfx",
+      "assetSource": {
+        "mesh": "Original procedural 500ml PET bottle mesh (distinct shoulder/neck/cap)",
+        "texture": "Original procedural Japanese mineral water wrap label",
+        "audio": "Original procedural CC0 WAV (bottle_cap / drink_sip)",
+        "license": "Project Original / CC0 1.0"
+      }
+    },
+    {
+      "itemId": "item_ticket_2026",
+      "category": "story_collectible_prop",
+      "names": {
+        "zh": "高圆寺站普通乘车券（原创）",
+        "ja": "高円寺駅 普通乗車券（オリジナル）",
+        "en": "Koenji Station Commuter Ticket"
+      },
+      "descriptions": {
+        "zh": "2026年秋发行的原创站台单程磁卡车票。可近距离正反面阅览，按使用键翻面或检票，亦可靠近读卡器验票。预留 WP-07G 百年记忆收集接口。",
+        "ja": "2026年秋発行のオリジナル普通乗車券。表裏の近距離閲覧・使用で反転/検札でき、リーダー機へのタッチにも対応。WP-07G 記憶収集連携予定。",
+        "en": "Original autumn 2026 magnetic commuter ticket. Inspect front and back, use to flip/validate, or tap the platform reader. WP-07G collectible hook reserved."
+      },
+      "eraScope": "2026_only",
+      "pickupMode": "VRCPickup_ExactGrip_OneHand",
+      "useMode": "ToggleInspectFlipAndStamp (Front <-> Back / Validated)",
+      "physics": {
+        "massKg": 0.02,
+        "dimensionsMeters": [0.095, 0.004, 0.058],
+        "colliderType": "BoxCollider",
+        "drag": 0.5,
+        "angularDrag": 1.2
+      },
+      "initialPose": {
+        "source": "Era2026/Props_2026/Item_Ticket_2026 (Terminal Stainless Tray)",
+        "spawnPositionUnity": [-1.86, 0.875, 8.33],
+        "spawnRotationEuler": [0.0, -18.0, 0.0]
+      },
+      "states": ["unvalidated_front", "unvalidated_back", "validated_front", "validated_back"],
+      "resetRule": {
+        "fallThresholdY": -3.5,
+        "recycleBinSupported": false,
+        "manualResetProtectsHeld": true,
+        "eraLeaveAction": "ForceDropLocalAndResetHome",
+        "generationGuarded": true
+      },
+      "collectible": true,
+      "collectibleMemoryIdReserved": "mem_2026_01_ticket",
+      "audioCategory": "sfx",
+      "assetSource": {
+        "mesh": "Original double-sided beveled ticket card mesh",
+        "texture": "Original fictional '東京高円寺鉄道' front & back textures (PIL)",
+        "audio": "Original procedural CC0 WAV (paper_rustle / ticket_punch)",
+        "license": "Project Original / CC0 1.0"
+      }
+    },
+    {
+      "itemId": "item_ic_card",
+      "category": "public_reusable_tool",
+      "names": {
+        "zh": "KOENJI PASS 交通卡（原创）",
+        "ja": "KOENJI PASS 交通系ICカード（オリジナル）",
+        "en": "KOENJI PASS Transit IC Card"
+      },
+      "descriptions": {
+        "zh": "原创无实名制交通体验卡，可随身跨越两个时代。在2026年贴近站台立柱读卡器可听见刷卡提示音并查看模拟状态（无真实支付与个人信息）。",
+        "ja": "オリジナル体験用ICカード（両時代で携行可能）。2026年の柱リーダー機に近づけるとタッチ音と模擬残高が表示されます（実決済なし）。",
+        "en": "Original transit IC card usable across eras. Tap the 2026 pillar card reader for beep feedback and simulated balance (no real payment or PII)."
+      },
+      "eraScope": "cross_era",
+      "pickupMode": "VRCPickup_ExactGrip_OneHand",
+      "useMode": "ToggleInspectFlip (Front <-> Back)",
+      "physics": {
+        "massKg": 0.025,
+        "dimensionsMeters": [0.098, 0.004, 0.062],
+        "colliderType": "BoxCollider",
+        "drag": 0.4,
+        "angularDrag": 1.0
+      },
+      "initialPose": {
+        "source": "SharedInteraction/CrossEraProps/Item_ICCard (Terminal Stainless Tray)",
+        "spawnPositionUnity": [-1.62, 0.875, 8.26],
+        "spawnRotationEuler": [0.0, -18.0, 0.0]
+      },
+      "states": ["front", "back"],
+      "resetRule": {
+        "fallThresholdY": -3.5,
+        "recycleBinSupported": false,
+        "manualResetProtectsHeld": true,
+        "eraLeaveAction": "KeepAcrossEras",
+        "generationGuarded": true
+      },
+      "collectible": false,
+      "audioCategory": "sfx",
+      "assetSource": {
+        "mesh": "Original double-sided IC card mesh",
+        "texture": "Original fictional 'KOENJI PASS' front & back card art (PIL)",
+        "audio": "Original procedural CC0 WAV (ic_card_beep)",
+        "license": "Project Original / CC0 1.0"
+      }
+    },
+    {
+      "itemId": "item_newspaper_2026",
+      "category": "story_collectible_prop",
+      "names": {
+        "zh": "高圆寺夕刊（2026年秋）",
+        "ja": "高円寺夕刊（2026年秋号）",
+        "en": "Koenji Evening Paper (Autumn 2026)"
+      },
+      "descriptions": {
+        "zh": "2026年站台长椅旁留下的原创本地晚报。拾取后按使用键可在「折叠」与「展开」之间切换，清晰阅读百年记忆主题报道。",
+        "ja": "2026年ホームに残されたオリジナル夕刊。拾って使用すると折りたたみ／展開を切り替え、記事を近くで読めます。",
+        "en": "Original local evening paper from autumn 2026. Pick up and use to toggle between folded and unfolded broadsheet reading states."
+      },
+      "eraScope": "2026_only",
+      "pickupMode": "VRCPickup_ExactGrip_OneHand",
+      "useMode": "ToggleFoldedUnfolded (Folded <-> Unfolded)",
+      "physics": {
+        "massKg": 0.14,
+        "dimensionsMeters": [0.24, 0.012, 0.30],
+        "colliderType": "BoxCollider",
+        "drag": 0.6,
+        "angularDrag": 1.2
+      },
+      "initialPose": {
+        "source": "Era2026/Props_2026/Item_Newspaper_2026 (2026 South Bench)",
+        "spawnPositionUnity": [-0.30, 0.455, -3.55],
+        "spawnRotationEuler": [0.0, 14.0, 0.0]
+      },
+      "states": ["folded", "unfolded"],
+      "resetRule": {
+        "fallThresholdY": -3.5,
+        "recycleBinSupported": false,
+        "manualResetProtectsHeld": true,
+        "eraLeaveAction": "ForceDropLocalAndResetHome",
+        "generationGuarded": true
+      },
+      "collectible": true,
+      "collectibleMemoryIdReserved": "mem_2026_02_newspaper",
+      "audioCategory": "sfx",
+      "assetSource": {
+        "mesh": "Original folded & unfolded dual-mesh paper geometry",
+        "texture": "Original fictional Japanese newspaper layout texture (PIL)",
+        "audio": "Original procedural CC0 WAV (paper_rustle)",
+        "license": "Project Original / CC0 1.0"
+      }
+    },
+    {
+      "itemId": "item_old_photo_2126",
+      "category": "story_collectible_prop",
+      "names": {
+        "zh": "泛黄的站台旧照片（2126遗留）",
+        "ja": "色褪せたホームの古写真（2126年遺留）",
+        "en": "Faded Platform Photograph (2126 Relic)"
+      },
+      "descriptions": {
+        "zh": "在2126年静谧废墟中发现的一张泛黄老照片，记录着百年前夕阳下的高圆寺月台。按使用键翻看背面手写日期与百年记忆线索。",
+        "ja": "2126年の廃墟ホームで見つかった色褪せた写真。百年前の高円寺ホームが写り、使用で裏面の手書きメモを確認できます。",
+        "en": "Weathered photograph found in the quiet 2126 ruins showing Koenji platform a century earlier. Use to flip and read the handwritten note on the back."
+      },
+      "eraScope": "2126_only",
+      "pickupMode": "VRCPickup_ExactGrip_OneHand",
+      "useMode": "ToggleInspectFlip (FrontPhoto <-> BackHandwriting)",
+      "physics": {
+        "massKg": 0.03,
+        "dimensionsMeters": [0.165, 0.004, 0.118],
+        "colliderType": "BoxCollider",
+        "drag": 0.5,
+        "angularDrag": 1.2
+      },
+      "initialPose": {
+        "source": "Era2126/Props_2126/Item_OldPhoto_2126 (Terminal Shelf in 2126)",
+        "spawnPositionUnity": [-1.80, 0.875, 8.30],
+        "spawnRotationEuler": [0.0, -8.0, 0.0]
+      },
+      "states": ["front_photo", "back_note"],
+      "resetRule": {
+        "fallThresholdY": -3.5,
+        "recycleBinSupported": false,
+        "manualResetProtectsHeld": true,
+        "eraLeaveAction": "ForceDropLocalAndResetHome",
+        "generationGuarded": true
+      },
+      "collectible": true,
+      "collectibleMemoryIdReserved": "mem_2126_01_old_photo",
+      "audioCategory": "sfx",
+      "assetSource": {
+        "mesh": "Original double-sided photographic print mesh",
+        "texture": "Original sepia station silhouette front + handwritten note back (PIL)",
+        "audio": "Original procedural CC0 WAV (paper_rustle)",
+        "license": "Project Original / CC0 1.0"
+      }
+    },
+    {
+      "itemId": "item_flashlight",
+      "category": "public_reusable_tool",
+      "names": {
+        "zh": "站台应急手电筒",
+        "ja": "ホーム非常用懐中電灯",
+        "en": "Station Emergency Flashlight"
+      },
+      "descriptions": {
+        "zh": "可跨时代随身携带的金属应急手电筒。按使用键开关照明（多人同步，关闭实时阴影以保证 VR 流畅帧率），适合在2126年阴蔽废墟中探索细节。",
+        "ja": "両時代で携行可能な金属製非常用ライト。使用で点灯／消灯を全員同期（VR性能配慮のためリアルタイム影なし）。",
+        "en": "Cross-era metal emergency flashlight. Use to toggle synced illumination (no real-time shadows for VR performance); ideal for exploring shaded 2126 ruins."
+      },
+      "eraScope": "cross_era",
+      "pickupMode": "VRCPickup_ExactGrip_OneHand",
+      "useMode": "ToggleLightSynced (OFF <-> ON, SpotLight Shadows=None + Volumetric Beam)",
+      "physics": {
+        "massKg": 0.32,
+        "dimensionsMeters": [0.052, 0.052, 0.215],
+        "colliderType": "BoxCollider",
+        "drag": 0.35,
+        "angularDrag": 0.8
+      },
+      "initialPose": {
+        "source": "SharedInteraction/CrossEraProps/Item_Flashlight (Terminal Stainless Tray)",
+        "spawnPositionUnity": [-1.36, 0.895, 8.17],
+        "spawnRotationEuler": [0.0, 72.0, 0.0]
+      },
+      "states": ["off", "on"],
+      "resetRule": {
+        "fallThresholdY": -3.5,
+        "recycleBinSupported": false,
+        "manualResetProtectsHeld": true,
+        "eraLeaveAction": "KeepAcrossEras",
+        "generationGuarded": true
+      },
+      "collectible": false,
+      "audioCategory": "sfx",
+      "assetSource": {
+        "mesh": "Original sculpted aluminum flashlight + bezel + volumetric beam cone",
+        "texture": "Procedural PBR brushed anodized aluminum & lens emission materials",
+        "audio": "Original procedural CC0 WAV (flashlight_click)",
+        "license": "Project Original / CC0 1.0"
+      }
+    }
+  ],
+  "facilities": [
+    {
+      "facilityId": "fac_vending_2026",
+      "category": "static_facility",
+      "eraScope": "2026_only",
+      "positionUnity": [-0.28, 0.0, 4.55],
+      "names": {
+        "zh": "2026 站台自动售货机（4款饮品）",
+        "ja": "2026年 ホーム自動販売機（4種）",
+        "en": "2026 Platform Vending Machine (4 Drinks)"
+      },
+      "behavior": "Single authoritative VRCObjectPool (max=4) with generation-guarded [NetworkCallable] dispense & recycle; supports Green Tea, Black Coffee, Cider, Mineral Water."
+    },
+    {
+      "facilityId": "fac_recycle_bin_2026",
+      "category": "static_facility",
+      "eraScope": "2026_only",
+      "positionUnity": [-0.258, 0.0, 5.57],
+      "names": {
+        "zh": "2026 站台饮料回收箱",
+        "ja": "2026年 缶・ペットボトル回収ボックス",
+        "en": "2026 Can & Bottle Recycle Bin"
+      },
+      "behavior": "Mounted directly onto original station recycle bin geometry. Detects dropped/held drink cans & water bottles via trigger zone (plus click fallback for desktop), recycles via generation-guarded owner RPC, plays chime and increments synced recycled counter."
+    },
+    {
+      "facilityId": "fac_ic_reader_2026",
+      "category": "static_facility",
+      "eraScope": "2026_only",
+      "positionUnity": [-0.20, 1.12, 8.00],
+      "names": {
+        "zh": "站台交通卡 / 车票感应验票机",
+        "ja": "ICカード・乗車券 簡易リーダー機",
+        "en": "Platform IC Card & Ticket Reader"
+      },
+      "behavior": "Mounted cleanly on existing z=8.00 station pillar (zero walkway clutter). Reacts physically when KOENJI PASS IC Card or Commuter Ticket approaches sensor zone (and supports desktop click interact), plays crisp IC beep / ticket punch SFX, flashes LED and displays simulated local status."
+    },
+    {
+      "facilityId": "fac_benches_dual_era",
+      "category": "static_facility",
+      "eraScope": "cross_era",
+      "positionUnity": [0.0, 0.0, -4.0],
+      "names": {
+        "zh": "原版候车长椅座椅（6座）",
+        "ja": "オリジナル待合ベンチ（6席）",
+        "en": "Original Platform Benches (6 Seats)"
+      },
+      "behavior": "Native VRCStation occupancy (4 seats in 2026 + 2 seats in 2126) with safe exit on era switch and local-only disable toggle."
+    }
+  ]
+}

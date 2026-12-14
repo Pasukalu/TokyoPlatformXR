@@ -19,6 +19,7 @@ namespace Koenji.Editor
         const string Stage=StationAssembly.Scene;
         const string S="Assets/StationData/";
         public static readonly string Output=Path.GetFullPath("../builds/UNITY-XR");
+        static string buildVersion="5.1.0"; static int buildCode=510; static string buildApkName="Koenji-XR.apk";
         static Material Paint(string n)
         {
             string p="Assets/Koenji/"+n+".mat";
@@ -39,9 +40,22 @@ namespace Koenji.Editor
         {
             var cfg=AssetDatabase.LoadAssetAtPath<PXR_ProjectSetting>("Assets/Resources/PXR_ProjectSetting.asset");
             cfg.handTracking=true;cfg.handTrackingSupportType=HandTrackingSupport.ControllersAndHands;
+            // V5: standard-frequency official hand joints (lower CPU cost on standalone) + fixed foveated rendering.
+            cfg.highFrequencyHand=false;cfg.adaptiveHand=false;cfg.adaptiveResolution=false;
+            cfg.foveationLevel=FoveationLevel.High;cfg.enableETFR=false;
             cfg.openMRC=false;cfg.portalInited=true;cfg.portalFirstSelected=2;
             EditorUtility.SetDirty(cfg);
             PlayerSettings.colorSpace=ColorSpace.Linear;
+            // V5 release identity: branded launcher icon/label and explicit version metadata.
+            PlayerSettings.companyName = "Pasukalu";
+            PlayerSettings.productName = "百年の残響 — Echoes of a Century";
+            PlayerSettings.bundleVersion = buildVersion;
+            PlayerSettings.Android.bundleVersionCode = buildCode;
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.pasukalu.tokyoplatform.xr");
+            const string iconPath = "Assets/Koenji/Textures/AppIcon.png";
+            var appIcon = AssetDatabase.LoadAssetAtPath<Texture2D>(iconPath);
+            if (appIcon == null) { AssetDatabase.ImportAsset(iconPath, ImportAssetOptions.ForceUpdate); appIcon = AssetDatabase.LoadAssetAtPath<Texture2D>(iconPath); }
+            if (appIcon != null) PlayerSettings.SetIconsForTargetGroup(BuildTargetGroup.Android, new[] { appIcon });
             PlayerSettings.Android.targetArchitectures=AndroidArchitecture.ARM64;
             PlayerSettings.Android.targetSdkVersion=AndroidSdkVersions.AndroidApiLevelAuto;
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android,ScriptingImplementation.IL2CPP);
@@ -118,13 +132,24 @@ namespace Koenji.Editor
         }
         [MenuItem("高円寺/4  生成本地 Android APK")]
         public static void Apk()=>Build(false);
+        [MenuItem("高円寺/6 生成 V5.4 潮汐邮局 APK（独立版本）")]
+        public static void ApkV54(){
+            if(!AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/TidePost.prefab"))throw new Exception("缺少 TidePost.prefab，请先运行 TideAtelier.Bind");
+            if(!AssetDatabase.LoadAssetAtPath<UnityEngine.Object>("Assets/Resources/TideGrove.asset"))throw new Exception("缺少 TideGrove.asset，请先运行 GrovePress.Bake");
+            buildVersion="5.4.0"; buildCode=540; buildApkName="Koenji-XR-V5.4.apk";
+            Debug.Log("KOENJI V54 build scene="+Stage+" version="+buildVersion+" tidePost=1 grove=1");
+            Build(false);
+            var built=Path.Combine(Output,buildApkName);
+            if(!File.Exists(built))throw new Exception("V5.4 APK 未生成 "+built);
+            Debug.Log("KOENJI V54 APK "+built+" bytes="+new FileInfo(built).Length);
+        }
         [MenuItem("高円寺/5  导出独立 Android Gradle 工程")]
         public static void Export()=>Build(true);
         static void Build(bool export)
         {
             Configure();
             Directory.CreateDirectory(Output);
-            string path=export?Path.Combine(Output,"Gradle"):Path.Combine(Output,"Koenji-XR.apk");
+            string path=export?Path.Combine(Output,"Gradle"):Path.Combine(Output,buildApkName);
             if(export&&Directory.Exists(path))throw new Exception("请选择新的空导出目录，保护上次输出");
             var old=EditorUserBuildSettings.exportAsGoogleAndroidProject;
             var bundle=EditorUserBuildSettings.buildAppBundle;

@@ -96,17 +96,17 @@ namespace TokyoPlatform.Udon
                     ? Tr(lang, "时空门冷却中 " + Mathf.CeilToInt(cd) + " 秒", "時空ゲート準備中 " + Mathf.CeilToInt(cd) + " 秒", "Time gate recharging " + Mathf.CeilToInt(cd) + "s")
                     : Tr(lang, "14.65 秒百年穿越已就绪", "14.65秒の百年紀行 準備完了", "14.65s century transit is ready");
                 statusSyncText.text = Tr(lang,
-                    "中央线快速 东京行 · " + next,
-                    "中央線快速 東京行 · " + next,
-                    "Chūō Rapid for Tokyo · " + next);
+                    "百年の残響 — Echoes of a Century  ·  中央线快速 东京行 · " + next,
+                    "百年の残響 — Echoes of a Century  ·  中央線快速 東京行 · " + next,
+                    "ECHOES OF A CENTURY  ·  Chūō Rapid for Tokyo · " + next);
             }
 
             if (statusLocalText != null)
             {
                 statusLocalText.text = Tr(lang,
-                    "摄影 · 百年记忆 · 高圆寺印章台  |  请站在黄色安全线内",
-                    "写真・百年記憶・高円寺スタンプ台  |  黄色い安全線の内側でお待ちください",
-                    "Photo · Century Memories · Koenji Stamp Desk  |  Please stand behind the yellow line");
+                    "旅程：收集 10 枚残响 → 2126 北端潮汐邮局：按车票 → 左=潮声 / 右=列车 → 放纸船 → 重逢合照 → 归档 · 个人回信仅自己可见 · 晚加入自动同步时代/列车",
+                    "旅：残響を10枚集める → 2126北端「潮汐郵便局」：切符 → 左=波音 / 右=電車 → 紙の船 → 再会写真 → アーカイブ・個人返信は自分のみ・途中参加も時代/列車を自動同期",
+                    "Journey: gather 10 Echoes → 2126 north-end Tide Post: ticket → left Sea / right Train → paper boat → reunion photo → archive · your reply stays personal · late joiners sync era/train");
             }
 
             if (lamp2026Renderer != null)

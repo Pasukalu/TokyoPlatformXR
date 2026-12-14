@@ -4,6 +4,7 @@
 sampler2D _StationAtlas;
 float4 _StationAtlas_TexelSize;
 float _AtlasReady, _OpticalQuality, _Flooded;
+float _TPFast; // V5.1 fast water: skips sky eval / caustics / floor+side plates (High keeps full)
 float3 Plate(float2 uv,float layer,float era,float mip,float3 outside)
 {
     float margin=(1.35*exp2(mip))*_StationAtlas_TexelSize.x;
@@ -73,16 +74,17 @@ float4 frag(Vary i):SV_Target
     float3 transmission=refract(-v,n,.7502);
     float waterZ=deep?.74:clamp(.011+margin*.29,.008,.108);
     float opticalPath=waterZ/max(.12,-transmission.y);
+    float q=(_OpticalQuality>.5 && _TPFast<.5)?1.:0.;
     float2 hitFloor=w.xz+transmission.xz*opticalPath;
     float mip=clamp(log2(max(1.,dist*.108))+.32*rain+(1.-_OpticalQuality)*.95,0.,3.65);
     float3 floorColor=deep?float3(.029,.044,.035):float3(.122,.129,.132);
-    if(_OpticalQuality>.5 || deep)
+    if(q>.5 || deep)
         floorColor=Plate(.5+float2(hitFloor.y/128.,-hitFloor.x/16.),0.,future,mip,floorColor);
     float dim=(1.-.81*night)*(1.-.71*_TPWeather.z)*(1.-.39*_TPWeather.x);
     float3 extinction=exp(-float3(1.84,.77,.55)*opticalPath);
     float3 waterLight=float3(.032,.102,.088)*(1.-.58*rain);
     float3 bed=floorColor;
-    if(_OpticalQuality>.5){
+    if(q>.5){
         float caustic=TPCaustic(hitFloor,t);
         bed*=1.+(caustic-.74)*(deep?.23:.06)*(1.-rain)*(1.+1.85*cine);
         if(!deep && future>.5 && abs(w.z-12.)<2.){
@@ -101,14 +103,14 @@ float4 frag(Vary i):SV_Target
     float2 facade=w.zy+tf*r.zy;
     float3 env=lerp(float3(.51,.598,.661),float3(.142,.313,.539),saturate(r.y*1.35));
 #ifdef KOENJI_MOBILE
-    if(_OpticalQuality>.5 && dist<27.) {
+    if(q>.5 && dist<27.) {
         float3 ray=TPStation(r);
         env=TPWeatherSky(future>.5?TPSky2126(ray):TPSky2026(ray),ray,future);
     }
 #else
     env=RiverSky(r,true);
 #endif
-    float3 sideLight=Plate(.5+float2((1.-2.*side)*facade.x/128.,(facade.y-5.5)/16.),2.+side,future,mip+.28,env);
+    float3 sideLight=_TPFast>.5?env:Plate(.5+float2((1.-2.*side)*facade.x/128.,(facade.y-5.5)/16.),2.+side,future,mip+.28,env);
     float3 canopy=Plate(.5+float2(roof.y/128.,roof.x/16.),1.,future,mip,float3(.106,.118,.134));
     float tube=exp(-abs(abs(roof.x)-1.32)*14.)*(1.-smoothstep(.27,.40,abs(frac(roof.y*.25)-.5)));
     canopy+=float3(1.,.94,.79)*(tube*(1.-future))*(.58+_TPWeather.z);

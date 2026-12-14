@@ -1,35 +1,65 @@
-# Asset licenses / 素材许可
+# 资产与许可（ASSET-LICENSES）
 
-This is the repository-level asset license summary for **Tokyo Platform XR V3.6**. The authoritative full notices are in [`../THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md); original upstream text is preserved at [`../upstream/tokyo-platform/LICENSE`](../upstream/tokyo-platform/LICENSE).
+## 1. 上游代码
 
-| Category | Source / author | License | Redistribution in this repo |
+| 项 | 内容 |
+|---|---|
+| 项目 | tokyo-platform |
+| 作者 | norio |
+| 许可证 | **MIT** |
+| 固定提交 | `77e10dba6e52ea762614c1d0130e032cb2667e5c` |
+| 来源 | <https://github.com/norio/tokyo-platform> |
+
+MIT 要求：在所有副本或实质性部分中保留版权声明与许可声明。
+本项目在 `upstream/tokyo-platform/LICENSE` 保留原件，交付物中保留署名。
+
+## 2. 上游第三方资产（来自上游 `CREDITS.md`）
+
+### 天空与表面 — Poly Haven，CC0
+
+<https://polyhaven.com/license>
+
+| 资产 | 作者 |
+|---|---|
+| Qwantani Sunrise、Kloofendal 48d Partly Cloudy | Greg Zaal、Jarod Guest |
+| Concrete Floor、Forest Floor | eye-candy.xyz |
+| Concrete Floor Worn 001 | Dimitrios Savva、Rico Cilliers |
+| Asphalt 02、Concrete Moss | Rob Tuytel |
+| Corrugated Iron | Dimitrios Savva、Jenelle van Heerden |
+| Rusty Metal 04、Gravel Stones | Amal Kumar |
+
+### 海报照片与声音
+
+| 资产 | 作者 | 许可 |
+|---|---|---|
+| Mount Fuji（Wikimedia Commons） | Shellparakeet | CC0 |
+| Spicy miso ramen（Wikimedia Commons） | Douglas Perkins | CC0 |
+| Puddle footsteps（freesound 106395，经 SFX Free） | j1987 | CC0（已剪辑为九步） |
+
+## 3. 本项目新增资产
+
+| 资产 | 来源 | 许可 | 状态 |
 |---|---|---|---|
-| Original Tokyo Platform code | norio, `77e10dba6e52ea762614c1d0130e032cb2667e5c` | MIT | Source reference in `upstream/tokyo-platform/`; license retained |
-| Tokyo Platform XR code/shaders/tools | Pasukalu + AI-assisted development tools | MIT (`../LICENSE`) | Included as source |
-| Poly Haven skies/surfaces | Greg Zaal, Jarod Guest, eye-candy.xyz, Dimitrios Savva, Rico Cilliers, Rob Tuytel, Jenelle van Heerden, Amal Kumar | CC0 | Derived/processed sky + surface assets in project assets and release packs |
-| Wikimedia Commons photos | Shellparakeet, Douglas Perkins | CC0 | Poster photos in project textures/release assets |
-| Puddle footsteps | j1987 / SFX Free (freesound 106395) | CC0 | Derived footstep audio |
-| Original procedural audio | project scripts (`tools/gen_station_audio.py`) | CC0 1.0 | WAV assets under `Audio/` |
-| Original procedural craft textures | project scripts (`tools/gen_craft_textures.py`) | CC0 1.0, subject to local font terms (below) | PNG assets under `Textures/Craft/` |
-| Original screenshots (`docs/media/original/`) | captured from norio/tokyo-platform | MIT project content, attribution retained | Included for comparison |
-| V3.6 captures (`docs/media/pico`, `docs/media/vrc/`) | captured from this project’s builds | project content, attribution retained | Included; no real PICO/client capture claimed |
-| V4 reference shaders/docs (`docs/v4-reference/`) | authored research for this project; external references listed inside | project content; external references not bundled | Reference only; not in production V3.6 build |
+| 2026-static.glb / 2126-static.glb | 由本项目转换脚本从上游生成 | 继承上游 MIT + CC0 组成 | 已生成 |
+| Blender 渲染图 | 本项目渲染 | 同上 | 已生成 |
+| 场景脚本、UdonSharp 逻辑 | 本项目编写 | 待定（发行前确认） | 进行中 |
+| WP-06UI / WP-06P 原创程序化 WAV 音效（12 份：`amb_station_breeze`、`sfx_ui_click`、`sfx_era_chime`、`sfx_vending_clunk`、`sfx_can_open`、`sfx_bottle_cap`、`sfx_drink_sip`、`sfx_paper_rustle`、`sfx_flashlight_click`、`sfx_ic_card_beep`、`sfx_ticket_punch`、`sfx_recycle_chime`） | 本项目 Python 波形脚本原创合成（`tools/wp06b-kit/generate-wp06p-assets.py` 等） | **CC0 1.0**（本项目原创，无第三方依赖） | 已生成 |
+| WP-06UI / WP-06P 原创 UI 铭牌与道具包装贴图（19 张：三语终端铭牌/侧板、原创饮料/矿泉水/车票/KOENJI PASS/夕刊/旧照片/读卡器面板） | 本项目 Python PIL 脚本原创绘制（虚构原创品牌，零复制真实铁路或商业商标） | **CC0 1.0**（本项目原创） | 已生成 |
+| WP-06P 原创雕刻道具网格（4 份：`ItemMesh_BeverageCan350`、`ItemMesh_WaterBottle500`、`ItemMesh_FlashlightBody`、`ItemMesh_FlashlightBeamCone`） | 本项目 `WP06PSceneAssembler.cs` 程序化生成 | **CC0 1.0**（本项目原创） | 已生成 |
+| `TokyoUiOsFont.fontsettings` | Unity OS 字体名称回退引用（11 项 Pan-CJK 系统字体名），**零复制未获许可系统字体文件** | 系统运行时按名解析，无再分发字体文件 | 已生成 |
 
-## Fonts
+**未使用任何付费素材、未使用收费服务、未引入未经许可的第三方资产。**
 
-`gen_craft_textures.py` uses local Windows Japanese fonts (Yu Gothic / Yu Mincho) to rasterize signage and prop textures. Font binaries are **not** distributed. Before commercial redistribution of those raster textures, verify your local font license or regenerate with an open-licensed Japanese font. Runtime UI uses Unity OS font fallback and bundles no proprietary font files.
+## 4. 发行前必须完成
 
-## SDKs / engines (not redistributed)
+- [ ] 逐项核查上游仓库实际许可证与每项再分发资格（不能仅凭模型判断）。
+- [ ] 在 PICO 应用与 VRChat 世界内保留署名与许可证文本。
+- [ ] 披露实际使用的 AI 工具（VRChat AI 使用披露要求）。
+- [ ] 确认新增代码的许可证归属。
+- [ ] 未经用户授权不上传公开审核。
 
-- PICO Unity Integration SDK 6.3.2 and PICO XR runtime: excluded; obtain under PICO’s license.
-- VRChat Worlds SDK 3.10.7, VRChat SDK and UdonSharp: excluded; obtain under VRChat’s SDK terms.
-- Unity Editor/runtime: excluded; subject to Unity’s license.
-- Large converted mesh/texture assets and APK/VRCW files are distributed separately through GitHub Releases; they are not pre-built into ordinary Git history.
+## 5. 禁止事项
 
-## Original upstream attribution
-
-Original project: <https://github.com/norio/tokyo-platform> — Copyright (c) 2026 norio, MIT.  
-Original live demo: <https://norio.github.io/tokyo-platform/>  
-Original credits: [`../upstream/tokyo-platform/CREDITS.md`](../upstream/tokyo-platform/CREDITS.md).
-
-No affiliation or endorsement by norio, JR East, PICO or VRChat is claimed.
+- 不复制其他作品的受版权保护资产、代码、音乐或品牌视觉（参考作品只借鉴设计理念）。
+- 不伪造许可证或署名。
+- 不绕过任何授权或安全守卫。
