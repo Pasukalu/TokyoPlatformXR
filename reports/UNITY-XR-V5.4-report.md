@@ -12,6 +12,7 @@
 | 演示 | `builds/Tide/Tide-Post.mp4`（34.8 s，1728×864，24 fps；V5.3/V5.4 同一 TideCandidate 场景逐帧，非头显/客户端录屏） |
 | 截图 | `builds/V5.4-evidence/pico-tide-contact.png`、`vrc-tide-contact.png`；`builds/Tide/*.png`；`builds/V5-VRC/v5.4-shots/*.png`（18 图） |
 | 交接 / 报告 / 包 | `handover/UNITY-XR-V5.4.md`（构建入口、流程、未验证、复测命令）；本报告；`reports/UNITY-XR-V5.4-review-bundle.zip`（精简）+ `.sha256` + `.verify.json` |
+| GitHub 源码同步 | `Pasukalu/TokyoPlatformXR` `main` commit `fd2a585`（源码/资产/V5.4 文档；APK/VRCW/视频不入库；`upstream` 未改） |
 
 ## 2. 构建与环境
 

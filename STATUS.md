@@ -1,6 +1,7 @@
 # Tokyo Platform XR — STATUS
 
 - **UNITY-XR-V5.4 潮汐邮局正式化 · 2026-12-15**：PICO `Koenji-XR-V5.4.apk`（258,425,139 B，`AAE44D7E…`，5.4.0/540，`Station.unity`+TidePost）；VRC `TokyoPlatform-V5.4.vrcw`（139,920,266 B，`AA236D95…`，由 `TideCandidate.unity` 构建，35 Udon 脚本）；V5.2 稳定包保留。PICO ArtProof 双路线/归档/图鉴通过（`TIDE BOTH REPLIES PASS`、`GROVE ready 136`）；VRC Proof `TIDE RELOAD PROOF PASS`，18 机位/邮局 6 页渲染。**真机 V5.4 性能/grove A/B/6 min/`v5tide`/物理输入未采集**（HMD 频繁休眠+Guardian）；`v5grove` 默认仍 0；`v5tide` 设备钩子与 `tools/v5_v54_suite.ps1` 已备。详见 `handover/UNITY-XR-V5.4.md`、`reports/UNITY-XR-V5.4-report.md`。
+- **GitHub 同步**：`Pasukalu/TokyoPlatformXR` `main` 已推送 V5.4 源码/资产/文档（commit `fd2a585`；APK/VRCW/视频按 `.gitignore` 不入库，仅本地交付）；`upstream` 未修改。
 - **V5.3 候选章**：PICO 原 `Station.unity` 接入 TidePost，VRC `Assets/Tide/TideCandidate.unity`，35 Udon 脚本已编译；角色插画/邮局/折纸船/分支/重逢演出与宣传片由 Astra 提供；见 `handover/UNITY-XR-V5.3.md`。
 
 - **UNITY-XR-V5.3 候选章《潮汐邮局》 · 2026-12-15**。PICO 原场景接入 TidePost，双分支已在 Play Mode 验证。VRChat 35 个 UdonSharp 程序已编译，另存 Assets/Tide/TideCandidate.unity，Editor 重开和实拍通过。两端均未构建新安装包。V5.2 稳定包保留。详见 handover/UNITY-XR-V5.3.md。

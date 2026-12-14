@@ -63,3 +63,9 @@ powershell -File E:\TokyoPlatformXR\tools\v5_v54_suite.ps1 -WaitMinutes 15 -Long
 2. VRChat 客户端/PCVR/多人/晚加入/PlayerData 实测；多人同时操作邮局如需隔离，可改为每玩家本地代理或交互锁。
 3. 潮汐邮局已是完整可玩章节；若继续原创，优先「潮汐邮局第二章：十封回信」与 VRC 双人共写/合影仪式，而非增加新场景。
 4. 2126 90 FPS 仍受 Cutout 叶片过绘限制（V5.2 已定位）；Astra 重制叶片 LOD/图集/减卡后再冲 90。
+
+## 8. GitHub 同步
+
+- `Pasukalu/TokyoPlatformXR` `main` 已同步 V5.4 源码/资产/文档（commit `fd2a585`，含 `pico-unity/Assets/Tide`、`Resources/TidePost.prefab`、`Resources/TideGrove.asset`、`shared-assets/Tide`、`vrc-world-test/Assets/Tide/TideCandidate.unity`、`TideBuild`、README V5.4 段、V5.4 报告/交接/联系表）。
+- APK / VRCW / 74 MB 演示视频按 `.gitignore` 未入库（本地 `builds/` 交付；哈希见本文件 §1）；`upstream/tokyo-platform` 未修改。
+- 同步时 V5.3 增量包中 `Assets/Tide`（含 33 页材质、媒体、编辑资源、TideCandidate）已完整落地；未重复导入、未覆盖 Astra 新代码。
