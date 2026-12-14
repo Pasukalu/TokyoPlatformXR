@@ -83,7 +83,7 @@ inline float3 TPEclipseSky(float3 ray, float3 daylight)
 {
     float4 transit = TPV(Transit);
     float night = transit.y;
-    if (night <= 0.) return daylight;
+    if (TPV(Front).w>.5) return daylight*(1.-.68*night); if (night <= 0.) return daylight;
     float t = transit.x, size = transit.z;
     float3 sun = TPSunDusk();
     float3 center = normalize(sun + float3(.041, .061, .03) * size);
@@ -157,7 +157,7 @@ inline float3 TPSky2126(float3 ray)
     float3 blue = clear * (.67 + min(2., hdr.b) * 1.34);
     float3 sky = lerp(blue, hdr * float3(1.83, 2.02, 2.26), clouds);
     sky += float3(1., .94, .82) * (.006 / (.002 + d * d) + 35. * (1. - smoothstep(.005, .008, d)));
-    return min(sky, 42.);
+    return TPEclipseSky(ray,min(sky, 42.));
 }
 
 inline float4 TPFront(float3 wp, float terrain);
@@ -207,7 +207,7 @@ inline float4 TPFront(float3 wp, float terrain)
     float edge=tex2Dlod(_Erosion,float4(q*2.8-float2(.02,.1)*time,0,0)).r;
     float travel = lerp(-.28, 1.31, TPV(Front).x);
     float span = .72 * (1. - farField) + .18 * d + .22 * (local - .5) + .085 * (edge - .5) + .045;
-    float x = travel - span;
+    float x = travel - span; if (TPV(Front).w>.5) return float4(step(.5,TPV(Front).x),0.,0.,0.);
     return float4(smoothstep(-.145, .145, x), exp(-abs(x) * 16.), exp(-abs(x) * 66.), edge);
 }
 // 推进前沿的辉光（两套场景共用）

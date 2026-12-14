@@ -2,8 +2,8 @@
 #ifndef V4_SINGULARITY_TRANSIT_CGINC
 #define V4_SINGULARITY_TRANSIT_CGINC
 
-static const float V4_TRANSIT_REVEAL   = 2.04;
-static const float V4_TRANSIT_COLLAPSE = 12.15;
+static const float V4_TRANSIT_REVEAL   = 2.05;
+static const float V4_TRANSIT_COLLAPSE = 12.25;
 static const float V4_TRANSIT_DURATION = 14.65;
 
 // -----------------------------------------------------------------------------

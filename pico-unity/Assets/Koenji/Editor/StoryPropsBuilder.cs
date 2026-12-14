@@ -212,13 +212,27 @@ namespace Koenji.Editor
                 int a = r * stride + s, b = a + 1, c = a + stride, d = c + 1;
                 tris.Add(a); tris.Add(b); tris.Add(c);
                 tris.Add(b); tris.Add(d); tris.Add(c);
-                // Inner wall so glass bell looks hollow from below
-                tris.Add(a); tris.Add(c); tris.Add(b);
-                tris.Add(b); tris.Add(c); tris.Add(d);
+            }
+            // Back faces need their own vertices: opposite-winding duplicates sharing vertices
+            // cancel in RecalculateNormals() and produce zero normals -> Standard normalize() NaN.
+            // This keeps a real double-sided hollow glass bell with valid normals on both walls.
+            int frontCount = verts.Count;
+            for (int i = 0; i < frontCount; i++) { verts.Add(verts[i]); uvs.Add(uvs[i]); }
+            for (int r = 0; r < rings - 1; r++)
+            for (int s = 0; s < segs; s++)
+            {
+                int a = r * stride + s, b = a + 1, c = a + stride, d = c + 1;
+                tris.Add(a + frontCount); tris.Add(c + frontCount); tris.Add(b + frontCount);
+                tris.Add(b + frontCount); tris.Add(c + frontCount); tris.Add(d + frontCount);
             }
             var m = new Mesh();
             m.SetVertices(verts); m.SetUVs(0, uvs); m.SetTriangles(tris, 0);
             m.RecalculateNormals(); m.RecalculateBounds();
+            var ns = m.normals;
+            int zero = 0;
+            foreach (var n in ns)
+                if (!float.IsFinite(n.x) || !float.IsFinite(n.y) || !float.IsFinite(n.z) || n.sqrMagnitude < 1e-8f) zero++;
+            if (zero > 0) throw new System.InvalidOperationException("Furin bell has " + zero + " zero/non-finite normals");
             return SaveMesh("Craft_FurinBell", m);
         }
 

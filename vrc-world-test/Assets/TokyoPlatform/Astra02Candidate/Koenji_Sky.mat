@@ -31,6 +31,10 @@ Material:
         m_Texture: {fileID: 2800000, guid: f4c392fb62dcc4a4882859df6fff368a, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _V4Eddies:
+        m_Texture: {fileID: 2800000, guid: 47aeaa9b07ff8b048a8e39b681e3898b, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _HdrExposure2026: 0.88

@@ -174,6 +174,16 @@ public static class Astra02Upgrade
 
     static Mesh BuildFurinBellMesh()
     {
+        var m = new Mesh();
+        FillFurinBell(m);
+        return SaveMesh("VRC_FurinBell", m);
+    }
+
+    // Front and back faces must own separate vertices: duplicate opposite-winding triangles on
+    // shared vertices cancel in RecalculateNormals() and leave zero normals, which makes
+    // Standard's normalize() emit NaN on the glass. Keep real double-sided glass geometry.
+    static void FillFurinBell(Mesh m)
+    {
         const int segs = 20;
         float[,] prof = { { 0.010f, 0.062f }, { 0.036f, 0.054f }, { 0.056f, 0.032f }, { 0.062f, 0.004f }, { 0.056f, -0.026f }, { 0.044f, -0.048f }, { 0.047f, -0.056f } };
         int rings = prof.GetLength(0);
@@ -191,10 +201,37 @@ public static class Astra02Upgrade
         {
             int a = r * stride + s, b = a + 1, c = a + stride, d = c + 1;
             tris.Add(a); tris.Add(b); tris.Add(c); tris.Add(b); tris.Add(d); tris.Add(c);
-            tris.Add(a); tris.Add(c); tris.Add(b); tris.Add(b); tris.Add(c); tris.Add(d);
         }
-        var m = new Mesh(); m.SetVertices(verts); m.SetUVs(0, uvs); m.SetTriangles(tris, 0); m.RecalculateNormals(); m.RecalculateBounds();
-        return SaveMesh("VRC_FurinBell", m);
+        int frontCount = verts.Count;
+        for (int i = 0; i < frontCount; i++) { verts.Add(verts[i]); uvs.Add(uvs[i]); }
+        for (int r = 0; r < rings - 1; r++)
+        for (int s = 0; s < segs; s++)
+        {
+            int a = r * stride + s, b = a + 1, c = a + stride, d = c + 1;
+            tris.Add(a + frontCount); tris.Add(c + frontCount); tris.Add(b + frontCount);
+            tris.Add(b + frontCount); tris.Add(c + frontCount); tris.Add(d + frontCount);
+        }
+        m.Clear(); m.SetVertices(verts); m.SetUVs(0, uvs); m.SetTriangles(tris, 0);
+        m.RecalculateNormals(); m.RecalculateBounds();
+        var ns = m.normals;
+        int zero = 0;
+        foreach (var n in ns)
+            if (!float.IsFinite(n.x) || !float.IsFinite(n.y) || !float.IsFinite(n.z) || n.sqrMagnitude < 1e-8f) zero++;
+        if (zero > 0) throw new InvalidOperationException("Furin bell has " + zero + " zero/non-finite normals");
+        Debug.Log($"V4 FURIN normals={ns.Length} zero=0 verts={verts.Count} tris={tris.Count / 3}");
+    }
+
+    // One-off in-place repair for the already-serialized VRC_FurinBell asset. Uses the same
+    // geometry path as BuildFurinBellMesh so future full upgrades cannot regress it.
+    public static void RepairFurinAsset()
+    {
+        string path = OutDir + "/VRC_FurinBell.asset";
+        var m = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+        if (!m) throw new InvalidOperationException("Missing " + path);
+        FillFurinBell(m);
+        EditorUtility.SetDirty(m);
+        AssetDatabase.SaveAssets();
+        Debug.Log("V4 FURIN_REPAIRED " + path);
     }
 
     static Mesh BuildSunbeamMesh()

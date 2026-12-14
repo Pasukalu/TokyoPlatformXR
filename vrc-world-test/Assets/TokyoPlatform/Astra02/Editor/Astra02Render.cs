@@ -11,7 +11,7 @@ public static class Astra02Render
 {
     class View { public string id; public int era; public float[] p; public float[] q; }
     static string root = @"E:\TokyoPlatformXR";
-    static string logDir = Path.Combine(root, "builds/V3.6-VRC/vrc-shots");
+    static string logDir = Path.Combine(root, "builds/V4-VRC/vrc-shots");
     static Vector3 V(float[] a) => new Vector3(-a[0], a[1], a[2]);
 
     public static void SetEnv(TokyoEraController c, StationEnvironmentController env, bool future, int weather, Vector4 evt, Vector4 wave)

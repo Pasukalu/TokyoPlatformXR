@@ -219,7 +219,7 @@ namespace Koenji
             if (weather == 2) toward = Vector3.Slerp(toward, new Vector3(.45f, .36f, -.81f).normalized, .45f);
             sun.transform.rotation = Quaternion.LookRotation(-toward);
 
-            // 原版 solarPower（three 物理单位）÷ π = Unity 灯光强度；颜色比取自原版
+            // V4 neutral daylight fit for Unity Linear and the film shoulder.
             Color baseSun = future ? new Color(1f, .979f, .929f) : new Color(1f, .845f, .704f);
             sunPower = future ? 1.79f : 2.18f;
             if (weather == 1) { baseSun = Color.Lerp(baseSun, new Color(.68f, .76f, .84f), .72f); sunPower *= .58f; }
