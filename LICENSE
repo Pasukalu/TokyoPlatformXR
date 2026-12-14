@@ -20,13 +20,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-Upstream "Tokyo Platform" original license text is preserved verbatim at
-`upstream/tokyo-platform/LICENSE` (Copyright (c) 2026 norio, MIT).
-
-Third-party assets (Poly Haven CC0, Wikimedia Commons CC0, freesound CC0, and
-original procedurally generated content) are listed in `THIRD_PARTY_NOTICES.md`
-and `docs/ASSET-LICENSES.md`. PICO and VRChat SDKs, Unity runtime files and
-system fonts are not redistributed under this license.
