@@ -110,11 +110,12 @@ builds/                     本地运行产物（不提交 Git；Release 提供�
 1. 克隆本仓库。
 2. 按 [`docs/BUILDING.md`](docs/BUILDING.md) 安装 Unity 6000.3.25f1（PICO）或 Unity 2022.3.22f1c1 + VRChat SDK 3.10.7（VRChat）；PICO/VRChat SDK 不随仓库分发。
 3. 从 [Releases](https://github.com/Pasukalu/TokyoPlatformXR/releases/tag/v3.6) 下载：
-   - **PICO Unity 6 APK**（V3.6，214 MB，ARM64）
-   - **VRChat V3.6 HDR `.vrcw`**（103 MB）
-   - 大型源资产包（PICO StationData/Sections、VRChat Meshes）；解压覆盖到同路径即可继续构建
-   - V3.6 精简验收包与校验清单
-4. 原生运行/构建产物不提交普通 Git 历史，避免仓库膨胀和二进制污染。
+   - `TokyoPlatformXR-V3.6-PICO-Unity6.apk` — PICO Unity 6 APK（214 MB，ARM64）
+   - `TokyoPlatformXR-V3.6-VRChat-HDR.vrcw` — VRChat V3.6 HDR world（103 MB）
+   - `TokyoPlatformXR-V3.6-PICO-source-assets.zip` — PICO 源资产（`StationData/` + `Koenji/Sections/`，解压到 `pico-unity/Assets/`）
+   - `TokyoPlatformXR-V3.6-VRC-meshes.zip` — VRChat 源网格（`Meshes/`，解压到 `vrc-world-test/Assets/TokyoPlatform/`）
+   - `UNITY-XR-V3.6-review-bundle.zip`、`SHA256SUMS.txt`
+4. 原生运行/构建产物不提交普通 Git 历史，避免仓库膨胀和二进制污染。SDK 包（PICO XR / VRChat SDK）仍需按官方渠道安装，未随附。
 
 ### 验证（V3.6）
 
@@ -152,7 +153,7 @@ Highlights include the two-era station, a 14.65 s eclipse/time transition, E233-
 
 **Verified in V3.6:** PICO APK build, Unity PlayCheck (`KOENJI PLAY OK`, 15 cameras), official PICO emulator launch (`KOENJI READY` on RTX 5080 / OpenXR), VRChat candidate HDR `.vrcw` build and 12-camera Editor renders. **Not yet verified:** PICO Space Pro physical hardware, VRChat Windows client, PCVR, multiplayer. PICO XR film post-processing and experimental water are intentionally disabled in XR due to single-pass stereo incompatibility; the desktop/Editor path retains them. See [handover/ASTRA-V4.md](handover/ASTRA-V4.md).
 
-**Build:** see [docs/BUILDING.md](docs/BUILDING.md). **Downloads:** [Releases](https://github.com/Pasukalu/TokyoPlatformXR/releases/tag/v3.6). Large binary assets are shipped as release assets, not committed to ordinary Git history.
+**Build:** see [docs/BUILDING.md](docs/BUILDING.md). **Downloads:** [Releases](https://github.com/Pasukalu/TokyoPlatformXR/releases/tag/v3.6) — runnable APK / `.vrcw`, source asset packs, review bundle and SHA-256 checksums. Large binary assets are shipped as release assets, not committed to ordinary Git history.
 
 **License:** original code/assets are MIT (norio); project code is MIT; third-party assets are CC0 as listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). SDKs and fonts are not redistributed.
 

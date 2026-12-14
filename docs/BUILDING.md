@@ -28,7 +28,11 @@ The [V3.6 release](https://github.com/Pasukalu/TokyoPlatformXR/releases/tag/v3.6
 - `TokyoPlatformXR-V3.6-PICO-Unity6.apk` — runnable PICO ARM64 APK.
 - `TokyoPlatformXR-V3.6-VRChat-HDR.vrcw` — VRChat PC/PCVR world bundle.
 - `UNITY-XR-V3.6-review-bundle.zip` — screenshots, source, logs and checksums.
-- Source asset packs (where uploaded): PICO StationData/Sections and VRChat Meshes. Copy them into the matching paths of a clone. SDK packages are **not** included.
+- `TokyoPlatformXR-V3.6-PICO-source-assets.zip`: extract into `pico-unity/Assets/` (provides `StationData/` and `Koenji/Sections/`).
+- `TokyoPlatformXR-V3.6-VRC-meshes.zip`: extract into `vrc-world-test/Assets/TokyoPlatform/` (provides `Meshes/`).
+- `SHA256SUMS.txt`: checksums for all release assets.
+
+SDK packages (PICO Unity Integration SDK / VRChat SDK) are **not** included.
 
 If the pack is not present in the release, obtain the missing binaries from the full project archive / regenerate them from the upstream repository and conversion tools.
 
