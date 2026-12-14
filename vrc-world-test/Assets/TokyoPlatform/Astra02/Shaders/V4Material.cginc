@@ -53,8 +53,11 @@ void KJWeather(inout float3 a,inout float rough,float metal,float3 p,float3 ng,f
     float canopy=(1.-smoothstep(2.85,3.65,abs(p.x)))*(1.-smoothstep(30.,34.,abs(p.z)))*(1.-smoothstep(2.98,4.2,p.y));
     float porous=saturate((rough-.21)*1.68)*(1.-metal);
     float wet=rain*(.21+.79*up)*(1.-canopy*lerp(.9,.54,future));
+    float cine=saturate(_UdonTPCine.x);
+    wet=saturate(wet*(1.+.32*cine));
     a*=lerp(1.,.64+.15*saturate(a),wet*porous);
     rough=lerp(rough,.136,wet*(.51+.26*porous));
+    rough=lerp(rough,.098,cine*rain*porous*.38);
     // Linear-space foliage grading also catches opaque leaf clusters, not station signs.
     float veg=smoothstep(.006,.123,a.g-max(a.r,a.b))*future*step(.22,rough)*(1.-metal);
     float lum=V4Y(a);

@@ -1,5 +1,15 @@
 # Tokyo Platform XR — STATUS
 
+- 当前阶段：**UNITY-XR-V4.5 视觉品质、公共界面与连续游玩升级完成**（V4/V3.6 完整保留）。PICO V4.5 APK 已构建、PlayCheck 通过、官方模拟器 `KOENJI READY`；VRChat V4.5 已构建 `.vrcw`、电影级/标准 A/B 与四段连续序列通过。
+
+## V4.5 交付产物
+
+- **PICO V4.5**：`builds/UNITY-XR/Koenji-XR-V4.5.apk`（214,014,633 B，SHA256 `B4AC33F9935EE8B8E522DC9279EB689247AF54423BD4069E1274708AFFAD9D35`）；`KOENJI PLAY OK`；`KOENJI READY` / RTX 5080 / 3D=True / clips=34。
+- **VRChat V4.5**：`builds/V4.5-VRC/TokyoPlatform-V4.5.vrcw`（116,360,823 B，SHA256 `1984E6398D0E2D7CD4B7C6CFF977DAB0E6169A55E5194819D5EB37833EB8507F`）；8 层 `nonFinite=0`；12 电影级 + 12 标准机位；`.vrcw` `SUCCESS / EXIT 0`。
+- **修复/打磨**：PICO `Craft_FurinBell.asset` 零法线修复；V4Baker 全 RGBA NaN/Inf 检查；JR 终端/导览板/个人菜单重绘与调试字样清理；VRC 电影级档位（无 Bloom/饱和度/锐化）与 PICO 米白 JR 终端；连续 walk/train/rain/14.65s eclipse 序列 GIF 与原版对照。
+- **证据**：`reports/UNITY-XR-V4.5-report.md`、`reports/UNITY-XR-V4.5-FILE-LIST.md`、`reports/UNITY-XR-V4.5-review-bundle.zip`、`builds/V4.5-PICO/`、`builds/V4.5-VRC/`、`builds/V4.5-evidence/`。
+- 未验证：PICO 真机、VRChat 客户端/PCVR/多人、电影级档位 GPU 帧率；V4.5 VRC 仍为候选场景。
+
 - 当前阶段：**UNITY-XR-V4 双平台图形落地完成**（V3.6 稳定版完整保留）。PICO V4 APK 已构建、PlayCheck 15 机位通过、官方模拟器 `KOENJI READY`；VRChat V4 八层图集/水体绑定/12+8 机位通过并成功构建 `.vrcw`。
 
 ## V4 交付产物

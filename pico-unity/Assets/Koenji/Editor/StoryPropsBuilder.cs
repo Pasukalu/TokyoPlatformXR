@@ -12,7 +12,7 @@ namespace Koenji.Editor
     /// - 2126: 车削中空江户玻璃风铃(含短冊俳句)、拉丝锈蚀苔藓百年时间胶囊(含金票与铜铭牌)、
     ///         2126 雨棚缺口正午体积光柱与底部接触阴影贴花
     /// </summary>
-    static class StoryPropsBuilder
+    public static class StoryPropsBuilder
     {
         const string TexDir = "Assets/Koenji/Textures/Craft/";
         const string MeshDir = "Assets/Koenji/Sections/";
@@ -180,6 +180,13 @@ namespace Koenji.Editor
         // Authentic open-bottom Edo-Fūrin glass dome (lathed bell profile)
         static Mesh BuildFurinBellMesh()
         {
+            var m = new Mesh();
+            FillFurinBell(m);
+            return SaveMesh("Craft_FurinBell", m);
+        }
+
+        static void FillFurinBell(Mesh m)
+        {
             const int segs = 20;
             // Profile (radius, y) from top hanging hole -> round bowl -> flared glass lip
             float[,] prof = {
@@ -225,15 +232,27 @@ namespace Koenji.Editor
                 tris.Add(a + frontCount); tris.Add(c + frontCount); tris.Add(b + frontCount);
                 tris.Add(b + frontCount); tris.Add(c + frontCount); tris.Add(d + frontCount);
             }
-            var m = new Mesh();
-            m.SetVertices(verts); m.SetUVs(0, uvs); m.SetTriangles(tris, 0);
+            m.Clear(); m.SetVertices(verts); m.SetUVs(0, uvs); m.SetTriangles(tris, 0);
             m.RecalculateNormals(); m.RecalculateBounds();
             var ns = m.normals;
             int zero = 0;
             foreach (var n in ns)
                 if (!float.IsFinite(n.x) || !float.IsFinite(n.y) || !float.IsFinite(n.z) || n.sqrMagnitude < 1e-8f) zero++;
             if (zero > 0) throw new System.InvalidOperationException("Furin bell has " + zero + " zero/non-finite normals");
-            return SaveMesh("Craft_FurinBell", m);
+            Debug.Log($"V4.5 FURIN normals={ns.Length} zero=0 verts={verts.Count} tris={tris.Count / 3}");
+        }
+
+        // One-off/in-place repair for the serialized V3.6 Craft_FurinBell.asset (zero normals from shared-vertex
+        // front/back faces). Uses the same geometry as BuildFurinBellMesh so future full builds stay valid.
+        public static void RepairFurinAsset()
+        {
+            string path = MeshDir + "Craft_FurinBell.asset";
+            var m = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (!m) throw new System.InvalidOperationException("Missing " + path);
+            FillFurinBell(m);
+            EditorUtility.SetDirty(m);
+            AssetDatabase.SaveAssets();
+            Debug.Log("V4.5 FURIN_REPAIRED " + path);
         }
 
         // Crossed volumetric light-beam card mesh (soft 3D depth from every VR viewing angle)

@@ -58,7 +58,7 @@ namespace TokyoPlatform.Udon
             int lang = loc != null ? loc.currentLanguage : (localSettings != null ? localSettings.languageIndex : 0);
             if (lang < 0 || lang > 2) lang = 0;
 
-            // 真实切换三语高清主铭牌与操作说明板贴图
+            // Real trilingual JR station terminal artwork (zh / ja / en).
             if (_appliedPlaqueLang != lang)
             {
                 if (mainPlaqueRenderer != null && mainPlaqueMats != null && lang < mainPlaqueMats.Length && mainPlaqueMats[lang] != null)
@@ -78,37 +78,35 @@ namespace TokyoPlatform.Udon
                 if (transitioning)
                 {
                     statusEraText.text = Tr(lang,
-                        "正在切换时代 -> " + eraController.syncedTargetEra,
-                        "時代切替中 -> " + eraController.syncedTargetEra,
-                        "SWITCHING ERA -> " + eraController.syncedTargetEra);
+                        "正在穿越时空 · 请注视站台尽头",
+                        "時空を渡っています · ホーム奥をご覧ください",
+                        "TRAVELING THROUGH TIME · watch the far platform");
                 }
                 else
                 {
                     statusEraText.text = is2026
-                        ? Tr(lang, "当前时代：2026 年（现代高圆寺站）", "現在：2026年（現代・高円寺駅）", "ERA: 2026 [MODERN KOENJI]")
-                        : Tr(lang, "当前时代：2126 年（百年废墟）", "現在：2126年（廃墟・自然侵食）", "ERA: 2126 [OVERGROWN RUINS]");
+                        ? Tr(lang, "现在：2026 · 现代高圆寺站 4 号站台", "現在：2026年・現代の高円寺駅 4番線", "NOW: 2026 · MODERN KOENJI, PLATFORM 4")
+                        : Tr(lang, "现在：2126 · 百年后的高圆寺站", "現在：2126年・百年後の高円寺駅", "NOW: 2126 · KOENJI A CENTURY LATER");
                 }
             }
 
             if (statusSyncText != null)
             {
-                string cdStr = cd > 0.05f
-                    ? Tr(lang, "冷却 " + Mathf.CeilToInt(cd) + "秒", "待機 " + Mathf.CeilToInt(cd) + "秒", "CD " + Mathf.CeilToInt(cd) + "s")
-                    : Tr(lang, "就绪", "準備完了", "READY");
+                string next = cd > 0.05f
+                    ? Tr(lang, "时空门冷却中 " + Mathf.CeilToInt(cd) + " 秒", "時空ゲート準備中 " + Mathf.CeilToInt(cd) + " 秒", "Time gate recharging " + Mathf.CeilToInt(cd) + "s")
+                    : Tr(lang, "14.65 秒百年穿越已就绪", "14.65秒の百年紀行 準備完了", "14.65s century transit is ready");
                 statusSyncText.text = Tr(lang,
-                    "同步 #" + eraController.syncedSequenceId + " | " + cdStr + " | 14.65s 电影穿越 + 动态列车已就绪",
-                    "同期 #" + eraController.syncedSequenceId + " | " + cdStr + " | 14.65s 映画演出・列車発着 実装済",
-                    "SYNC #" + eraController.syncedSequenceId + " | " + cdStr + " | 14.65s FILM + LIVE TRAIN");
+                    "中央线快速 东京行 · " + next,
+                    "中央線快速 東京行 · " + next,
+                    "Chūō Rapid for Tokyo · " + next);
             }
 
-            if (statusLocalText != null && localSettings != null)
+            if (statusLocalText != null)
             {
-                string photoStr = localSettings.photoModeEnabled ? Tr(lang, "开", "ON", "ON") : Tr(lang, "关", "OFF", "OFF");
-                string seatStr = localSettings.seatInteractionEnabled ? Tr(lang, "开", "ON", "ON") : Tr(lang, "关", "OFF", "OFF");
                 statusLocalText.text = Tr(lang,
-                    "本地设置 | 摄影:" + photoStr + " | 座椅:" + seatStr + " | 按 [M] 或下方按钮打开个人菜单",
-                    "ローカル | 写真:" + photoStr + " | 座席:" + seatStr + " | [M] または下ボタンで個人メニュー",
-                    "LOCAL | PHOTO:" + photoStr + " | SEATS:" + seatStr + " | Press [M] or Button for Menu");
+                    "摄影 · 百年记忆 · 高圆寺印章台  |  请站在黄色安全线内",
+                    "写真・百年記憶・高円寺スタンプ台  |  黄色い安全線の内側でお待ちください",
+                    "Photo · Century Memories · Koenji Stamp Desk  |  Please stand behind the yellow line");
             }
 
             if (lamp2026Renderer != null)

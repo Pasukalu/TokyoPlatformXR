@@ -261,7 +261,7 @@ namespace TokyoPlatform.Udon
         public void OnBtnSwitch2126() { PlayClick(); if (eraController != null) eraController.RequestSwitchTo2126(); }
         public void OnBtnReturnSpawn() { PlayClick(); if (localSettings != null) localSettings.ReturnToSpawn(); }
 
-        public void OnBtnQualityHigh() { PlayClick(); if (localSettings != null) localSettings.SetQualityPreset(PerformanceController.PRESET_HIGH); }
+        public void OnBtnQualityHigh() { PlayClick(); if (localSettings != null) localSettings.SetQualityPreset(PerformanceController.PRESET_CINEMATIC); }
         public void OnBtnQualityBalanced() { PlayClick(); if (localSettings != null) localSettings.SetQualityPreset(PerformanceController.PRESET_BALANCED); }
         public void OnBtnQualityPerf() { PlayClick(); if (localSettings != null) localSettings.SetQualityPreset(PerformanceController.PRESET_PERFORMANCE); }
         public void OnBtnToggleShadows() { PlayClick(); if (localSettings != null) localSettings.ToggleShadows(); }
@@ -349,7 +349,7 @@ namespace TokyoPlatform.Udon
             bool hasLiveSample = perfController.currentFps > 0.1f;
             string fpsLine = hasLiveSample
                 ? (perfController.currentFps.ToString("F0") + " FPS (" + perfController.currentFrameTimeMs.ToString("F1") + " ms)")
-                : (loc != null ? loc.Tr("待运行采样 (-- FPS)", "計測待機 (-- FPS)", "Runtime Pending (-- FPS)") : "-- FPS");
+                : (loc != null ? loc.Tr("实时帧率", "リアルタイム FPS", "Live FPS") : "-- FPS");
             if (headerFpsText != null)
             {
                 headerFpsText.gameObject.SetActive(perfController.showFpsHud);
@@ -358,15 +358,15 @@ namespace TokyoPlatform.Udon
             if (activeTab == TAB_PERF && perfReadoutText != null && loc != null)
             {
                 string persistStr = (localSettings != null && localSettings.hasRestoredFromPersistence)
-                    ? loc.Tr("已就绪 (PlayerData v1)", "同期済 (PlayerData v1)", "Ready (PlayerData v1)")
-                    : loc.Tr("本地内存 (等待恢复)", "ローカル待機中", "Local Memory (Pending Restore)");
+                    ? loc.Tr("已保存", "保存済み", "Saved")
+                    : loc.Tr("正在载入", "読込中", "Loading");
                 perfReadoutText.text =
                     loc.Tr("实时帧率：", "リアルタイム FPS：", "Live FPS: ") + fpsLine + "\n\n" +
                     loc.Tr("当前画质配置：", "現在の画質設定：", "Active Quality: ") + perfController.GetPresetNameLocalized(loc) + "\n" +
                     loc.Tr("方向光阴影：", "ディレクショナル影：", "Sun Shadows: ") + OnOff(perfController.shadowsEnabled) + "\n" +
                     loc.Tr("大气雾效：", "大気フォグ：", "Atmospheric Fog: ") + OnOff(perfController.fogEnabled) + "\n\n" +
-                    loc.Tr("个人设置持久化：", "個人設定の永続化：", "Persistence: ") + persistStr + "\n" +
-                    loc.Tr("※ 所有画质与音频设置仅本地生效，绝不影响其他玩家。", "※ すべての設定はローカル専用で他プレイヤーに影響しません。", "* All graphics/audio settings are strictly local.");
+                    loc.Tr("个人设置存档：", "個人設定の保存：", "Settings storage: ") + persistStr + "\n" +
+                    loc.Tr("※ 画质与音频设置仅影响当前玩家，不会改变其他玩家的体验。", "※ 画質・音声設定は自分のみに適用され、他プレイヤーには影響しません。", "* Graphics/audio settings affect only you and never other players.");
             }
         }
 
@@ -421,7 +421,7 @@ namespace TokyoPlatform.Udon
             SetTxt(exploreStoryLockedText, loc.Tr("原版 14.65 秒电影式日食时空穿越演出已实装（可在舒适度页切换柔和模式）", "14.65秒シネマティック日食演出 実装済（快適性タブで短縮可）", "14.65s Cinematic Eclipse Transit Active (Toggle Gentle in Comfort)"));
 
             // Tab 1: Environment (Live)
-            SetTxt(envTitleText, loc.Tr("环境天气、动态列车与生态（本地实时生效）", "天気・列車・環境演出（ローカル即時反映）", "Weather, Dynamic Train & Atmosphere (Local)"));
+            SetTxt(envTitleText, loc.Tr("环境天气、动态列车与生态", "天気・列車・環境演出", "Weather, Dynamic Train & Atmosphere"));
             string curWeather = envController != null ? envController.GetWeatherLabelLocalized(loc) : "Clear";
             SetTxt(envWeatherBtnText, loc.Tr("切换本地天气：", "天気切替：", "Weather: ") + curWeather);
             SetTxt(envMelodyBtnText, loc.Tr("试听高圆寺发车旋律", "高円寺 発車メロディ試聴", "Preview Station Melody"));
@@ -432,43 +432,43 @@ namespace TokyoPlatform.Udon
                 "Active Weather: " + curWeather + "\n\n• Chūō Rapid train syncs across all players: approach, stop, sliding doors & melody\n• 4 local weather moods (Dusk / Rain / Mist / Night) + dust, rain & leaf particles\n• Reflective 2126 puddles with rain ripples, fish & wind-swaying foliage"));
 
             // Tab 2: Graphics
-            SetTxt(gfxTitleText, loc.Tr("本地画质设置（不影响其他玩家）", "ローカル画質設定（他プレイヤー影響なし）", "Local Graphics (Does Not Affect Others)"));
+            SetTxt(gfxTitleText, loc.Tr("画质与电影摄影", "画質とシネマティック演出", "Graphics & Cinematic Look"));
             if (gfxCurrentText != null && perfController != null)
             {
                 gfxCurrentText.text = loc.Tr("当前配置：", "現在のプリセット：", "Active Profile: ") + perfController.GetPresetNameLocalized(loc);
             }
-            SetTxt(gfxBtnHighText, loc.Tr("高画质（软阴影 + 雾效）", "高画質（ソフト影＋霧）", "High (Soft Shadows + Fog)"));
-            SetTxt(gfxBtnBalancedText, loc.Tr("均衡（硬阴影 + 雾效）", "バランス（ハード影＋霧）", "Balanced (Hard Shadows + Fog)"));
-            SetTxt(gfxBtnPerfText, loc.Tr("性能（关闭阴影与雾效）", "パフォーマンス（影・霧オフ）", "Performance (No Shadows / Fog)"));
+            SetTxt(gfxBtnHighText, loc.Tr("电影级（全特效）", "シネマティック（全効果）", "Cinematic (Full Effects)"));
+            SetTxt(gfxBtnBalancedText, loc.Tr("均衡（硬阴影 · 轻雾）", "バランス（ハード影＋軽霧）", "Balanced (Hard Shadows + Light Fog)"));
+            SetTxt(gfxBtnPerfText, loc.Tr("性能（无阴影 · 无雾）", "パフォーマンス（影・霧なし）", "Performance (No Shadows / Fog)"));
             if (perfController != null)
             {
                 SetTxt(gfxBtnShadowsText, loc.Tr("主方向光阴影：", "メイン太陽影：", "Sun Shadows: ") + OnOff(perfController.shadowsEnabled));
                 SetTxt(gfxBtnFogText, loc.Tr("站台大气雾效：", "大気フォグ：", "Atmospheric Fog: ") + OnOff(perfController.fogEnabled));
             }
             SetTxt(gfxReservedNoteText, loc.Tr(
-                "注：电影级扩展 / 反射 / 水体 / 植被密度 / 粒子 / 后期将在 WP-06O 与 WP-08 接入，不修改 VRChat 客户端全局设置。",
-                "注：シネマティック拡張・反射・水面・植生・パーティクル・ポスト処理は WP-06O / WP-08 で実装予定です。",
-                "Note: Cinematic extras, Reflections, Water, Foliage LOD, Particles & Post-FX arrive in WP-06O / WP-08."));
+                "电影级：全特效水面反射与焦散、体积光、日食吸积盘/引力透镜与细腻高光质感。\n均衡/性能会降低阴影、雾效与水面特效密度；所有画质设置仅影响当前玩家。",
+                "シネマティック：水面反射・コースティクス・光芒・日食降着円盤/重力レンズ・上質なハイライトを最大限に。\nバランス/パフォーマンスでは影・霧・水面効果を軽減します。設定は自分のみに適用されます。",
+                "Cinematic: full water reflection/caustics, volumetric beams, eclipse accretion disk/lensing and refined highlights.\nBalanced/Performance reduce shadows, fog and water effects. All graphics settings are local to you."));
 
             // Tab 3: Audio
-            SetTxt(audioTitleText, loc.Tr("本地声音设置（主音量 × 分类音量）", "ローカル音声設定（マスター × カテゴリ）", "Local Audio (Master × Category)"));
+            SetTxt(audioTitleText, loc.Tr("声音设置（主音量 × 分类音量）", "音声設定（マスター × カテゴリ）", "Audio (Master × Category)"));
             SyncSlidersFromAudio();
             RefreshAudioTexts();
             SetTxt(audioTestBtnText, loc.Tr("试听提示音（验证当前音量）", "チャイム試聴（音量確認）", "Test Station Chime"));
             SetTxt(audioReservedNoteText, loc.Tr(
-                "背景音乐 / 列车声 / 车站广播 / 脚步声分类接口已预留（WP-07C 实装音源后自动生效）；绝不调节他人语音。",
-                "BGM・列車・駅放送・足音のカテゴリは WP-07C で音源実装後に有効化されます（他プレイヤーのボイスは変更しません）。",
-                "BGM, Train, Broadcast & Footstep channels are reserved for WP-07C (VRChat player voices are never modified)."));
+                "车站广播、列车、环境、四种脚步与道具音效均为空间音频；个人音量设置不会改变其他玩家的语音。",
+                "駅放送・列車・環境音・4種の足音・アイテム音は空間オーディオです。個人音量は他プレイヤーのボイスに影響しません。",
+                "Station PA, train, ambience, four surface footsteps and props are spatial audio. Personal volumes never alter other players' voices."));
 
             // Tab 4: Comfort
-            SetTxt(comfortTitleText, loc.Tr("VR 舒适度与本地交互偏好", "VR 快適性・ローカル操作設定", "VR Comfort & Local Preferences"));
+            SetTxt(comfortTitleText, loc.Tr("舒适度与个人交互", "快適性と個人操作", "Comfort & Personal Interaction"));
             if (localSettings != null)
             {
                 string comfVal = (localSettings.comfortPreference == 0)
                     ? loc.Tr("标准", "標準", "Standard")
                     : loc.Tr("柔和（低刺激）", "ソフト（快適優先）", "Gentle (High Comfort)");
                 SetTxt(comfortModeBtnText, loc.Tr("转场舒适度偏好：", "転移演出の強度：", "Transition Comfort: ") + comfVal);
-                SetTxt(comfortGuideBtnText, loc.Tr("显示站台操作说明板：", "操作ガイド表示：", "Station Guide Board: ") + OnOff(localSettings.showInstructions));
+                SetTxt(comfortGuideBtnText, loc.Tr("显示站台导览板：", "操作ガイド表示：", "Station Guide Board: ") + OnOff(localSettings.showInstructions));
                 SetTxt(comfortSeatBtnText, loc.Tr("本地座椅互动：", "ローカル座席インタラクト：", "Local Seat Interaction: ") + OnOff(localSettings.seatInteractionEnabled));
             }
             SetTxt(comfortNoteText, loc.Tr(
@@ -477,7 +477,7 @@ namespace TokyoPlatform.Udon
                 "• Never forces VR head rotation, camera shake, or eye height.\n• Disabling Local Seat Interaction only affects you, never other seated players."));
 
             // Tab 5: Photo
-            SetTxt(photoTitleText, loc.Tr("摄影与休闲模式（仅本地）", "写真・リラックスモード（ローカル）", "Photo & Leisure Mode (Local Only)"));
+            SetTxt(photoTitleText, loc.Tr("摄影与休闲模式", "写真・リラックスモード", "Photo & Leisure Mode"));
             if (localSettings != null)
             {
                 SetTxt(photoModeBtnText, loc.Tr("摄影模式（隐藏提示）：", "写真モード（案内非表示）：", "Photo Mode (Hide Hints): ") + OnOff(localSettings.photoModeEnabled));
@@ -505,9 +505,9 @@ namespace TokyoPlatform.Udon
                 int propCount = (itemRegistry != null) ? itemRegistry.GetStandaloneItemCount() : 0;
 
                 multiStatusText.text =
-                    loc.Tr("时代控制器所有者：", "時代コントローラ所有者：", "Era Owner: ") + ownerName +
-                    loc.Tr(" | Manual 序列 #", " | Manual 連番 #", " | Manual Seq #") + eraController.syncedSequenceId + "\n" +
-                    loc.Tr("2026 售货机池(上限4)：在场 ", "2026 自販機プール(上限4)：生成中 ", "2026 Vending Pool (Cap 4): Active ") + activeDrinks +
+                    loc.Tr("站长 / Host：", "駅長 / Host：", "Host: ") + ownerName +
+                    loc.Tr("  ·  纪念票券序列 #", "  ·  記念切符シリーズ #", "  ·  Commemorative Ticket Series #") + eraController.syncedSequenceId + "\n" +
+                    loc.Tr("2026 售货机：场内 ", "2026 自販機：場内 ", "2026 Vending: Active ") + activeDrinks +
                     loc.Tr(" | 累计出货 ", " | 出荷 ", " | Dispensed ") + totalDisp +
                     loc.Tr(" | 回收箱已收 ", " | 回収済 ", " | Recycled ") + totalRec + "\n" +
                     loc.Tr("站台公共道具：", "ホーム公共アイテム：", "Station Props: ") + propCount +
@@ -526,12 +526,12 @@ namespace TokyoPlatform.Udon
             SetTxt(sysLangEnText, "English" + (loc.currentLanguage == 2 ? " ✓" : ""));
             SetTxt(sysResetDefaultsText, loc.Tr("恢复默认设置（不清除未来游戏存档）", "設定を初期化（将来の進行データは保持）", "Reset Settings to Defaults (Keeps Save Progress)"));
             SetTxt(sysHelpCreditsText, loc.Tr(
-                "版本：Tokyo Platform XR · UNITY-XR-V3\n操作：桌面 [M] / PCVR 左手腕 / 公共终端；拾取道具后按左键或扳机使用；支持 10 枚百年记忆与多人同步列车/合影倒计时。\n原作致谢：norio / tokyo-platform (MIT) 及本项目原创 CC0 音频与道具。",
-                "バージョン：Tokyo Platform XR・UNITY-XR-V3\n操作：デスクトップ [M] / PCVR 左手首 / 案内端末；10の百年記憶・全員同期列車・集合写真タイマー対応。\n原作クレジット：norio / tokyo-platform (MIT) およびオリジナル CC0 素材。",
-                "Version: Tokyo Platform XR · UNITY-XR-V3\nControls: Desktop [M] / PCVR Wrist / Terminal; 10 Century Memories, zero-drift synced train & group photo timer.\nCredits: Based on norio/tokyo-platform (MIT) & original CC0 audio/props."));
+                "Tokyo Platform XR · 高圆寺站 2026 ⇄ 2126\n操作：桌面 [M] / PCVR 左手腕 / 公共终端；拾取道具后按左键或扳机使用；支持 10 枚百年记忆与多人同步列车/合影倒计时。\n原作致谢：norio / tokyo-platform (MIT) 及本项目原创 CC0 音频与道具。",
+                "Tokyo Platform XR · 高円寺駅 2026 ⇄ 2126\n操作：デスクトップ [M] / PCVR 左手首 / 案内端末；10の百年記憶・全員同期列車・集合写真タイマー対応。\n原作クレジット：norio / tokyo-platform (MIT) およびオリジナル CC0 素材。",
+                "Tokyo Platform XR · Koenji Station 2026 ⇄ 2126\nControls: Desktop [M] / PCVR Wrist / Terminal; 10 Century Memories, synced train & group photo timer.\nCredits: Based on norio/tokyo-platform (MIT) & original CC0 audio/props."));
 
             // Tab 9: Performance
-            SetTxt(perfTitleText, loc.Tr("性能监控与持久化状态", "パフォーマンス・永続化状態", "Performance & Persistence"));
+            SetTxt(perfTitleText, loc.Tr("性能与个人设置状态", "パフォーマンスと設定状態", "Performance & Settings"));
             if (perfController != null)
             {
                 SetTxt(perfFpsToggleText, loc.Tr("顶栏显示实时 FPS：", "ヘッダー FPS 表示：", "Header FPS Readout: ") + OnOff(perfController.showFpsHud));
@@ -571,3 +571,4 @@ namespace TokyoPlatform.Udon
         }
     }
 }
+

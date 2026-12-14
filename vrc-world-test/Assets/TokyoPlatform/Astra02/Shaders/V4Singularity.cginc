@@ -5,6 +5,7 @@
 static const float V4_TRANSIT_REVEAL   = 2.05;
 static const float V4_TRANSIT_COLLAPSE = 12.25;
 static const float V4_TRANSIT_DURATION = 14.65;
+// _UdonTPCine is declared by V4Optics.cginc, which RailSky/Sky/Rain include before this file.
 
 // -----------------------------------------------------------------------------
 // 1. Relativistic Eclipse Singularity Sky (ported from upstream src/singularity.ts)
@@ -64,6 +65,7 @@ float3 V4_EvalEclipseSky(
     sampler2D eddiesTex)
 {
     float night = saturate(transitVec.y);
+    float cine = saturate(_UdonTPCine.x);
     if (night <= 0.0001) return daylightSkyLinear;
 
     float t = transitVec.x;
@@ -79,7 +81,7 @@ float3 V4_EvalEclipseSky(
     float radius = 0.136 * size;
 
     // Gravitational light bending around Einstein ring
-    float bend = smoothstep(0.0, 0.8, side) * (radius * radius) / max(0.0001, dist * dist);
+    float bend = smoothstep(0.0, 0.8, side) * (radius * radius) / max(0.0001, dist * dist) * (1.0 + 0.42 * cine);
     float3 bent = normalize(rayDirNormalized - bend * (v.x * east + v.y * up));
     float2 skyUV = float2(atan2(bent.z, bent.x), asin(clamp(bent.y, -1.0, 1.0)));
 
@@ -89,7 +91,7 @@ float3 V4_EvalEclipseSky(
     float3 cold = lerp(float3(0.044, 0.129, 0.176), float3(0.001, 0.004, 0.019), smoothstep(-0.14, 0.56, rayDirNormalized.y));
     cold *= (0.62 + 0.92 * haze);
     cold += float3(0.017, 0.116, 0.173) * smoothstep(0.43, 0.76, haze * 0.56 + wisps * 0.44);
-    cold += (V4_EclipseStars(eddiesTex, skyUV * 114.0) + 0.44 * V4_EclipseStars(eddiesTex, skyUV * 232.0))
+    cold += (V4_EclipseStars(eddiesTex, skyUV * 114.0) + 0.44 * V4_EclipseStars(eddiesTex, skyUV * 232.0)) * (1.0 + 0.52 * cine)
           * smoothstep(0.07, 0.37, rayDirNormalized.y);
     cold *= (0.34 + 0.66 * size);
 
@@ -107,7 +109,7 @@ float3 V4_EvalEclipseSky(
         float cloudLight = 0.35 + 0.95 * wisps + 0.45 * haze;
         float3 fire = float3(1.0, 0.292, 0.058);
 
-        color += fire * cloudLight * (0.35 * exp(-rim * 1.91) + 0.095 * exp(-0.6 * d));
+        color += fire * cloudLight * (0.35 * exp(-rim * 1.91) + 0.095 * exp(-0.6 * d)) * (1.0 + 0.26 * cine);
         color += float3(1.0, 0.45, 0.138) * 0.128 * exp(-4.6 * abs(p.y)) * exp(-0.21 * abs(p.x));
 
         // Far-side gravitationally lensed upper & compressed lower disk images
@@ -115,7 +117,7 @@ float3 V4_EvalEclipseSky(
         imagePos.y *= (p.y > 0.0) ? 5.3 : 13.0;
         float farR = length(imagePos);
         float phiFar = atan2(abs(imagePos.y), imagePos.x);
-        color += V4_AccretionPlasma(eddiesTex, farR, phiFar, t, eastGlow * (p.y > 0.0 ? 1.21 : 0.42))
+        color += V4_AccretionPlasma(eddiesTex, farR, phiFar, t, eastGlow * (p.y > 0.0 ? 1.21 : 0.42) * (1.0 + 0.28 * cine))
                * smoothstep(1.0, 1.04, d);
 
         // Event horizon shadow silhouette
@@ -123,13 +125,13 @@ float3 V4_EvalEclipseSky(
 
         // Razor-sharp photon ring
         float flare = tex2Dlod(eddiesTex, float4((p * 0.054 + float2(0.024 * t, 0.006 * t)), 0.0, 0.0)).r;
-        color += float3(1.0, 0.56, 0.227) * (0.52 + flare) * eastGlow * (8.4 * exp(-rim * 166.0) + 0.87 * exp(-rim * 24.0));
+        color += float3(1.0, 0.56, 0.227) * (0.52 + flare) * eastGlow * (8.4 * exp(-rim * 166.0) + 0.87 * exp(-rim * 24.0)) * (1.0 + 0.38 * cine);
 
         // Near-side accretion disk crossing in front of the black hole shadow
         float2 front = float2(p.x, (p.y + 0.015) * 8.7);
         float nearR = length(front);
         float phiNear = atan2(front.y, front.x);
-        float3 dust = V4_AccretionPlasma(eddiesTex, nearR, phiNear, t, 1.97 * eastGlow);
+        float3 dust = V4_AccretionPlasma(eddiesTex, nearR, phiNear, t, 1.97 * eastGlow * (1.0 + 0.28 * cine));
         float nearness = 1.0 - smoothstep(-0.036, 0.022, p.y);
         color = lerp(color, color * exp(-0.82 * dust.r) + dust, nearness);
 
@@ -139,7 +141,7 @@ float3 V4_EvalEclipseSky(
         float pulse = t - V4_TRANSIT_REVEAL;
         if (pulse > 0.0)
         {
-            color += fire * exp(-abs(dist - pulse * 0.85) * 54.0) * exp(-pulse * 2.0) * 2.3;
+            color += fire * exp(-abs(dist - pulse * 0.85) * 54.0) * exp(-pulse * 2.0) * 2.3 * (1.0 + 0.35 * cine);
         }
         color = lerp(cold, color, smoothstep(0.0, 0.59, side));
     }

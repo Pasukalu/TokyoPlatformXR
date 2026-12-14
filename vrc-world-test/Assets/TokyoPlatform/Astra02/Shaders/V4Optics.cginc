@@ -4,6 +4,7 @@
 #ifndef KOENJI_V4_OPTICS
 #define KOENJI_V4_OPTICS
 float _UdonTPLinearComposite;
+float4 _UdonTPCine; // x = VRC cinematic quality (0 standard, 1 cinematic)
 #define _TPLinearComposite _UdonTPLinearComposite
 inline float V4Y(float3 c){return dot(c,float3(.23,.69,.08));}
 inline float3 V4Shoulder(float3 x)
@@ -36,6 +37,15 @@ inline float3 V4Print(float3 scene,float era,float night,float exposure)
     plate=lerp(gray.xxx,plate,lerp(sat,.985,night));
     plate+=(float3(.0013,.0034,.0061)+era*float3(.0019,.0039,.0046))*
            (1.-smoothstep(0.,.26,gray))*(1.-night);
+    // Cinematic: restrained film halation on real highlights only. No saturation/bloom/sharpening boost.
+    float cine=saturate(_UdonTPCine.x);
+    float high=smoothstep(.52,1.0,gray);
+    // Filmic halation (real highlight overflow) + gentle contrast/split-tone; no exposure/saturation boost.
+    plate+=cine*float3(.060,.032,.012)*high*(1.-.45*night);
+    float3 film=plate*plate*(3.0-2.0*plate);
+    plate=lerp(plate,film,.32*cine);
+    float tone=smoothstep(.10,.72,V4Y(plate));
+    plate*=lerp(float3(.972,.988,1.028),float3(1.042,1.016,.968),tone*cine);
     return saturate(plate);
 }
 inline float3 V4Resolve(float3 hdr,float era,float night)

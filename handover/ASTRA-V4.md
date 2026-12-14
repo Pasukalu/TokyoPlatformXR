@@ -67,3 +67,18 @@
 - **V4 模块**：V4Optics（AgX 风格色调/肩部/线性合成）、V4Material（几何 SpecularAA、Lagarde AO、叶片风摆、覆盖率抗闪）、V4Water（无 GrabPass 的站点空间反射/折射/波纹/焦散/吸收）、V4Singularity/RailSky（吸积盘与日食）、解析 Sunbeams、HDR 天空已在双端接入或适配；PICO XR 路径使用 V4Optics 内联合成与 V4 水体，不再依赖 `OnRenderImage`/GrabPass。
 - **剩余**：PICO Space Pro 真机手势/帧率/发热；VRChat Windows 客户端/PCVR/多人/后加入；V4 正式 VRC 主场景合并；PICO 现有 `Craft_FurinBell.asset` 为 V3.6 资产，本次未重跑 PICO 烘焙，源生成器已修复，下一次 PICO 重建生效。
 - 详细报告与证据：`reports/UNITY-XR-V4-report.md`、`reports/UNITY-XR-V4-FILE-LIST.md`、`reports/UNITY-XR-V4-review-bundle.zip`、`logs/ASTRA-V4/`、`builds/ASTRA-V4/`、`builds/V4-VRC/`。
+
+
+---
+
+## F. UNITY-XR-V4.5 视觉/体验升级（2026-12-14，当前）
+
+- **PICO**：`builds/UNITY-XR/Koenji-XR-V4.5.apk`（214,014,633 B，SHA256 `B4AC33F9935EE8B8E522DC9279EB689247AF54423BD4069E1274708AFFAD9D35`）。`KOENJI PLAY OK`；官方模拟器 `KOENJI READY / RTX 5080 / 3D=True / clips=34`。
+- **VRChat**：`builds/V4.5-VRC/TokyoPlatform-V4.5.vrcw`（116,360,823 B，SHA256 `1984E6398D0E2D7CD4B7C6CFF977DAB0E6169A55E5194819D5EB37833EB8507F`）。12 电影级 + 12 标准机位；四段连续序列；`.vrcw` `SUCCESS / EXIT 0`。
+- **明确修复**：PICO `Craft_FurinBell.asset` 零法线原地修复（294 normals zero=0）；`V4Baker` 全 RGBA NaN/Inf 检查并同步 `Optics.ps1` 嵌入源码；PICO/VRC V4.5 烘焙 8 层均 `nonFinite=0`。
+- **公共界面**：重绘 JR 风格终端/导览板贴图（zh/ja/en）；终端/导览板/个人菜单/场景序列化文本移除 WP-xx、未开放、LOCAL/SYNC/ERA、开发者、仅本地可见等调试字样；PICO 站台终端改为米白/墨绿 JR 风格。
+- **VRC 电影级档位**：`_UdonTPCine` + `PerformanceController`（默认 Cinematic；Balanced/Performance 降档）；V4Optics 胶片 halation/对比/分离色调、V4Water 焦散反射、湿表面、V4Singularity 引力弯曲/吸积盘/光子环、RailSky/Sunbeams 增强；无 Bloom/饱和度/锐化作弊。A/B 平均差 6.4–7.4 RGB（同机位/天气）。
+- **连续证据**：`V45PicoSequence` / `V45Sequence` 捕获 walk 12、train 9、rain 10、eclipse 99 帧；GIF 在 `builds/V4.5-*/sequence-gif`；原版/当前对照与电影级 A/B 在 `builds/V4.5-evidence/`。
+- **保留**：V4、V3.6 构建与全部既有功能；未重写底层架构。
+- **剩余**：PICO 真机手势/头显/性能/发热；VRChat 客户端、PCVR、多人；电影级档位 GPU 帧率；V4.5 VRC 仍为候选场景，未替换正式主场景。连续序列为 Editor 逐帧捕获，非 HMD/客户端实时录屏。
+- **交付**：`reports/UNITY-XR-V4.5-report.md`、`reports/UNITY-XR-V4.5-FILE-LIST.md`、`reports/UNITY-XR-V4.5-review-bundle.zip`。

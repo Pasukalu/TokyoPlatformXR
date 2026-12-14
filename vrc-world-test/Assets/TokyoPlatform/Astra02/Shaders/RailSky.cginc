@@ -80,6 +80,7 @@ float3 RiverSky(float3 v,bool detail)
     float3 hot=lerp(float3(1,.59,.245),float3(.98,.95,.83),era);
     hot=lerp(hot,float3(.95,.92,.85),mist*.55);
     col+=hot*sunVis*(.31*pow(sun,7.)+.68*pow(sun,153.)+4.2*smoothstep(.99991,.999955,sun));
+    col+=_UdonTPCine.x*hot*sunVis*(.10*pow(sun,29.)+.045*pow(sun,72.));
 
     if(detail && h>.01)
     {
@@ -123,6 +124,7 @@ float3 RiverSky(float3 v,bool detail)
         float4 t=float4(_UdonTPEvent.z,night,_UdonTPEvent.y,_UdonTPEvent.w);
         // Match the real sun in the HDR, including the reflected station X axis.
         col=V4_EvalEclipseSky(v,col,sunDir,t,_V4Eddies);
+    col+=_UdonTPCine.x*saturate(_UdonTPEvent.y)*float3(.020,.011,.004)*pow(saturate(dot(-v,sunDir)),64.);
     }
     #else
     if(night>.0001)

@@ -28,6 +28,7 @@ Shader "Koenji/Sunbeams"
             float4 _BeamColor2026, _BeamColor2126;
             float _Era, _Intensity, _EdgePower, _NearFade, _FarFade;
             float4 _UdonTPSun, _UdonTPEvent, _UdonTPWeather;
+            float4 _UdonTPCine;
 
             struct A {
                 float4 vertex : POSITION;
@@ -113,7 +114,8 @@ Shader "Koenji/Sunbeams"
                 float farF=1.-smoothstep(.58*_FarFade,_FarFade,dist);
                 float weatherVis=(1.-.92*saturate(_UdonTPWeather.x))*(1.-.94*saturate(_UdonTPWeather.z))*(1.-saturate(_UdonTPEvent.x));
                 float4 col=lerp(_BeamColor2026,_BeamColor2126,saturate(_Era));
-                float alpha=col.a*_Intensity*extinction*nearF*farF*(.406+.31*phase)*weatherVis;
+                float cine=saturate(_UdonTPCine.x);
+                float alpha=col.a*_Intensity*extinction*nearF*farF*(.406+.31*phase)*weatherVis*(1.+.36*cine);
                 return half4(lerp(col.rgb,float3(.91,.901,.84),.41),saturate(alpha));
             }
             ENDCG

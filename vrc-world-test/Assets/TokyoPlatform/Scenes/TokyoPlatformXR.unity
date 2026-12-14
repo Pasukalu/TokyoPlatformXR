@@ -2419,7 +2419,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: LOCAL | PHOTO:OFF | GUIDE:ON | COMFORT:STD
+  m_Text: 摄影 · 百年记忆 · 站台导览
 --- !u!222 &119643116
 CanvasRenderer:
   m_ObjectHideFlags: 0

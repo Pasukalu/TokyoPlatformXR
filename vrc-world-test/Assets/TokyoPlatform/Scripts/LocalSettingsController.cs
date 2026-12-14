@@ -365,7 +365,7 @@ namespace TokyoPlatform.Udon
             if (performanceController != null)
             {
                 performanceController.showFpsHud = true;
-                performanceController.SetPreset(PerformanceController.PRESET_HIGH);
+                performanceController.SetPreset(PerformanceController.PRESET_CINEMATIC);
             }
 
             ApplyAllLocalSystems();

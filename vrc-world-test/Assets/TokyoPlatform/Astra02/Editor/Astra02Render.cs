@@ -11,7 +11,7 @@ public static class Astra02Render
 {
     class View { public string id; public int era; public float[] p; public float[] q; }
     static string root = @"E:\TokyoPlatformXR";
-    static string logDir = Path.Combine(root, "builds/V4-VRC/vrc-shots");
+    static string logDir = Path.Combine(root, "builds/V4.5-VRC/vrc-shots");
     static Vector3 V(float[] a) => new Vector3(-a[0], a[1], a[2]);
 
     public static void SetEnv(TokyoEraController c, StationEnvironmentController env, bool future, int weather, Vector4 evt, Vector4 wave)
@@ -70,6 +70,10 @@ public static class Astra02Render
 
     public static void Run()
     {
+        // V4.5: capture the VRC cinematic tier by default; V45_CINE=0 renders the standard tier for A/B evidence.
+        bool cine = Environment.GetEnvironmentVariable("V45_CINE") != "0";
+        Shader.SetGlobalVector("_UdonTPCine", new Vector4(cine ? 1f : 0f, 0f, 0f, 0f));
+        logDir = Path.Combine(root, cine ? "builds/V4.5-VRC/vrc-shots" : "builds/V4.5-VRC/vrc-shots-standard");
         Directory.CreateDirectory(logDir);
         EditorSceneManager.OpenScene("Assets/TokyoPlatform/Astra02Candidate/Candidate.unity");
         var c = UnityEngine.Object.FindObjectOfType<TokyoEraController>();

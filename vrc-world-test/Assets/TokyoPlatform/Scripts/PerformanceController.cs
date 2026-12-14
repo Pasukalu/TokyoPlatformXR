@@ -1,5 +1,6 @@
 using UdonSharp;
 using UnityEngine;
+using VRC.SDKBase;
 
 namespace TokyoPlatform.Udon
 {
@@ -22,7 +23,7 @@ namespace TokyoPlatform.Udon
         public PersonalMenuController personalMenu;
 
         [Header("Local Quality State")]
-        public int qualityPresetIndex = PRESET_HIGH;
+        public int qualityPresetIndex = PRESET_CINEMATIC;
         public bool shadowsEnabled = true;
         public bool fogEnabled = true;
         public bool showFpsHud = true;
@@ -61,7 +62,8 @@ namespace TokyoPlatform.Udon
 
         public void SetPreset(int preset)
         {
-            if (preset < PRESET_CINEMATIC || preset > PRESET_CUSTOM) preset = PRESET_HIGH;
+            if (preset == PRESET_HIGH) preset = PRESET_CINEMATIC;
+            if (preset < PRESET_CINEMATIC || preset > PRESET_CUSTOM) preset = PRESET_CINEMATIC;
             qualityPresetIndex = preset;
 
             if (preset == PRESET_CINEMATIC)
@@ -117,7 +119,7 @@ namespace TokyoPlatform.Udon
                 else if (qualityPresetIndex == PRESET_CINEMATIC)
                 {
                     mainDirectionalLight.shadows = LightShadows.Soft;
-                    mainDirectionalLight.shadowStrength = 0.80f;
+                    mainDirectionalLight.shadowStrength = 0.84f;
                 }
                 else
                 {
@@ -127,6 +129,11 @@ namespace TokyoPlatform.Udon
             }
 
             RenderSettings.fog = fogEnabled;
+
+            // V4.5 cinematic tier: shader-side water/caustic detail, sky lensing, sunbeam density and
+            // restrained filmic halation. Only affects this local client; never synced to other players.
+            float cine = (qualityPresetIndex == PRESET_CINEMATIC || qualityPresetIndex == PRESET_HIGH) ? 1f : 0f;
+            VRCShader.SetGlobalVector(VRCShader.PropertyToID("_UdonTPCine"), new Vector4(cine, 0f, 0f, 0f));
         }
 
         /// <summary>
@@ -140,8 +147,7 @@ namespace TokyoPlatform.Udon
         public string GetPresetNameLocalized(LocalizationManager loc)
         {
             if (loc == null) return "High";
-            if (qualityPresetIndex == PRESET_CINEMATIC) return loc.Tr("电影级 (基础)", "シネマティック (基礎)", "Cinematic (Base)");
-            if (qualityPresetIndex == PRESET_HIGH) return loc.Tr("高画质", "高画質", "High");
+            if (qualityPresetIndex == PRESET_CINEMATIC || qualityPresetIndex == PRESET_HIGH) return loc.Tr("电影级（全特效）", "シネマティック（全効果）", "Cinematic (Full Effects)");
             if (qualityPresetIndex == PRESET_BALANCED) return loc.Tr("均衡 (硬阴影)", "バランス (ハード影)", "Balanced (Hard Shadow)");
             if (qualityPresetIndex == PRESET_PERFORMANCE) return loc.Tr("性能 (无阴影/无雾)", "パフォーマンス (軽量)", "Performance (No Shadow/Fog)");
             return loc.Tr("自定义", "カスタム", "Custom");

@@ -193,24 +193,25 @@ namespace Koenji
             var prev = face; face = null;
             var kiosk = Plane("駅案内", terminal, 1640, 880, .0005f, 0);
             kiosk.localPosition = new Vector3(0, 1.44f, .118f); kiosk.localRotation = Quaternion.Euler(0, 180, 0);
-            Box(kiosk, 0, 0, 1640, 880, ink, roundBox);
+            // V4.5 JR cream station board: warm paper, ink typography and the Chūō orange / green livery.
+            Box(kiosk, 0, 0, 1640, 880, paper, roundBox);
             Part<Image>(kiosk, 0, 0, 1640, 36, orange);
             Box(kiosk, 62, 86, 250, 224, orange, roundBox);
             Box(kiosk, 74, 98, 226, 200, paper, roundBox);
             Type(kiosk, "JC", 74, 106, 226, 70, 56, ink, TextAnchor.MiddleCenter);
             Type(kiosk, "07", 74, 172, 226, 118, 104, orange, TextAnchor.MiddleCenter);
 
-            Type(kiosk, SupportsKanji ? "高 円 寺" : "KŌENJI", 364, 58, 760, 170, 122, paper);
-            Type(kiosk, "KŌENJI   /   JR CHŪŌ LINE", 370, 228, 740, 74, 46, mist);
-            display = Type(kiosk, "", 1040, 62, 520, 230, 158, paper, TextAnchor.MiddleRight);
+            Type(kiosk, SupportsKanji ? "高 円 寺" : "KŌENJI", 364, 58, 760, 170, 122, ink);
+            Type(kiosk, "KŌENJI   /   JR CHŪŌ LINE   ·   PLATFORM 4", 370, 228, 820, 74, 42, C("5D6E63"));
+            display = Type(kiosk, "", 1080, 62, 480, 230, 158, ink, TextAnchor.MiddleRight);
             Part<Image>(kiosk, 62, 344, 1516, 6, green);
 
             // Live LED-style train arrival ticker bar!
             Box(kiosk, 62, 372, 1516, 116, C("08191E"), roundBox);
             trainLive = Type(kiosk, "", 96, 376, 1448, 108, 60, C("FFAA44"));
 
-            service = Type(kiosk, "", 76, 514, 1488, 148, 62, paper);
-            route = Type(kiosk, "", 76, 678, 1488, 154, 58, C("9DEBCB"));
+            service = Type(kiosk, "", 76, 514, 1488, 148, 58, ink);
+            route = Type(kiosk, "", 76, 678, 1488, 154, 54, C("125C46"));
 
             string[] names = { "Btn_Era2026", "Btn_Era2126", "Btn_Respawn", "Btn_PhotoMode", "Btn_GuideToggle", "Btn_Comfort", "Btn_Language" };
             for (int i = 0; i < names.Length; i++)
@@ -218,7 +219,7 @@ namespace Koenji
                 var b = terminal.Find(names[i]); float width = i < 3 ? 464 : 348;
                 var t = Plane("表示 " + i, terminal, width, 132, .0005f, 1);
                 t.localRotation = kiosk.localRotation; t.localPosition = b.localPosition + Vector3.forward * .016f;
-                Box(t, 0, 0, width, 132, i == 0 ? green : i == 1 ? C("C84B16") : C("1E3D47"), roundBox);
+                Box(t, 0, 0, width, 132, i == 0 ? green : i == 1 ? C("C84B16") : C("1F3B3A"), roundBox);
                 buttons[i] = Type(t, "", 12, 0, width - 24, 132, 64, paper, TextAnchor.MiddleCenter);
             }
             face = prev;
@@ -228,9 +229,9 @@ namespace Koenji
         {
             display.text = future ? "2126" : "2026";
             route.text = step;
-            service.text = lang == 0 ? "高圆寺 4 号站台  |  举左掌或低头开菜单" :
-                           lang == 1 ? "高円寺 4番線  |  左掌か下向きでメニュー" :
-                                       "KŌENJI PLATFORM 4  |  Left palm or look down";
+            service.text = lang == 0 ? "高圆寺 4 号站台  ·  中央线快速 东京行  |  请站在黄色安全线内" :
+                           lang == 1 ? "高円寺 4番線  ·  中央線快速 東京行  |  黄色い安全線の内側でお待ちください" :
+                                       "KŌENJI PLATFORM 4  ·  CHŪŌ RAPID FOR TOKYO  |  Please stand behind the yellow line";
             string[] lines = lang == 0 ? new[] { "2026", "2126", "起点", "摄影", "菜单", "舒适", "语言" } :
                              lang == 1 ? new[] { "2026", "2126", "起点", "撮影", "案内", "演出", "言語" } :
                                          new[] { "2026", "2126", "START", "PHOTO", "MENU", "FX", "LANG" };

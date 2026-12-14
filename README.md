@@ -8,7 +8,7 @@
 > Fan project. Original concept, code and assets: **norio / tokyo-platform**, MIT, commit `77e10dba6e52ea762614c1d0130e032cb2667e5c`. See [License & credits](#license--credits).  
 > 非官方同人作品。原作与 MIT 许可见仓库内 `upstream/tokyo-platform/LICENSE`、`LICENSE` 与 `THIRD_PARTY_NOTICES.md`。
 
-**Current public release:** [V4 — UNITY-XR](https://github.com/Pasukalu/TokyoPlatformXR/releases/tag/v4)
+**Current public release:** [V4.5 — UNITY-XR](https://github.com/Pasukalu/TokyoPlatformXR/releases/tag/v4.5)
 
 ---
 
@@ -20,19 +20,21 @@
 
 | 平台 | 当前版本 | 构建状态 | 已完成的验证 | 尚未验证 |
 |---|---|---|---|---|
-| **PICO Unity 6** | V4 APK | 已构建（ARM64 IL2CPP，Target API 36）；V4 烘焙/水体/光学已集成 | V4 PlayCheck `KOENJI PLAY OK`（15 机位）；官方 PICO 模拟器（RTX 5080 / OpenXR）`KOENJI READY` + 实拍；V4 24 张截图 | PICO Space Pro 真机纯手势、帧率、发热 |
-| **VRChat PC/PCVR** | V4 HDR | `.vrcw` 构建成功（Unity 2022.3.22f1c1 + SDK 3.10.7） | V4 八层图集/水体绑定；8 张 V4 机位 + 12 环境机位渲染；HDR 天空/材质/列车/道具/黑洞/雨面实拍 | VRChat Windows 客户端实机、PCVR、多人同步与后加入玩家 |
+| **PICO Unity 6** | V4.5 APK | 已构建（ARM64 IL2CPP，Target API 36）；V4.5 烘焙/水体/光学/JR 终端/风铃修复已集成 | V4.5 PlayCheck `KOENJI PLAY OK`（15 机位）；官方 PICO 模拟器 `KOENJI READY` + 实拍；V4.5 连续序列/对照 | PICO Space Pro 真机纯手势、帧率、发热 |
+| **VRChat PC/PCVR** | V4.5 HDR | `.vrcw` 构建成功（Unity 2022.3.22f1c1 + SDK 3.10.7） | V4.5 八层图集/水体；12 电影级 + 12 标准机位；电影级 A/B、JR 终端/导览板、连续序列与 `.vrcw` 通过 | VRChat Windows 客户端实机、PCVR、多人同步、电影级档位 GPU 帧率 |
 
-> V4 已用**无屏幕读取**的 V4 水体与着色器内 V4Optics 调色替代原 GetPass/OnRenderImage 路径；PICO XR 的 `TokyoFilm` 仍关闭，但 V4 画面在 PICO/PlayCheck 与模拟器中均已验证。详见 [`docs/V4-report.md`](docs/V4-report.md) 与 [`handover/ASTRA-V4.md`](handover/ASTRA-V4.md)。
+> V4 已用**无屏幕读取**的 V4 水体与着色器内 V4Optics 调色替代原 GetPass/OnRenderImage 路径；PICO XR 的 `TokyoFilm` 仍关闭，但 V4 画面在 PICO/PlayCheck 与模拟器中均已验证。详见 [`docs/V4.5-report.md`](docs/V4.5-report.md) 与 [`handover/ASTRA-V4.md`](handover/ASTRA-V4.md)。
 
 
-### V4 图形升级（当前）
+### V4.5 视觉品质与体验升级（当前）
 
 - **水体**：无 GrabPass 的站点空间反射/折射、预烘焙站点图集（PICO 2048×2048 ASTC 6×6；VRChat 4096×2048 BC7）、岸线、动态波纹与焦散；PICO 与 VRChat 均已实际绑定并渲染。
 - **光影**：AgX 风格中性轴色调映射与胶片肩部、间接光场、接触阴影、空气透视、HDR 日出/夏云天空、湿润微表面与几何 SpecularAA。
 - **时空事件**：黑洞吸积盘、光子环、引力透镜弯折、星空、雨/暮色/薄雾与 14.65 秒时空穿越共存。
 - **VRChat 画质路径**：更高分辨率图集、8 taps 体积光、独立环境机位与后续 V4.5 电影级选项；仍在 VRChat 官方支持的能力范围内。
-- **稳定性**：VRChat 第 5 层 NaN 根因为风铃玻璃网格零法线（正反三角共享顶点导致 `RecalculateNormals` 抵消）；已改为独立正背面顶点并原地修复 `.asset`，同步修复 PICO 源生成器；未删除烘焙数值检查，未用黑色伪造。
+- **稳定性**：VRChat 第 5 层 NaN 根因为风铃玻璃网格零法线（正反三角共享顶点导致 `RecalculateNormals` 抵消）；V4/V4.5 已改为独立正背面顶点并原地修复两端 `.asset`；未删除烘焙数值检查，未用黑色伪造。V4.5 的 `V4Baker` 进一步检查全部 R/G/B/A 通道的 NaN/Infinity。
+- **V4.5 公共界面**：重绘三语 JR 终端铭牌与车站导览板，清除 `WP-xx`、`未开放`、`LOCAL/SYNC/ERA`、`开发者` 等调试字样；PICO 站台终端改为米白/墨绿 JR 风格。
+- **V4.5 VRChat 电影级档位**：默认 Cinematic，提供真实可切档的胶片 halation、对比/分离色调、水体焦散反射、湿表面、引力透镜/吸积盘/光子环与体积光束强化；无 Bloom/饱和度/锐化；另有 12 机位电影级/标准 A/B 与四段连续序列 GIF。
 
 ### 视觉展示 — PICO Unity 6
 
@@ -68,6 +70,12 @@
 </tr>
 </table>
 
+### V4.5 对照与连续游玩
+
+- 同机位/水体：[2026 对照](docs/media/v45/comparison-2026.jpg) · [2126 对照](docs/media/v45/comparison-2126.jpg) · [水体对照](docs/media/v45/comparison-water.jpg)
+- VRChat 电影级/标准 A/B：[cinematic-ab.jpg](docs/media/v45/cinematic-ab.jpg)
+- 连续序列 GIF（walk / train / rain / 14.65s eclipse）见 Release 的 `UNITY-XR-V4.5-review-bundle.zip` 与 `builds/V4.5-*/sequence-gif/`。
+
 ### 原版对照
 
 原版由 norio 在 WebGL/Three.js 中实现。下列截图取自原版固定机位，用于对照，不代表像素级复刻：
@@ -96,9 +104,9 @@
 
 - **PICO 真机未验证**：纯手势、6DoF 追踪、性能/发热、长时间运行需在 Space Pro 实机验收。
 - **VRChat 客户端/PCVR/多人未验证**：候选 `.vrcw` 已构建，Editor 12 机位通过；正式主场景尚未替换。
-- **PICO XR Film**：`TokyoFilm` 的 `OnRenderImage` 在 XR 单通道立体下仍关闭；V4 画面由 V4Optics 内联合成与 V4Water 承担。详见 [`handover/ASTRA-V4.md`](handover/ASTRA-V4.md)。
-- **VRChat 候选场景**：V4 仍构建 `Astra02Candidate/Candidate.unity`，未替换正式主场景，等待客户端/PCVR/多人实机验收。
-- **PICO 风铃历史资产**：V4 已修复源生成器并验证 PlayCheck/模拟器；现有 `Craft_FurinBell.asset` 仍是 V3.6 序列化资产，未重跑 PICO 烘焙。
+- **PICO XR Film**：`TokyoFilm` 的 `OnRenderImage` 在 XR 单通道立体下仍关闭；V4/V4.5 画面由 V4Optics 内联合成与 V4Water 承担。详见 [`handover/ASTRA-V4.md`](handover/ASTRA-V4.md)。
+- **VRChat 候选场景**：V4.5 仍构建 `Astra02Candidate/Candidate.unity`，未替换正式主场景，等待客户端/PCVR/多人实机验收。
+- **电影级性能/连续序列**：V4.5 的 Cinematic 档 GPU 帧率未在 VRChat 客户端/PCVR 实测；walk/train/rain/eclipse GIF 为 Editor 逐帧捕获，不是真机/客户端实时录屏。
 - **二进制资产**：仓库不包含 Unity `Library`、SDK、PICO/VRChat SDK 包、大型 APK/VRCW、超大网格/纹理；完整运行构建与可选源资产包见 Releases。构建方法见 [`docs/BUILDING.md`](docs/BUILDING.md)。
 
 ### 仓库结构
@@ -108,7 +116,7 @@ pico-unity/                 PICO Unity 6 工程（Koenji 运行时/Editor/着色
 vrc-world-test/             VRChat 候选工程（Astra02 材质/着色器/场景、音频、Astra02Candidate）
 tools/                      程序化音频/纹理、V4Optics 烘焙脚本、资源与验证工具
 upstream/tokyo-platform/    原版 MIT 源码（src/、LICENSE、CREDITS.md）
-docs/                       V4 报告、构建/验证说明、素材许可、V4 烘焙/截图
+docs/                       V4.5/V4 报告、构建/验证说明、素材许可、V4 烘焙/截图
 handover/                   ASTRA-V4 高级图形问题与进度
 builds/                     本地运行产物（不提交 Git；Release 提供）
 ```
@@ -119,29 +127,29 @@ builds/                     本地运行产物（不提交 Git；Release 提供�
 
 1. 克隆本仓库。
 2. 按 [`docs/BUILDING.md`](docs/BUILDING.md) 安装 Unity 6000.3.25f1（PICO）或 Unity 2022.3.22f1c1 + VRChat SDK 3.10.7（VRChat）；PICO/VRChat SDK 不随仓库分发。
-3. 从 [Releases](https://github.com/Pasukalu/TokyoPlatformXR/releases/tag/v4) 下载：
-   - `TokyoPlatformXR-V4-PICO-Unity6.apk` — PICO Unity 6 V4 APK（212 MB，ARM64）
-   - `TokyoPlatformXR-V4-VRChat-HDR.vrcw` — VRChat V4 HDR world（115 MB）
-   - `TokyoPlatformXR-V4-PICO-source-assets.zip` — PICO 源资产（`StationData/` + `Koenji/Sections/`，解压到 `pico-unity/Assets/`）
-   - `TokyoPlatformXR-V4-VRC-meshes.zip` — VRChat 源网格（`Meshes/`，解压到 `vrc-world-test/Assets/TokyoPlatform/`）
-   - `UNITY-XR-V4-review-bundle.zip`、`SHA256SUMS.txt`
+3. 从 [Releases](https://github.com/Pasukalu/TokyoPlatformXR/releases/tag/v4.5) 下载：
+   - `TokyoPlatformXR-V4.5-PICO-Unity6.apk` — PICO Unity 6 V4.5 APK（214 MB，ARM64）
+   - `TokyoPlatformXR-V4.5-VRChat-HDR.vrcw` — VRChat V4.5 HDR world（116 MB）
+   - `TokyoPlatformXR-V4.5-PICO-source-assets.zip` — PICO 源资产（含修复后的 `Craft_FurinBell.asset`，解压到 `pico-unity/Assets/`）
+   - `TokyoPlatformXR-V4.5-VRC-meshes.zip` — VRChat 源网格（`Meshes/`，解压到 `vrc-world-test/Assets/TokyoPlatform/`）
+   - `UNITY-XR-V4.5-review-bundle.zip`、`SHA256SUMS.txt`
 4. 原生运行/构建产物不提交普通 Git 历史，避免仓库膨胀和二进制污染。SDK 包（PICO XR / VRChat SDK）仍需按官方渠道安装，未随附。
 
-### 验证（V4）
+### 验证（V4.5）
 
 | 检查 | 结果 |
 |---|---|
-| PICO V4 烘焙 | 8 层有限；`BOUND Assets/Koenji/Water.mat 2048 ASTC_6x6`；`PASS` |
-| PICO V4 APK | `KOENJI ANDROID Succeeded`，212,350,527 B，SHA256 `09D3F3DD44383260327D9EB9CBF834E922CB1EEAD2A12A799DD4E0B9DB03F788` |
-| PICO V4 PlayCheck | `KOENJI PLAY OK`；15 张；`builds/ASTRA-V4/PICO/play-*.png` |
-| PICO V4 官方模拟器 | `KOENJI READY`（RTX 5080 / OpenXR PICO Display / 3D=True / clips=34）；`builds/ASTRA-V4/PICO/00-emulator.png` |
-| VRChat V4 烘焙 | 8 层有限（0.1513 / 0.1977 / 0.1361 / 0.2888 / 0.2200 / 0.1777 / 0.1006 / 0.1628），`magenta=0`；`BOUND Koenji_Rain.mat 4096 BC7` |
-| VRChat V4 渲染 | 8 张 V4 机位 + 12 张环境机位通过；`builds/V4-VRC/vrc-shots/` |
-| VRChat V4 `.vrcw` 构建 | `Astra02Build` SUCCESS / EXIT 0，115,366,395 B，SHA256 `68AE4D91C2BB25716095D747ACFB61C41CDCDA985FF37EB63C92FA30DE098056` |
+| PICO V4.5 烘焙 | 8 层 `nonFinite=0`；`BOUND Water.mat 2048 ASTC_6x6` |
+| PICO V4.5 APK | 214,014,633 B；SHA256 `B4AC33F9935EE8B8E522DC9279EB689247AF54423BD4069E1274708AFFAD9D35` |
+| PICO V4.5 PlayCheck | `KOENJI PLAY OK`；15 张；`builds/V4.5-PICO/play-*.png` |
+| PICO V4.5 模拟器 | `KOENJI READY`（RTX 5080 / PICO Display / 3D=True / clips=34） |
+| VRChat V4.5 烘焙 | 8 层 `nonFinite=0`；`BOUND Koenji_Rain.mat 4096 BC7` |
+| VRChat V4.5 渲染 | 12 电影级 + 12 标准机位；A/B mean 6.4–7.4 RGB；4 段连续序列 |
+| VRChat V4.5 `.vrcw` | `SUCCESS / EXIT 0`，116,360,823 B；SHA256 `1984E6398D0E2D7CD4B7C6CFF977DAB0E6169A55E5194819D5EB37833EB8507F` |
 | VRChat 客户端 / PCVR / 多人 | **尚未验证** |
 | PICO Space Pro 真机 | **尚未验证** |
 
-详见 [`docs/V4-report.md`](docs/V4-report.md) 与 [`docs/VERIFICATION.md`](docs/VERIFICATION.md)。
+详见 [`docs/V4.5-report.md`](docs/V4.5-report.md) 与 [`docs/VERIFICATION.md`](docs/VERIFICATION.md)。
 
 ### License & credits
 
@@ -161,9 +169,9 @@ builds/                     本地运行产物（不提交 Git；Release 提供�
 
 Highlights include the two-era station, a 14.65 s eclipse/time transition, E233-0 commuter train with deep door vestibules and interior, 10 century memories and light puzzles, 35 mm photography, spatial audio with Japanese station announcements and four-material footsteps, hand-tracked PICO interactions, HDR sunrise/summer skies, wet-surface materials, volumetric sunbeams, water, vegetation and procedural PBR story props.
 
-**Verified in V4:** PICO V4 APK build, PlayCheck (`KOENJI PLAY OK`, 15 cameras), official PICO emulator launch (`KOENJI READY` on RTX 5080 / OpenXR), VRChat V4 bake (`BOUND Koenji_Rain.mat 4096 BC7`), 8 V4 + 12 environment Editor renders and candidate `.vrcw` build. **Not yet verified:** PICO Space Pro physical hardware, VRChat Windows client, PCVR, multiplayer. V4 water is screen-read-free and V4 optics are inline; PICO `TokyoFilm` remains disabled in XR. See [handover/ASTRA-V4.md](handover/ASTRA-V4.md).
+**Verified in V4.5:** PICO V4.5 APK, PlayCheck (`KOENJI PLAY OK`, 15 cameras), official emulator (`KOENJI READY` / RTX 5080 / 3D=True), VRChat V4.5 bake (`nonFinite=0`), 12 cinematic + 12 standard Editor renders, 8 continuous sequence GIFs, and candidate `.vrcw` build. **Not yet verified:** PICO Space Pro physical hardware, VRChat Windows client, PCVR, multiplayer, cinematic GPU frame rate. See [handover/ASTRA-V4.md](handover/ASTRA-V4.md).
 
-**Build:** see [docs/BUILDING.md](docs/BUILDING.md). **Downloads:** [Releases](https://github.com/Pasukalu/TokyoPlatformXR/releases/tag/v4) — runnable APK / `.vrcw`, source asset packs, review bundle and SHA-256 checksums. Large binary assets are shipped as release assets, not committed to ordinary Git history.
+**Build:** see [docs/BUILDING.md](docs/BUILDING.md). **Downloads:** [Releases](https://github.com/Pasukalu/TokyoPlatformXR/releases/tag/v4.5) — runnable APK / `.vrcw`, source asset packs, review bundle and SHA-256 checksums. Large binary assets are shipped as release assets, not committed to ordinary Git history.
 
 **License:** original code/assets are MIT (norio); project code is MIT; third-party assets are CC0 as listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). SDKs and fonts are not redistributed.
 

@@ -429,7 +429,7 @@ public static class WP06B2SceneAssembler
 
         var eraTxt = CreateUiText(canvasGo.transform, "EraStatusText", new Vector2(0f, 38f), new Vector2(790f, 38f), 26, new Color(0.95f, 0.97f, 0.98f), "ERA: 2026 [MODERN]");
         var syncTxt = CreateUiText(canvasGo.transform, "SyncStatusText", new Vector2(0f, 0f), new Vector2(790f, 32f), 20, new Color(0.70f, 0.85f, 0.78f), "SYNC #0 | READY | STORY 14.65s: WP-07A");
-        var localTxt = CreateUiText(canvasGo.transform, "LocalStatusText", new Vector2(0f, -36f), new Vector2(790f, 30f), 18, new Color(0.76f, 0.80f, 0.86f), "LOCAL | PHOTO:OFF | GUIDE:ON | COMFORT:STD");
+        var localTxt = CreateUiText(canvasGo.transform, "LocalStatusText", new Vector2(0f, -36f), new Vector2(790f, 30f), 18, new Color(0.76f, 0.80f, 0.86f), "摄影 · 百年记忆 · 站台导览");
 
         // 物理按键栏（7 个按钮：2026 / 2126 / 回出生点 / 摄影模式 / 说明开关 / 舒适度 / 语言）
         CreateTerminalButton(root.transform, "Btn_Era2026", new Vector3(-0.30f, 0.99f, 0.115f), new Vector3(0.24f, 0.085f, 0.03f), btn2026Mat, 0, "2026年へ切替 / 切换至 2026", eraCtrl, localSettings);

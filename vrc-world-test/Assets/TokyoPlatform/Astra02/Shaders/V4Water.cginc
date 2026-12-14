@@ -42,6 +42,7 @@ float4 frag(Vary i):SV_Target
     float2 p=float2(-w.x,w.z), loc=abs(p);
     float era=step(.5,_TPSun.w),t=_Time.y;
     float rain=_TPWeather.y,night=saturate(_TPEvent.x);
+    float cine=saturate(_UdonTPCine.x);
     bool deep=w.y<-.2 || _Flooded>.5;
     float wet=1.,margin=0.;
     float future=era;
@@ -83,7 +84,7 @@ float4 frag(Vary i):SV_Target
     float3 bed=floorColor;
     if(_OpticalQuality>.5){
         float caustic=TPCaustic(hitFloor,t);
-        bed*=1.+(caustic-.74)*(deep?.23:.06)*(1.-rain);
+        bed*=1.+(caustic-.74)*(deep?.23:.06)*(1.-rain)*(1.+1.85*cine);
         if(!deep && future>.5 && abs(w.z-12.)<2.){
             float fish=Minnow(hitFloor,t*.46,float2(-1.45,12.1),.145)
                     +Minnow(hitFloor,t*.33+2.7,float2(-1.85,12.55),.109);
@@ -114,7 +115,7 @@ float4 frag(Vary i):SV_Target
     float3 reflected=lerp(lerp(env,sideLight,1.-smoothstep(6.8,11.8,facade.y)),canopy,coverage);
     float sun=saturate(dot(r,_TPSun.xyz));
     reflected+=float3(1.,.90,.752)*exp2(540.*(sun-1.))*(1.-coverage)*3.2*(1.-rain);
-    reflected*=dim;
+    reflected*=dim*(1.+.135*cine);
     float fresnel=.024+.957*pow(1.-saturate(dot(n,v)),4.7);
     float a=deep?.965:saturate(.235+.83*fresnel+waterZ*.78);
     // Compensate transparent film so the hardware blend contributes exactly F of the reflected ray.

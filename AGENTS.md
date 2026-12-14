@@ -88,6 +88,7 @@
 | **ASTRA-02-V** | Astra 候选代码恢复、CPU/状态机/APK/移动 A-B/VRChat Editor 验证 | ⚠️ 部分验证；移动补丁无收益撤回，VRChat 最终构建 Failure，PICO 光照设备/客户端未验证；正式未集成 |
 | **UNITY-XR-V3.5** | PICO Unity 6 V3.5 接管、XR 稳定化；VRChat HDR 实验 | ⚠️ PICO APK/PlayCheck 通过；XR Film/Water 禁用；VRC 保持 V3，HDR 失败回滚 |
 | **UNITY-XR-V4** | PICO Unity 6 V4 与 VRChat V4 图形落地、VRChat 烘焙修复 | ✅ V4 双端构建：PICO V4 APK/PlayCheck/模拟器通过；VRChat V4 图集/水体/渲染/`.vrcw` 通过（候选场景；真机/客户端未验证） |
+| **UNITY-XR-V4.5** | 视觉品质/公共界面重做、VRC 电影级档位、连续游玩与时空穿越证据 | ✅ 双端 V4.5 构建：PICO APK/PlayCheck/模拟器、VRC 8 层烘焙/A-B/12 机位/序列/`.vrcw` 通过；真机/客户端未验证 |
 | **FAST-01** | VRChat 构建修复/高级视觉；PICO Kotlin 暂停、保存常量地面可运行包 | ⚠️ VRChat 候选 `.vrcw` 构建成功；客户端/PCVR/多人未验证；正式场景未替换 |
 | WP-06O-3 | 资源结构、区域合批静态网格、加载释放优化 | ⚠️ 部分完成（样片/审计/编译/GateTest）；运行加载/内存/正式替换未完成，未生产集成 |
 | WP-07A ～ 07D | 电影式转场、环境动态/天气昼夜、空间音频、生活化设施与列车互动 | 规划 |

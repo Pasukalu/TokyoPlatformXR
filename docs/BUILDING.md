@@ -2,7 +2,7 @@
 
 This repository is a **curated source repository**: it contains complete project source, shaders, editor tooling, key materials/scenes, documentation and selected assets. Very large generated binary assets, Unity caches, SDK packages and the final runnable builds are intentionally **not** committed to ordinary Git history. They are distributed through GitHub Releases.
 
-> The current verified release is **V4**. See [V4-report.md](V4-report.md) and [VERIFICATION.md](VERIFICATION.md). A clean-clone rebuild from these exact public files has not been independently re-run; the original builds were produced from the full local workspace documented in the report.
+> The current verified release is **V4.5**. See [V4.5-report.md](V4.5-report.md) and [VERIFICATION.md](VERIFICATION.md). A clean-clone rebuild from these exact public files has not been independently re-run; the original builds were produced from the full local workspace documented in the report.
 
 ## 1. What is in this repository
 
@@ -23,13 +23,13 @@ This repository is a **curated source repository**: it contains complete project
 
 ## 2. Downloads (Release assets)
 
-The [V4 release](https://github.com/Pasukalu/TokyoPlatformXR/releases/tag/v4) provides:
+The [V4 release](https://github.com/Pasukalu/TokyoPlatformXR/releases/tag/v4.5) provides:
 
-- `TokyoPlatformXR-V4-PICO-Unity6.apk` — runnable PICO ARM64 APK.
-- `TokyoPlatformXR-V4-VRChat-HDR.vrcw` — VRChat PC/PCVR world bundle.
-- `UNITY-XR-V4-review-bundle.zip` — screenshots, source, logs and checksums.
-- `TokyoPlatformXR-V4-PICO-source-assets.zip`: extract into `pico-unity/Assets/` (provides `StationData/` and `Koenji/Sections/`).
-- `TokyoPlatformXR-V4-VRC-meshes.zip`: extract into `vrc-world-test/Assets/TokyoPlatform/` (provides `Meshes/`).
+- `TokyoPlatformXR-V4.5-PICO-Unity6.apk` — runnable PICO ARM64 APK.
+- `TokyoPlatformXR-V4.5-VRChat-HDR.vrcw` — VRChat PC/PCVR world bundle.
+- `UNITY-XR-V4.5-review-bundle.zip` — screenshots, source, logs and checksums.
+- `TokyoPlatformXR-V4.5-PICO-source-assets.zip`: extract into `pico-unity/Assets/` (provides `StationData/` and `Koenji/Sections/`).
+- `TokyoPlatformXR-V4.5-VRC-meshes.zip`: extract into `vrc-world-test/Assets/TokyoPlatform/` (provides `Meshes/`).
 - `SHA256SUMS.txt`: checksums for all release assets.
 
 SDK packages (PICO Unity Integration SDK / VRChat SDK) are **not** included.
@@ -51,7 +51,7 @@ Verified environment: **Unity 6000.3.25f1**, **PICO Unity Integration SDK 6.3.2*
 
 Notes:
 - `TokyoFilm` and `TokyoWater` are intentionally **disabled when XR is active** in `StationAtmosphere.cs`; desktop/Editor keeps them. Do not re-enable them in XR without an XR-compatible post-processing/water implementation.
-- The PICO V4 APK and test evidence are from the full local workspace; see `docs/V4-report.md`.
+- The PICO V4.5 APK and test evidence are from the full local workspace; see `docs/V4.5-report.md`.
 
 ## 4. VRChat build
 
@@ -79,6 +79,6 @@ Notes:
 
 ## 6. Verification limits
 
-- PICO V4: compiled, PlayCheck and **official PICO emulator** verified; physical PICO Space Pro not verified.
-- VRChat V4: bake, 20 V4 captures and `.vrcw` build verified; VRChat Windows client, PCVR and multiplayer are **not** verified.
-- See `docs/VERIFICATION.md` and `docs/V4-report.md` for exact commands, hashes and artifacts.
+- PICO V4.5: compiled, PlayCheck and **official PICO emulator** verified; physical PICO Space Pro not verified.
+- VRChat V4.5: bake, 24 V4.5 captures and sequences and `.vrcw` build verified; VRChat Windows client, PCVR and multiplayer are **not** verified.
+- See `docs/VERIFICATION.md` and `docs/V4.5-report.md` for exact commands, hashes and artifacts.
