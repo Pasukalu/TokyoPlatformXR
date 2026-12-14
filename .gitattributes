@@ -1,0 +1,42 @@
+# Text files: LF in repository
+* text=auto eol=lf
+
+# Source
+*.cs text
+*.shader text
+*.cginc text
+*.hlsl text
+*.compute text
+*.py text
+*.ps1 text
+*.mjs text
+*.json text
+*.md text
+*.yml text
+*.yaml text
+*.xml text
+
+# Unity YAML / binary assets
+*.unity text
+*.mat text
+*.prefab text
+*.asset binary
+*.meta text
+*.hdr binary
+*.dds binary
+*.exr binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.glb binary
+*.bin binary
+*.ttf binary
+*.otf binary
+
+# GitHub linguist hints
+*.shader linguist-language=ShaderLab
+*.cginc linguist-language=HLSL
+*.hlsl linguist-language=HLSL

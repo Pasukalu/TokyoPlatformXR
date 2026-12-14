@@ -1,0 +1,17 @@
+{
+  "file": "2126-pico.glb",
+  "bytes": 21919332,
+  "sha256": "f709924b91f782c1fa6ec915afe71c147e1f39373ae37a8e6ccedf0a65446a71",
+  "triangles": 21896,
+  "vertices": 13432,
+  "primitives": 14,
+  "maxPrimitiveVertices": 5770,
+  "materials": 12,
+  "images": 10,
+  "alphaModes": {
+    "OPAQUE": 14
+  },
+  "normalMappedWithoutTangent": 4,
+  "manifestCountCheck": false,
+  "status": "structural checks passed; not independent visual/runtime validation"
+}

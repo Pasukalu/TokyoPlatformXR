@@ -1,0 +1,233 @@
+{
+  "input": "2126-sample(1).glb",
+  "output": "2126-pc.glb",
+  "profile": "pc",
+  "input_bytes": 28887540,
+  "output_bytes": 27323468,
+  "input_sha256": "bade63743b6677926716723d98c4049e8d9dff6284476fe5fb05d809f5a57790",
+  "output_sha256": "3071dd309b7c9c37bfd954b109985c80e360165d9b4a1a8d9779c5665a519c97",
+  "material_changes": [
+    {
+      "material": 0,
+      "baseColorFactor_before": [
+        2.35,
+        2.35,
+        2.35,
+        1
+      ],
+      "method": "sRGB decode, linear multiply, clip, sRGB encode; alpha unchanged"
+    },
+    {
+      "material": 0,
+      "roughnessFactor_before": 1.18,
+      "method": "multiply G and clip; other channels unchanged"
+    }
+  ],
+  "resized": [],
+  "before": {
+    "triangles": 21896,
+    "bounds": [
+      [
+        -8.350000381469727,
+        -1.5749852657318115,
+        -180.0
+      ],
+      [
+        8.350000381469727,
+        2.308500051498413,
+        180.0
+      ]
+    ],
+    "primitives": 33
+  },
+  "after": {
+    "triangles": 21896,
+    "bounds": [
+      [
+        -8.350000381469727,
+        -1.5749852657318115,
+        -180.0
+      ],
+      [
+        8.350000381469727,
+        2.308500051498413,
+        180.0
+      ]
+    ],
+    "primitives": 14
+  },
+  "batch": {
+    "before_primitives": 33,
+    "after_primitives": 14,
+    "triangles": 21896,
+    "cell_m": 32,
+    "vertex_budget": 60000,
+    "spanning_kept": [
+      {
+        "name": "floor_0",
+        "min": [
+          -4.25,
+          -1.199040866595169e-14,
+          -54.0
+        ],
+        "max": [
+          -2.9700000286102295,
+          1.199040866595169e-14,
+          54.0
+        ]
+      },
+      {
+        "name": "floor_1",
+        "min": [
+          2.9700000286102295,
+          -1.199040866595169e-14,
+          -54.0
+        ],
+        "max": [
+          4.25,
+          1.199040866595169e-14,
+          54.0
+        ]
+      },
+      {
+        "name": "ballast_2",
+        "min": [
+          4.21999979019165,
+          -1.5749844312667847,
+          -180.0
+        ],
+        "max": [
+          8.350000381469727,
+          -1.3310010433197021,
+          180.0
+        ]
+      },
+      {
+        "name": "ballast_3",
+        "min": [
+          -8.350000381469727,
+          -1.5749852657318115,
+          -180.0
+        ],
+        "max": [
+          -4.21999979019165,
+          -1.3310036659240723,
+          180.0
+        ]
+      }
+    ],
+    "mapping": [
+      {
+        "output": "floor_0",
+        "inputs": [
+          "floor_0"
+        ]
+      },
+      {
+        "output": "floor_1",
+        "inputs": [
+          "floor_1"
+        ]
+      },
+      {
+        "output": "ballast_2",
+        "inputs": [
+          "ballast_2"
+        ]
+      },
+      {
+        "output": "ballast_3",
+        "inputs": [
+          "ballast_3"
+        ]
+      },
+      {
+        "output": "cell_0_0_mat2_part0",
+        "inputs": [
+          "track_4",
+          "track_5",
+          "track_6"
+        ]
+      },
+      {
+        "output": "canvas_7",
+        "inputs": [
+          "canvas_7"
+        ]
+      },
+      {
+        "output": "canvas_8",
+        "inputs": [
+          "canvas_8"
+        ]
+      },
+      {
+        "output": "canvas_9",
+        "inputs": [
+          "canvas_9"
+        ]
+      },
+      {
+        "output": "canvas_10",
+        "inputs": [
+          "canvas_10"
+        ]
+      },
+      {
+        "output": "paint_11",
+        "inputs": [
+          "paint_11"
+        ]
+      },
+      {
+        "output": "cell_0_0_mat8_part0",
+        "inputs": [
+          "paint_12",
+          "paint_13",
+          "paint_16"
+        ]
+      },
+      {
+        "output": "paint_14",
+        "inputs": [
+          "paint_14"
+        ]
+      },
+      {
+        "output": "paint_15",
+        "inputs": [
+          "paint_15"
+        ]
+      },
+      {
+        "output": "cell_0_0_mat11_part0",
+        "inputs": [
+          "instance_17",
+          "instance_18",
+          "instance_19",
+          "instance_20",
+          "instance_21",
+          "instance_22",
+          "instance_23",
+          "instance_24",
+          "instance_25",
+          "instance_26",
+          "instance_27",
+          "instance_28",
+          "instance_29",
+          "instance_30",
+          "instance_31",
+          "instance_32"
+        ]
+      }
+    ]
+  },
+  "directed_triangle_attribute_multiset_equal": true,
+  "limits": [
+    "WP04A flat world-baked triangle sample only",
+    "Not a Khronos validator or independent renderer",
+    "Long meshes retained; not true spatial clipping or runtime streaming",
+    "No tangent generation, collision, dynamic asset processing, GPU compression or runtime test",
+    "Material bake is a bounded approximation; compare visually"
+  ]
+}

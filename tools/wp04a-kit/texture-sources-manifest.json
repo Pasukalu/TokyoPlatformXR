@@ -1,0 +1,102 @@
+[
+  {
+    "path": "texture-sources/kloofendal_48d_partly_cloudy_puresky_4k.hdr",
+    "bytes": 20674857,
+    "sha256": "3061c00a16ecae748e84fd6c44c04804f539c118bb66325db858bad87b11bf88"
+  },
+  {
+    "path": "texture-sources/qwantani_sunrise_puresky.hdr",
+    "bytes": 4193865,
+    "sha256": "25dd4ac46b584706a6777b9fe69325eecdb9edb541a0ad2dcc18486349474c93"
+  },
+  {
+    "path": "texture-sources/rails/AO.jpg",
+    "bytes": 1078201,
+    "sha256": "5c2ca0c406b4d2b4e7772eb33b2fb861aff788d33fcefe03c4a28861c8d1ea0a"
+  },
+  {
+    "path": "texture-sources/rails/Diffuse.jpg",
+    "bytes": 802344,
+    "sha256": "b77a4c0824f4c860b9230949baca764fdb0651fa0016b2644cd07490f82fac43"
+  },
+  {
+    "path": "texture-sources/rails/nor_gl.jpg",
+    "bytes": 1485214,
+    "sha256": "49b4a592f021e7eb44f1638be5309ef6f0c3c8a51e7c857ffb54dc4836a8a070"
+  },
+  {
+    "path": "texture-sources/surfaces/asphalt_02_diff_1k.jpg",
+    "bytes": 731707,
+    "sha256": "1aa5ce99f58a625c71d48cfc3e68b65ca85ccb00f39e045c0a928608a0ea25ed"
+  },
+  {
+    "path": "texture-sources/surfaces/asphalt_02_nor_gl_1k.jpg",
+    "bytes": 1240122,
+    "sha256": "42a1c381b53204e83a982db2864479a30bc127bbdeebb1006f8ee51bff099df3"
+  },
+  {
+    "path": "texture-sources/surfaces/asphalt_02_rough_1k.jpg",
+    "bytes": 544032,
+    "sha256": "70ba3edc65525eb4dc366cf010ca7ae0bd34e0251ff0225c2dad627a873d0712"
+  },
+  {
+    "path": "texture-sources/surfaces/concrete_floor_diff_2k.jpg",
+    "bytes": 4169270,
+    "sha256": "72249ce8ba5cedd518ebb60840e882a3506a4b2a24958055d1b36752dbcfda36"
+  },
+  {
+    "path": "texture-sources/surfaces/concrete_floor_nor_gl_2k.jpg",
+    "bytes": 4003915,
+    "sha256": "b540b5d2ecb3d9eae96dbfda158b488abae243fe5d77b3ea37cc5453015419bf"
+  },
+  {
+    "path": "texture-sources/surfaces/concrete_floor_rough_2k.jpg",
+    "bytes": 2347865,
+    "sha256": "03db782c91585efd510282792338b54a89742c416ede34c8a2a65ada6fbab778"
+  },
+  {
+    "path": "texture-sources/surfaces/concrete_floor_worn_001_diff_2k.jpg",
+    "bytes": 482906,
+    "sha256": "e29b45cdcd6d02fae3c087c456196ffa750779a9b62e7071aa3831dc322a0cc4"
+  },
+  {
+    "path": "texture-sources/surfaces/concrete_floor_worn_001_nor_gl_2k.jpg",
+    "bytes": 870609,
+    "sha256": "3b782137e34d63fd59b2e92b4e27b2ee4d082caf9dd23f00dc7ab4da5513daef"
+  },
+  {
+    "path": "texture-sources/surfaces/concrete_floor_worn_001_rough_2k.jpg",
+    "bytes": 735249,
+    "sha256": "b904992f0d75da2c41edf832bbb838622cca076f48f7913065a152c3b640690e"
+  },
+  {
+    "path": "texture-sources/surfaces/concrete_moss_diff_2k.jpg",
+    "bytes": 2777857,
+    "sha256": "764e43763490672a2067d3bd644ab0602a9d477533e598bcc0e3b3b01d8b937a"
+  },
+  {
+    "path": "texture-sources/surfaces/corrugated_iron_diff_1k.jpg",
+    "bytes": 719557,
+    "sha256": "7f3649dd0d056a55a910146f09b1d5298370696a90f511a255fb4c5715bb4b58"
+  },
+  {
+    "path": "texture-sources/surfaces/corrugated_iron_nor_gl_1k.jpg",
+    "bytes": 755185,
+    "sha256": "e98b839ae681ba929eb80f07348c70d0731b48239abe69268effab18420cd271"
+  },
+  {
+    "path": "texture-sources/surfaces/corrugated_iron_rough_1k.jpg",
+    "bytes": 455677,
+    "sha256": "1addcfc0210fc101f9f12c8e4dbd7a7d2642a5ef76699a8a485f00b5476af357"
+  },
+  {
+    "path": "texture-sources/surfaces/forest_floor_diff_2k.jpg",
+    "bytes": 5452936,
+    "sha256": "308bc5f916dcc113bf276cbfdc411bed48b6a9ce5e3bc0c228faa3d54acf125d"
+  },
+  {
+    "path": "texture-sources/surfaces/rusty_metal_04_diff_2k.jpg",
+    "bytes": 3463347,
+    "sha256": "dc17baa7c113af0a8db59a7166dbebd1d8bc842e69b1f07b89d9e90531ebbd22"
+  }
+]

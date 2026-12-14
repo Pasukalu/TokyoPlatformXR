@@ -1,0 +1,17 @@
+{
+  "file": "2126-pc.glb",
+  "bytes": 27062876,
+  "sha256": "76deb77ee76483a2b1b17cae8f9e17ab96e2c5bb51063e3ef80e15ec2587540d",
+  "triangles": 21896,
+  "vertices": 13432,
+  "primitives": 14,
+  "maxPrimitiveVertices": 5770,
+  "materials": 12,
+  "images": 10,
+  "alphaModes": {
+    "OPAQUE": 14
+  },
+  "normalMappedWithoutTangent": 4,
+  "manifestCountCheck": false,
+  "status": "structural checks passed; not independent visual/runtime validation"
+}

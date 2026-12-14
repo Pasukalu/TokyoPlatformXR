@@ -1,0 +1,48 @@
+--- a/pico-spatial/app/src/main/java/com/pasukalu/tokyoplatformxr/content/HomeStage.kt
++++ b/pico-spatial/app/src/main/java/com/pasukalu/tokyoplatformxr/content/HomeStage.kt
+@@ -17,6 +17,7 @@
+ import com.pico.spatial.core.math.Vector3
+ import com.pico.spatial.ui.foundation.content.SpatialView
+ import kotlinx.coroutines.delay
++import kotlinx.coroutines.CancellationException
+ 
+ private const val TAG = "WP03S_GLB"
+ private const val ASSET_2026 = "asset://models/2026-sample.glb"
+@@ -44,18 +45,21 @@
+ fun HomeStage() {
+     val state = remember { EraState() }
+ 
+-    // No controller input wired in this WP; auto-switch once so era switching can be validated in logs.
+-    LaunchedEffect(Unit) {
+-        delay(8000)
+-        state.switchTo(2126)
++    // Start the sample's timer only after 2026 is mounted successfully.
++    val readyYear = remember { mutableStateOf<Int?>(null) }
++    LaunchedEffect(readyYear.value) {
++        if (readyYear.value == 2026) {
++            delay(8000)
++            state.switchTo(2126)
++        }
+     }
+ 
+     // key() forces a fresh SpatialView -> a fresh suspend initial() load; the old one is disposed.
+-    key(state.era.value) { YearScene(state.era.value) }
++    key(state.era.value) { YearScene(state.era.value) { readyYear.value = it } }
+ }
+ 
+ @Composable
+-private fun YearScene(year: Int) {
++private fun YearScene(year: Int, onLoaded: (Int) -> Unit) {
+     val loaded = remember { mutableStateOf<Entity?>(null) }
+     val uri = if (year == 2026) ASSET_2026 else ASSET_2126
+ 
+@@ -101,6 +105,9 @@
+                 content.addEntity(root)
+                 loaded.value = root
+                 Log.i(TAG, "LOAD_OK era=$year root=$root")
++                onLoaded(year)
++            } catch (cancelled: CancellationException) {
++                throw cancelled
+             } catch (t: Throwable) {
+                 Log.e(TAG, "LOAD_FAIL era=$year uri=$uri error=${t.message}", t)
+             }

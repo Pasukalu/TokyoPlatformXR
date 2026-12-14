@@ -1,0 +1,233 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Koenji
+{
+    /// <summary>
+    /// V3.6 精致立体安全纯手势与空间射线视觉层：
+    /// - 12 段平滑二次贝塞尔微弯曲磁吸射线（悬停目标柔和转向、捏合橙色高光）
+    /// - 动态捏合光环（拇指与食指靠近时平滑收紧发亮，直观反馈纯手势触发）
+    /// - 柔和圆角 JR 左掌菜单胶囊（含橙色装饰条）+ 呼吸感传送落点双环
+    /// </summary>
+    public sealed class HandVisuals : MonoBehaviour
+    {
+        LineRenderer beam, arc, ring, ringInner, pinchHalo;
+        readonly Transform[] leftNodes = new Transform[7];
+        readonly Transform[] rightNodes = new Transform[7];
+        RectTransform palmPill;
+        Text palmLabel;
+        Material lineMat, nodeMat, tipMat;
+
+        static readonly Color ColIdle   = new Color(0.94f, 0.96f, 0.92f, 0.52f);
+        static readonly Color ColTarget = new Color(0.92f, 0.36f, 0.12f, 0.94f);
+        static readonly Color ColWarp   = new Color(0.22f, 0.94f, 0.78f, 0.92f);
+
+        public void Initialize(Camera eye, Font font, Material uiOverlay, Sprite roundedSprite = null)
+        {
+            Shader sh = Shader.Find("Sprites/Default");
+            lineMat = new Material(sh);
+            nodeMat = new Material(sh) { color = new Color(0.32f, 0.86f, 0.76f, 0.72f) };
+            tipMat  = new Material(sh) { color = new Color(0.98f, 0.88f, 0.68f, 0.92f) };
+
+            beam      = MakeLine("SpatialBeam", 0.0042f, 0.0018f, 12);
+            arc       = MakeLine("TeleportArc", 0.0072f, 0.0062f, 18);
+            ring      = MakeLine("TeleportRing", 0.011f, 0.011f, 28); ring.loop = true;
+            ringInner = MakeLine("TeleportRingInner", 0.005f, 0.005f, 24); ringInner.loop = true;
+            pinchHalo = MakeLine("PinchHalo", 0.0032f, 0.0032f, 20); pinchHalo.loop = true;
+
+            for (int i = 0; i < 7; i++)
+            {
+                bool isTip = (i == 2 || i == 3); // Thumb / Index primary pinch tips
+                float sz = i < 2 ? 0.014f : (isTip ? 0.012f : 0.0085f);
+                leftNodes[i]  = MakeNode("L_" + i, sz, isTip ? tipMat : nodeMat);
+                rightNodes[i] = MakeNode("R_" + i, sz, isTip ? tipMat : nodeMat);
+            }
+
+            // Rounded JR frosted left-palm spatial menu pill
+            var pillGo = new GameObject("PalmMenuPill", typeof(RectTransform), typeof(Canvas));
+            pillGo.transform.SetParent(transform, false);
+            palmPill = pillGo.GetComponent<RectTransform>();
+            palmPill.sizeDelta = new Vector2(268, 74);
+            palmPill.localScale = Vector3.one * 0.00054f;
+            var cv = pillGo.GetComponent<Canvas>();
+            cv.renderMode = RenderMode.WorldSpace;
+            cv.worldCamera = eye;
+            cv.sortingOrder = 55;
+
+            var bg = new GameObject("Bg", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image)).GetComponent<Image>();
+            bg.rectTransform.SetParent(palmPill, false);
+            bg.rectTransform.anchorMin = Vector2.zero; bg.rectTransform.anchorMax = Vector2.one;
+            bg.rectTransform.offsetMin = Vector2.zero; bg.rectTransform.offsetMax = Vector2.zero;
+            bg.color = new Color(0.06f, 0.16f, 0.19f, 0.94f);
+            if (roundedSprite) { bg.sprite = roundedSprite; bg.type = Image.Type.Sliced; }
+            bg.material = uiOverlay; bg.raycastTarget = false;
+
+            var accent = new GameObject("Accent", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image)).GetComponent<Image>();
+            accent.rectTransform.SetParent(palmPill, false);
+            accent.rectTransform.anchorMin = new Vector2(0, 0.16f); accent.rectTransform.anchorMax = new Vector2(0, 0.84f);
+            accent.rectTransform.pivot = new Vector2(0, 0.5f);
+            accent.rectTransform.anchoredPosition = new Vector2(14, 0); accent.rectTransform.sizeDelta = new Vector2(8, 0);
+            accent.color = new Color(0.89f, 0.34f, 0.08f, 1f);
+            accent.material = uiOverlay; accent.raycastTarget = false;
+
+            var tx = new GameObject("Txt", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text)).GetComponent<Text>();
+            tx.rectTransform.SetParent(palmPill, false);
+            tx.rectTransform.anchorMin = Vector2.zero; tx.rectTransform.anchorMax = Vector2.one;
+            tx.rectTransform.offsetMin = new Vector2(28, 0); tx.rectTransform.offsetMax = new Vector2(-12, 0);
+            tx.font = font; tx.fontSize = 25; tx.alignment = TextAnchor.MiddleCenter;
+            tx.color = new Color(0.98f, 0.96f, 0.91f, 1f); tx.material = uiOverlay; tx.raycastTarget = false;
+            tx.text = "JC07  MENU";
+            palmLabel = tx;
+            palmPill.gameObject.SetActive(false);
+        }
+
+        LineRenderer MakeLine(string name, float w0, float w1, int count)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(transform, false);
+            var lr = go.AddComponent<LineRenderer>();
+            lr.sharedMaterial = lineMat;
+            lr.positionCount = count;
+            lr.startWidth = w0; lr.endWidth = w1;
+            lr.useWorldSpace = true;
+            lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            lr.receiveShadows = false;
+            lr.enabled = false;
+            return lr;
+        }
+
+        Transform MakeNode(string name, float size, Material mat)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            go.name = name;
+            Destroy(go.GetComponent<Collider>());
+            go.transform.SetParent(transform, false);
+            go.transform.localScale = Vector3.one * size;
+            var r = go.GetComponent<Renderer>();
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            go.SetActive(false);
+            return go.transform;
+        }
+
+        public void Render(RailInput input, bool hideAll, bool hasTarget, bool landing, bool warpActive, Vector3 dot, string palmText)
+        {
+            if (hideAll)
+            {
+                beam.enabled = arc.enabled = ring.enabled = ringInner.enabled = pinchHalo.enabled = false;
+                if (palmPill.gameObject.activeSelf) palmPill.gameObject.SetActive(false);
+                SetNodes(leftNodes, false, input.leftPoints);
+                SetNodes(rightNodes, false, input.rightPoints);
+                return;
+            }
+
+            SetNodes(leftNodes, input.leftTracked, input.leftPoints);
+            SetNodes(rightNodes, input.rightTracked, input.rightPoints);
+
+            // Dynamic pinch feedback halo between right/left thumb & index tip in pure hand tracking!
+            bool showHalo = input.hand && (input.rightTracked || input.leftTracked);
+            if (showHalo)
+            {
+                Vector3[] pts = input.rightTracked ? input.rightPoints : input.leftPoints;
+                Vector3 center = (pts[2] + pts[3]) * 0.5f;
+                float gap = Vector3.Distance(pts[2], pts[3]);
+                float rHalo = Mathf.Clamp(gap * 0.42f, 0.008f, 0.032f);
+                pinchHalo.enabled = true;
+                Vector3 fwd = input.ray.direction.sqrMagnitude > 0.01f ? input.ray.direction : Vector3.forward;
+                Vector3 u = Vector3.Cross(fwd, Vector3.up).normalized;
+                if (u.sqrMagnitude < 0.01f) u = Vector3.right;
+                Vector3 v = Vector3.Cross(u, fwd).normalized;
+                for (int i = 0; i < 20; i++)
+                {
+                    float ang = i * Mathf.PI * 2f / 19f;
+                    pinchHalo.SetPosition(i, center + (u * Mathf.Cos(ang) + v * Mathf.Sin(ang)) * rHalo);
+                }
+                Color hc = input.pinching ? ColTarget : new Color(0.98f, 0.90f, 0.72f, Mathf.Lerp(0.85f, 0.25f, Mathf.InverseLerp(0.015f, 0.075f, gap)));
+                pinchHalo.startColor = hc; pinchHalo.endColor = hc;
+            }
+            else pinchHalo.enabled = false;
+
+            bool showPalm = input.palmMenuVisible;
+            if (palmPill.gameObject.activeSelf != showPalm) palmPill.gameObject.SetActive(showPalm);
+            if (showPalm)
+            {
+                palmPill.position = input.palmMenuPos;
+                palmPill.rotation = input.palmMenuRot;
+                if (palmLabel.text != palmText) palmLabel.text = palmText;
+            }
+
+            bool showRay = !input.gaze;
+            bool showTeleport = landing && (warpActive || input.hand);
+
+            if (showRay && !showTeleport)
+            {
+                beam.enabled = true;
+                Vector3 p0 = input.ray.origin;
+                float dist = Vector3.Distance(p0, dot);
+                // Smooth curved MR pointer gently bending toward magnetic hovered target
+                Vector3 p1 = p0 + input.ray.direction * (dist * 0.52f);
+                for (int i = 0; i < 12; i++)
+                {
+                    float t = i / 11f, inv = 1f - t;
+                    beam.SetPosition(i, inv * inv * p0 + 2f * inv * t * p1 + t * t * dot);
+                }
+                Color c = input.pinching ? ColTarget : (hasTarget ? ColTarget : ColIdle);
+                beam.startColor = new Color(c.r, c.g, c.b, c.a * 0.35f);
+                beam.endColor = c;
+            }
+            else beam.enabled = false;
+
+            if (showTeleport)
+            {
+                arc.enabled = true; ring.enabled = true; ringInner.enabled = true;
+                Vector3 p0 = input.ray.origin;
+                Vector3 p2 = dot + Vector3.up * 0.025f;
+                Vector3 mid = (p0 + p2) * 0.5f + Vector3.up * Mathf.Clamp(Vector3.Distance(p0, p2) * 0.16f, 0.18f, 0.95f);
+                for (int i = 0; i < 18; i++)
+                {
+                    float t = i / 17f, inv = 1f - t;
+                    arc.SetPosition(i, inv * inv * p0 + 2f * inv * t * mid + t * t * p2);
+                }
+                arc.startColor = new Color(ColWarp.r, ColWarp.g, ColWarp.b, 0.45f);
+                arc.endColor = ColWarp;
+
+                float pulse = Mathf.Sin(Time.unscaledTime * 4.5f);
+                float rOuter = 0.25f + 0.018f * pulse;
+                float rInner = 0.12f - 0.012f * pulse;
+                for (int i = 0; i < 28; i++)
+                {
+                    float ang = i * Mathf.PI * 2f / 27f;
+                    ring.SetPosition(i, p2 + new Vector3(Mathf.Cos(ang) * rOuter, 0.01f, Mathf.Sin(ang) * rOuter));
+                }
+                for (int i = 0; i < 24; i++)
+                {
+                    float ang = i * Mathf.PI * 2f / 23f;
+                    ringInner.SetPosition(i, p2 + new Vector3(Mathf.Cos(ang) * rInner, 0.014f, Mathf.Sin(ang) * rInner));
+                }
+                ring.startColor = ring.endColor = ColWarp;
+                ringInner.startColor = ringInner.endColor = new Color(0.98f, 0.96f, 0.88f, 0.78f);
+            }
+            else
+            {
+                arc.enabled = ring.enabled = ringInner.enabled = false;
+            }
+        }
+
+        static void SetNodes(Transform[] nodes, bool active, Vector3[] pts)
+        {
+            for (int i = 0; i < nodes.Length; i++)
+            {
+                if (nodes[i].gameObject.activeSelf != active) nodes[i].gameObject.SetActive(active);
+                if (active) nodes[i].position = pts[i];
+            }
+        }
+
+        void OnDestroy()
+        {
+            if (lineMat) Destroy(lineMat);
+            if (nodeMat) Destroy(nodeMat);
+            if (tipMat) Destroy(tipMat);
+        }
+    }
+}
