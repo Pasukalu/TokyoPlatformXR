@@ -42,14 +42,25 @@ function Start-Scenario([string]$Name,[int]$Number,[string[]]$Extras) {
     if((Invoke-Headset shell dumpsys power | Out-String) -notmatch 'mWakefulness=Awake') {throw 'Headset is asleep'}
     $script:receipt="$dir/$Name.log"
     Write-Host "Launching $Name in QA slot $Number"
-    $launch=Invoke-Headset shell am start -W -n "$pkg/com.unity3d.player.UnityPlayerActivity" --ei v55slot $Number @Extras
+    $launchLog=Join-Path $dir "$Name-launch.txt"
+    try {
+        $launch=Invoke-Headset shell am start -W -n "$pkg/com.unity3d.player.UnityPlayerActivity" --ei v55slot $Number @Extras
+        $launch | Set-Content -LiteralPath $launchLog
+    } catch {
+        $_.Exception.Message | Set-Content -LiteralPath $launchLog
+        throw
+    }
     if(($launch -join ' ') -match 'Warning:|Error:') { throw 'Cannot establish fresh isolated task' }
     Start-Sleep 2
     $script:processId=([string](Invoke-Headset shell pidof $pkg)).Trim()
     if($script:processId -notmatch '^[0-9]+$') {throw 'Missing process'}
 }
 function Read-Scenario {
-    if(!(Test-Foreground) -or ([string](Invoke-Headset shell pidof $pkg)).Trim() -ne $script:processId) {throw 'Lost foreground or changed process. Collection incomplete.'}
+    if(!(Test-Foreground)) {
+        $power=Invoke-Headset shell dumpsys power | Select-String 'mWakefulness=' | Select-Object -First 1
+        throw "Lost foreground. $power. Collection incomplete."
+    }
+    if(([string](Invoke-Headset shell pidof $pkg)).Trim() -ne $script:processId) {throw 'Changed process. Collection incomplete.'}
     $events=Invoke-Headset logcat -d -v threadtime "--pid=$script:processId" -s Unity:I | Select-String 'V55|V5PERF|V5READY|V5INPUT|V5RESUME|V5POSTURE|V5TEST|KOENJI ERA|GROVE|Exception' | ForEach-Object {$_.Line}
     $events | Set-Content $script:receipt
     return $events -join [Environment]::NewLine
@@ -71,32 +82,43 @@ function Stop-Scenario {
 }
 # No pm clear, logcat clear, system setting changes or interaction with boundary overlays.
 if($Mode -eq 'Hands') {
-    Start-Scenario 'hands' $Slot @()
-    Wait-Scenario 'V5READY' 35
-    Write-Output "Isolated manual play active. QA slot $Slot"
-    if($ObserveSeconds -gt 0) {
-        $session=[Diagnostics.Stopwatch]::StartNew()
-        $seen=[System.Collections.Generic.HashSet[string]]::new()
-        while($session.Elapsed.TotalSeconds -lt $ObserveSeconds) {
-            $window=Read-Scenario
-            foreach($line in ($window -split '\r?\n')){
-                if($line -and $seen.Add($line)){ Add-Content -LiteralPath "$dir/events.log" -Value $line }
+    $phase='launch'
+    $verifiedSeconds=0
+    try {
+        Start-Scenario 'hands' $Slot @()
+        $phase='isolation'
+        Wait-Scenario 'V5READY' 35
+        Write-Output "Isolated manual play active. QA slot $Slot"
+        if($ObserveSeconds -gt 0) {
+            $phase='observe'
+            $session=[Diagnostics.Stopwatch]::StartNew()
+            $seen=[System.Collections.Generic.HashSet[string]]::new()
+            do {
+                $window=Read-Scenario
+                $verifiedSeconds=$session.Elapsed.TotalSeconds
+                foreach($line in ($window -split '\r?\n')){
+                    if($line -and $seen.Add($line)){ Add-Content -LiteralPath "$dir/events.log" -Value $line }
+                }
+                if($window -match 'V55SAVE write failed|Exception:'){throw 'Check events.log before continuing'}
+                $sec=[math]::Round($verifiedSeconds,2)
+                $battery=(Invoke-Headset shell dumpsys battery | Select-String 'level:|temperature:') -join ' '
+                "$sec s $battery" | Add-Content "$dir/temperature.txt"
+                if($verifiedSeconds -lt $ObserveSeconds){ Start-Sleep -Seconds 5 }
+            } while($verifiedSeconds -lt $ObserveSeconds)
+            $events=Get-Content -LiteralPath "$dir/events.log"
+            $totals=foreach($name in 'V55CLICK','V55MISS','V55MENU','V55ACTION Take','V55ACTION Drop','V55POSE','V55SAVE','V5PERF') {
+                [pscustomobject]@{Name=$name; ObservedLogLines=@($events | Select-String -SimpleMatch $name).Count}
             }
-            if($window -match 'V55SAVE write failed|Exception:'){throw 'Check events.log before continuing'}
-            $sec=[math]::Round($session.Elapsed.TotalSeconds,2)
-            $battery=(Invoke-Headset shell dumpsys battery | Select-String 'level:|temperature:') -join ' '
-            "$sec s $battery" | Add-Content "$dir/temperature.txt"
-            Start-Sleep -Seconds 5
+            $totals | Export-Csv "$dir/counts.csv"
+            [pscustomobject]@{Seconds=$verifiedSeconds; Requested=$ObserveSeconds; Slot=$Slot; ForegroundChecked=$true;
+                 Scope='Log events only. Label misses and accidental actions against player intent.'} |
+                 ConvertTo-Json | Set-Content "$dir/observed.json"
         }
-        $null=Read-Scenario
-        $events=Get-Content -LiteralPath "$dir/events.log"
-        $totals=foreach($name in 'V55CLICK','V55MISS','V55MENU','V55ACTION Take','V55ACTION Drop','V55POSE','V55SAVE','V5PERF') {
-            [pscustomobject]@{Name=$name; ObservedLogLines=@($events | Select-String -SimpleMatch $name).Count}
-        }
-        $totals | Export-Csv -NoTypeInformation "$dir/counts.csv"
-        [pscustomobject]@{Seconds=$session.Elapsed.TotalSeconds; Slot=$Slot; ForegroundChecked=$true;
-             Scope='Log events only. Label misses and accidental actions against player intent.'} |
-             ConvertTo-Json | Set-Content "$dir/observed.json"
+    } catch {
+        [pscustomobject]@{Status='INCOMPLETE'; Phase=$phase; Slot=$Slot; Requested=$ObserveSeconds
+            LastCheckedSeconds=$verifiedSeconds; Reason=$_.Exception.Message} |
+            ConvertTo-Json | Set-Content "$dir/incomplete.json"
+        throw
     }
 } elseif($Mode -eq 'Verify') {
     foreach($first in 1,2) {

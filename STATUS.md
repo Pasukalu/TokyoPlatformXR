@@ -1,10 +1,10 @@
-# Tokyo Platform XR — STATUS
+# Tokyo Platform XR · 当前状态
 
-UNITY-XR-V5.5 · 2026-12-15 · Pasukalu · **离线候选已构建，尚未在 PICO 真机验收。**
+**UNITY-XR-V5.5 · 2026-12-15 · 已安装，真机部分验证，未通过发行验收。**
 
-- 分支 `unity-xr-v5.5`，基线 af507d8，核心存档与图形 315c8e2，整合源码 15528bb597ed9e22cf39c0379993789726eefa23。上游 77e10dba6e52ea762614c1d0130e032cb2667e5c 保持干净。
-- PICO Unity 6000.3.25f1，PICO XR 6.3.2、XRI 3.4.0、XR Hands 1.7.3。V6 双代存档、邮局分支与归档、腕环、掌心、握取、移动、练习和可选植被 LOD。普通频率与旧倍率保留。APK 在 builds/UNITY-XR/Koenji-XR-V5.5.apk，5.5.0/550，2C4A0B2F…，与 V5.4 同签。旧包原位保留。
-- Unity Batch Mode 执行 V55Proof.Run -v55phase 1…6、V55InputProof.Run、V55Art.Regression / Grove、KoenjiBuild.ApkV55。两种顺序在独立 Editor 进程恢复 10/10、两线已归档。20 轮交互和十步练习仅模拟通过。部分日志存在 UnityEditor.Search 启动索引异常。
-- VRChat 2022.3.22f1c1，TideAtelier.Proof / TideBuild.Run 本地导出通过，35 Udon，builds/V5-VRC/TokyoPlatform-V5.5.vrcw，ED373370…。未上传。客户端、PCVR、多人和晚加入尚未验证。
-- 头显充电，未安装本候选。下一步按[无手柄验收表](reports/UNITY-XR-V5.5-headset.md)集中实测纯手势双线、睡眠恢复、实际迁移、坐姿、画质和至少 6 分钟性能。手柄待到货。暂不进入后续原创世界。
-- [构建与证据](reports/UNITY-XR-V5.5-report.md) · [交接](handover/UNITY-XR-V5.5.md) · [V5.4 历史](handover/UNITY-XR-V5.4.md)
+- 镜像分支 `unity-xr-v5.5`。候选源码 15528bb，交付快照 8121ca8。开发和镜像目录见 [AGENTS](AGENTS.md)。V5.4 / V5.5 两套 APK 与 VRCW 哈希均符合[构建记录](reports/UNITY-XR-V5.5-report.md)。旧版未覆盖。
+- PICO B3110，固件 6.3.1、Android 16。已保留数据升级至 5.5.0 / 550。上轮 QA 55488217，日志 `logs/V55/device-20261215-152418`。启动警告后核实隔离进程并另行观察，休眠前最后有效前台检查 342.42 / 365 秒。无完整观察凭证。
+- 真机有 25 次手势点击、48 条未确认或取消事件（含 10 条取消标记）。腕环进入 8 次，1 次打开主菜单。无握拳拿放记录。教程买饮料步骤有 21 个采样窗口处于 2126，咖啡键只在 2026。末次保存 rev=37、残响 0/10、未归档。两时代游戏窗口均值 62.7 / 70.6 FPS，均未稳定到 90。无有效 GPU 时间，不能据此定位瓶颈。
+- Editor 通过六进程双线恢复、20 轮确定性输入、十步练习，部分日志有 UnityEditor.Search 索引异常。普通新手教程与十步练习是两套流程。VRChat TideCandidate 已重载检查和导出，35 个 Udon。客户端、PCVR、多人、晚加入及 PlayerData 尚未验证。
+- **下一项只做新手教程跨时代恢复**。复现教学中途提前穿越，确保玩家能单手回到有效交互目标，拿到并放下饮料，再进入穿越教学。保留已有进度，覆盖坐姿、丢手和退出续玩。真机双线、实际旧档迁移及持续前台仍待验证，实体手柄待到货。
+- 快检 `pwsh -File tools/v55-audit.ps1 -Session logs/V55/device-20261215-152418 -CheckBuilds`。流程和入口见[路线图](docs/ROADMAP.md)，设备矩阵见[集中验收表](reports/UNITY-XR-V5.5-headset.md)。离线报告保留当时的验证状态。
