@@ -130,19 +130,22 @@ namespace Koenji.Editor
                         Require(post.page==0,"locked"); Tap("Prop_TimeCapsule_2126"); break;
                     case 2:
                         Require(post.page==1 && g.Memories==1023 && post.center.enabled,"unlocked");
-                        g.Touch(post.center); break;
+                        V55GestureProof.PostClick(g,post.center,run<2?1:2); break;
                     case 3:
-                        Require(post.page==2,"letter"); g.Touch(post.center); break;
+                        Require(post.page==2,"letter"); V55GestureProof.PostClick(g,post.center,run<2?1:2); break;
                     case 4:
                         Require(post.page==3 && post.waves.enabled && post.wheels.enabled && !post.center.enabled,"choice");
-                        g.CheckPanel(6); if(run==0) Shot("reply");
-                        g.Command(route==1?16:5); break;
+                        if(run<2) {
+                            g.CheckPanel(6); if(run==0) Shot("reply");
+                            g.Command(route==1?16:5);
+                        } else V55GestureProof.PostClick(g,route==1?post.waves:post.wheels,2);
+                        break;
                     case 5:
                         Require(post.page==3+route,"fold "+route);
                         g.VerifyChapterFile();
                         post.Drive(false,true,0,50,1,1); post.Drive(true,true,0,2,1,1);
                         Require(post.page==3+route && post.center.enabled,"return from distance");
-                        g.Touch(post.center); break;
+                        V55GestureProof.PostClick(g,post.center,run<2?1:2); break;
                     case 6:
                         Require(post.page==6,"sail"); g.VerifyChapterFile(); g.CheckPanel(5);
                         float at=post.Beat; post.Drive(true,true,0,2,1,1,true);
@@ -156,7 +159,7 @@ namespace Koenji.Editor
                         PlayCheck.Capture(g,"reunion-"+route,post.transform.TransformPoint(new Vector3(0,1.6f,-2.1f)),post.transform.position+Vector3.up*1.55f); break;
                     case 9:
                         if(post.page<10) {step--;break;}
-                        Require(post.page==10 && post.center.enabled,"archive ready"); g.Touch(post.center);
+                        Require(post.page==10 && post.center.enabled,"archive ready"); V55GestureProof.PostClick(g,post.center,run<2?1:2);
                         Require(post.page==1 && g.ArchivedRoutes==(run%2==0?route:3),"archive committed"); break;
                     case 10:
                         if(Phase!=0) { Debug.Log("V55PROOF exit archived route="+route); Finish(0); return; }

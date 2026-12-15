@@ -3,6 +3,7 @@
 param(
     [Parameter(Mandatory)][string]$Device,
     [ValidateSet('Install','Hands','Verify','Walk','Grove')][string]$Mode='Hands',
+    [ValidateRange(0,7200)][int]$ObserveSeconds=0,
     [int]$Slot=(Get-Random -Minimum 10000 -Maximum 10000000),
     [string]$Adb='E:/XR-Dev/PICO/sdk/6.3/emulator/system-images/platform-tools/adb.exe'
 )
@@ -29,6 +30,10 @@ if($Mode -eq 'Install') {
 $version=Invoke-Headset shell dumpsys package $pkg | Select-String 'versionName=|versionCode='
 $version | Set-Content "$dir/version.txt"
 if(($version -join ' ') -notmatch 'versionCode=550\b' -or ($version -join ' ') -notmatch 'versionName=5\.5\.0\b') { throw 'V5.5 is not installed' }
+@("model=$(Invoke-Headset shell getprop ro.product.model)",
+  "build=$(Invoke-Headset shell getprop ro.build.display.id)",
+  "android=$(Invoke-Headset shell getprop ro.build.version.release)",
+  "incremental=$(Invoke-Headset shell getprop ro.build.version.incremental)") | Set-Content "$dir/firmware.txt"
 if($Mode -eq 'Install') {return}
 function Test-Foreground {
     return [bool](Invoke-Headset shell dumpsys activity activities | Select-String "topResumedActivity=.*$([regex]::Escape($pkg))/")
@@ -69,6 +74,30 @@ if($Mode -eq 'Hands') {
     Start-Scenario 'hands' $Slot @()
     Wait-Scenario 'V5READY' 35
     Write-Output "Isolated manual play active. QA slot $Slot"
+    if($ObserveSeconds -gt 0) {
+        $session=[Diagnostics.Stopwatch]::StartNew()
+        $seen=[System.Collections.Generic.HashSet[string]]::new()
+        while($session.Elapsed.TotalSeconds -lt $ObserveSeconds) {
+            $window=Read-Scenario
+            foreach($line in ($window -split '\r?\n')){
+                if($line -and $seen.Add($line)){ Add-Content -LiteralPath "$dir/events.log" -Value $line }
+            }
+            if($window -match 'V55SAVE write failed|Exception:'){throw 'Check events.log before continuing'}
+            $sec=[math]::Round($session.Elapsed.TotalSeconds,2)
+            $battery=(Invoke-Headset shell dumpsys battery | Select-String 'level:|temperature:') -join ' '
+            "$sec s $battery" | Add-Content "$dir/temperature.txt"
+            Start-Sleep -Seconds 5
+        }
+        $null=Read-Scenario
+        $events=Get-Content -LiteralPath "$dir/events.log"
+        $totals=foreach($name in 'V55CLICK','V55MISS','V55MENU','V55ACTION Take','V55ACTION Drop','V55POSE','V55SAVE','V5PERF') {
+            [pscustomobject]@{Name=$name; ObservedLogLines=@($events | Select-String -SimpleMatch $name).Count}
+        }
+        $totals | Export-Csv -NoTypeInformation "$dir/counts.csv"
+        [pscustomobject]@{Seconds=$session.Elapsed.TotalSeconds; Slot=$Slot; ForegroundChecked=$true;
+             Scope='Log events only. Label misses and accidental actions against player intent.'} |
+             ConvertTo-Json | Set-Content "$dir/observed.json"
+    }
 } elseif($Mode -eq 'Verify') {
     foreach($first in 1,2) {
         $mask=0

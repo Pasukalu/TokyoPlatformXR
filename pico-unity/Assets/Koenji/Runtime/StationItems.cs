@@ -189,9 +189,13 @@ namespace Koenji
                 Debug.Log("V5ITEMRECOVER " + nm);
                 return;
             }
+            if(MenuOpen || trainingStep>=0) return;
+            if(intent.action==HandAction55.Carry && !intent.gripValid) return;
             var ray = input.ray;
             var at = ray.GetPoint(input.gaze ? .48f : .18f);
             if (input.gaze) at += Head.right * .105f - Head.up * .13f;
+            if(intent.gripValid) at=intent.gripPoint;
+            else if(input.hand && input.nearValid) at=input.pinchPoint+ray.direction*.047f;
             Quaternion q = input.grip;
             if (item.can) q *= Quaternion.Euler(-10, 0, 0);
             else if (held.name != "Item_Flashlight") q *= Quaternion.Euler(-69, 180, 0);
@@ -204,7 +208,7 @@ namespace Koenji
             // Near grab only with tracked thumb and index. A distant large collider must not steal the ray.
             if (input.hand && input.nearValid)
             {
-                Collider near = null; float nearD = .115f;
+                Collider near = null; float nearD = gestureSettings.reach;
                 foreach (var kv in interactive)
                 {
                     var c = kv.Value;

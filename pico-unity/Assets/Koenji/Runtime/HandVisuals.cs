@@ -21,6 +21,9 @@ namespace Koenji
         LineRenderer ghostHalo, ghostThumb, ghostIndex, ghostWrist, ghostLinkA, ghostLinkB;
         Transform ghostRoot;
         readonly LineRenderer[] folded=new LineRenderer[3];
+        LineRenderer socket55,marker55,preview55,target55;
+        bool occupied55;
+        public int lesson=-1;
         Material lineMat, nodeMat, tipMat;
 
         static readonly Color ColIdle   = new Color(0.94f, 0.96f, 0.92f, 0.52f);
@@ -34,6 +37,10 @@ namespace Koenji
             nodeMat = new Material(sh) { color = new Color(0.32f, 0.86f, 0.76f, 0.72f) };
             tipMat  = new Material(sh) { color = new Color(0.98f, 0.88f, 0.68f, 0.92f) };
 
+            socket55=MakeLine("Wrist socket",.004f,.004f,41);
+            marker55=MakeLine("Stamp",.006f,.006f,22);
+            preview55=MakeLine("Placement preview",.008f,.008f,5);
+            target55=MakeLine("Practice target",.007f,.007f,49);
             beam      = MakeLine("SpatialBeam", 0.0042f, 0.0018f, 12);
             arc       = MakeLine("TeleportArc", 0.0072f, 0.0062f, 18);
             ring      = MakeLine("TeleportRing", 0.011f, 0.011f, 28); ring.loop = true;
@@ -130,10 +137,14 @@ namespace Koenji
             Vector3 right = Vector3.Cross(Vector3.up, fwd).normalized;
             Vector3 up = Vector3.up;
             if(left) right=-right;
-            Vector3 basePos = head.position + fwd*.75f + right*.26f - up*.052f;
+            Vector3 basePos = head.position + fwd*.75f + right*(lesson>=0?.322f:.26f) - up*(lesson>=0?-.016f:.052f);
+            if(lesson==0 || lesson==1 || lesson==5)pinch=0;
+            if(lesson==6 || lesson==7 || lesson==8)
+                basePos+=(lesson==6?fwd:right)*Mathf.SmoothStep(-.05f,.06f,pinch);
             float gap = Mathf.Lerp(.085f, .018f, pinch);
             Vector3 thumb = basePos - right * (gap * .5f) + up * .012f;
             Vector3 index = basePos + right * (gap * .5f) + up * .012f;
+            if(lesson==4) index=Vector3.Lerp(index,basePos-up*.058f,pinch);
             Vector3 wrist = basePos - up * .17f - right * .015f;
             Vector3 u = Vector3.Cross(fwd, up).normalized;
             Vector3 v = Vector3.Cross(u, fwd).normalized;
@@ -162,6 +173,15 @@ namespace Koenji
                 finger.SetPosition(2,root+up*(.043f-.005f*j)+fwd*.02f);
                 finger.SetPosition(3,root+up*.034f+fwd*.049f);
                 finger.SetPosition(4,root+up*.009f+fwd*.05f);
+                if(lesson==0 || lesson==5 || lesson==8) {
+                    finger.SetPosition(3,root+up*.08f);
+                    finger.SetPosition(4,root+up*(.105f-j*.008f)+right*.007f*j);
+                }
+                if(((lesson==6 || lesson==7) && j==0) || lesson==9 && j==2){
+                    finger.SetPosition(3,root+up*.072f);
+                    finger.SetPosition(4,Vector3.Lerp(root+up*.10f,thumb,pinch));
+                    ghostLinkB.SetPosition(4,knuckle+up*.13f);
+                }
                 finger.startColor=finger.endColor=new Color(.44f,.86f,.75f,.61f);
             }
             Color lc = new Color(.42f, .86f, .78f, .55f);
@@ -290,8 +310,8 @@ namespace Koenji
                 turnLPill.gameObject.SetActive(false); turnRPill.gameObject.SetActive(false); dropPill.gameObject.SetActive(false);
             }
 
-            bool showRay = !input.gaze;
-            bool showTeleport = landing && (warpActive || input.hand);
+            bool showRay = !input.gaze && !occupied55;
+            bool showTeleport = !occupied55 && landing && (warpActive || input.hand);
 
             if (showRay && !showTeleport)
             {
@@ -345,6 +365,42 @@ namespace Koenji
             {
                 arc.enabled = ring.enabled = ringInner.enabled = false;
             }
+        }
+
+        public void RenderGesture(GestureIntent state,Transform head,GestureTuning t,bool training)
+        {
+            var x=head.right;var y=head.up;
+            occupied55=state.consumed;
+            socket55.enabled=state.ringVisible;
+            marker55.enabled=state.ringVisible || state.gripValid;
+            preview55.enabled=state.preview;
+            if(!training){target55.enabled=false;lesson=-1;}
+            if(socket55.enabled){
+                SetLoop(socket55,state.socket+Vector3.up*.021f,x,y,t.ringRadius*.78f);
+                socket55.startColor=socket55.endColor=Color.Lerp(ColIdle,new Color(1,.72f,.27f),state.fraction);
+            }
+            if(marker55.enabled){
+                SetLoop(marker55,state.gripValid?state.gripPoint:state.marker+Vector3.up*.021f,x,y,state.gripValid?.055f:.012f);
+                marker55.startColor=marker55.endColor=ColWarp;
+            }
+            if(preview55.enabled){
+                Vector3 p=state.placement;
+                x=Vector3.Cross(Vector3.up,p-head.position).normalized*.65f;
+                y=Vector3.up*.57f;
+                preview55.SetPosition(0,p-x-y);preview55.SetPosition(1,p+x-y);
+                preview55.SetPosition(2,p+x+y);preview55.SetPosition(3,p-x+y);preview55.SetPosition(4,p-x-y);
+                preview55.startColor=preview55.endColor=ColWarp;
+            }
+        }
+        public void Practice(int step,Transform head,Vector3 point,bool hot)
+        {
+            lesson=step;target55.enabled=step>=0 && step<=5;
+            if(!target55.enabled)return;
+            var x=head.right;var y=head.up;
+            var col=hot?ColWarp:new Color(1,.67f,.20f);
+            float pulse=1+.04f*Mathf.Sin(Time.unscaledTime*5);
+            SetLoop(target55,point,x,y,(step>=4?.070f:.109f)*pulse);
+            target55.startColor=target55.endColor=col;
         }
 
         static void SetNodes(Transform[] nodes, bool active, Vector3[] pts)

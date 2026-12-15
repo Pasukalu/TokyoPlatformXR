@@ -533,6 +533,36 @@ namespace Koenji
             sheet.rotation = Quaternion.LookRotation(dir, Vector3.up);
         }
 
+        RectTransform practiceTicket;
+        Image ticketSeal;
+        public void PracticeTicket(bool show,bool held,Vector3 center)
+        {
+            if(show && !practiceTicket) {
+                practiceTicket=Plane("乗車練習券",null,380,192,.00027f,51);
+                Box(practiceTicket,0,0,380,192,paper,roundBox);
+                Box(practiceTicket,0,0,380,49,ink,roundBox);
+                Type(practiceTicket,"JC   07      KŌENJI    /    04",17,4,348,39,24,paper);
+                Type(practiceTicket,"2026  →  2126",18,53,255,80,39,ink);
+                for(int j=0;j<7;j++)Box(practiceTicket,274,58+j*18,2,10,gold);
+                ticketSeal=Box(practiceTicket,290,80,70,70,orange,roundPill);
+                Type(practiceTicket,"百",290,80,70,70,40,paper,TextAnchor.MiddleCenter);
+                Box(practiceTicket,20,134,232,3,orange);
+                Type(practiceTicket,"高 円 寺         17 : 18",21,139,230,40,22,green);
+            }
+            if(!practiceTicket)return;
+            practiceTicket.gameObject.SetActive(show);
+            if(!show)return;
+            practiceTicket.SetPositionAndRotation(center,eye.transform.rotation);
+            ticketSeal.color=held?green:orange;
+        }
+        public void PlaceAction(Vector3 point)
+        {
+            Vector3 away=Vector3.ProjectOnPlane(point-eye.transform.position,Vector3.up);
+            if(away.sqrMagnitude<.8f || away.sqrMagnitude>3.5f) return;
+            sheet.position=point;
+            sheet.rotation=Quaternion.LookRotation(away,Vector3.up);
+        }
+
         public void Paint(int tab, bool future, int stamps, int recycle, string[] tabNames, string[] lines,
             string leftCol, string rightCol, string fullBody, string name, string goal, string guidance, int page=0)
         {

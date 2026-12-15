@@ -102,6 +102,7 @@ namespace Koenji.Editor
                 Invoke(g,"OnApplicationPause",true);
                 Invoke(g,"OnApplicationPause",false);
                 Test(post.page==10,"pause callback retains stage");
+                V55GestureProof.Run(g,board,input);
                 Debug.Log("V55INPUT PASS simulated only");
                 EditorApplication.Exit(0);
             } catch(Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }

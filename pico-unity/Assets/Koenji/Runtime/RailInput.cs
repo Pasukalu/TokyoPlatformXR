@@ -28,8 +28,8 @@ namespace Koenji
         public float pinchStrength;
         public bool leftHanded;
         public string InputMode => hand ? "hand" : (!gaze && active.isValid ? "controller" : "gaze");
-        public readonly Vector3[] leftPoints = new Vector3[7];  // Wrist, Palm, Thumb, Index, Middle, Ring, Little
-        public readonly Vector3[] rightPoints = new Vector3[7];
+        public readonly Vector3[] leftPoints = new Vector3[9];  // Wrist, Palm, Thumb, Index, Middle, Ring, Little
+        public readonly Vector3[] rightPoints = new Vector3[9];
 
         bool wasSelect, wasMenu, wasUse, wasDrop, wasWarp, wasBack, wasShutter, turned;
         public bool began, released, pressed, nearValid;
@@ -38,6 +38,13 @@ namespace Koenji
         bool waitOpen=true, wristConsumed;
         float handSeenAt=-9f;
         readonly HandSignal leftSignal=new HandSignal(),rightSignal=new HandSignal();
+        public void Configure(GestureTuning settings) { leftSignal.tuning=rightSignal.tuning=settings; }
+        public bool indexActive => leftSignal.Down || rightSignal.Down;
+        public Ray LeftRay => leftSignal.Aim;
+        public Ray RightRay => rightSignal.Aim;
+        public bool LeftReady => leftSignal.Valid;
+        public bool RightReady => rightSignal.Valid;
+        public bool allowWristShortcuts;
         public void Suspend()
         {
             leftSignal.Reset(); rightSignal.Reset(); handOwner=0; waitOpen=true;
@@ -84,7 +91,8 @@ namespace Koenji
         static readonly int[] KeyJoints = {
             (int)HandJoint.JointWrist, (int)HandJoint.JointPalm,
             (int)HandJoint.JointThumbTip, (int)HandJoint.JointIndexTip,
-            (int)HandJoint.JointMiddleTip, (int)HandJoint.JointRingTip, (int)HandJoint.JointLittleTip
+            (int)HandJoint.JointMiddleTip, (int)HandJoint.JointRingTip, (int)HandJoint.JointLittleTip,
+            (int)HandJoint.JointIndexProximal,(int)HandJoint.JointLittleProximal
         };
 #endif
 
@@ -151,7 +159,7 @@ namespace Koenji
                     if(!pick) wristConsumed=false;
                     // Optional two-hand shortcuts. Keep well separated from the active fingertip.
                     var support=l?rightPoints:leftPoints;
-                    if((l?rightTracked:leftTracked) && nearValid && support[1].y>head.position.y-.55f) {
+                    if(allowWristShortcuts && (l?rightTracked:leftTracked) && nearValid && support[1].y>head.position.y-.55f) {
                         Vector3 palm=support[1], toHead=(head.position-palm).normalized;
                         palmMenuVisible=true;
                         palmMenuPos=palm+toHead*.085f+Vector3.up*.05f;

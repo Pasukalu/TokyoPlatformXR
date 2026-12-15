@@ -9,17 +9,24 @@ namespace Koenji
         float chipCooldown, clickedAt=-8f;
         void CancelPointer()
         {
-            click.Cancel(); input.Suspend();
+            click.Cancel(); input.Suspend(); intent.Reset();
             menuDwell=skipDwell=startDwell=dwell=0;
             lastKey=""; chipCooldown=Time.unscaledTime+.45f;
         }
         bool ReleasedOn(string key)
         {
+            if(input.began) pressTime=Time.unscaledTime;
             bool fire=click.Step(key,input.pointer,input.began,input.released,input.pressed,Time.unscaledDeltaTime);
+            if(click.Cancelled || input.released && !fire) {
+                cancelClicks++;
+                if(store.Isolated)Debug.Log("V55MISS "+key+" cancelled="+click.Cancelled+" count="+cancelClicks);
+            }
             if(click.Cancelled) Hint(L("已取消 · 对准后再捏合","キャンセル · 狙い直してピンチ","Cancelled · aim and pinch again"),1.4f);
             if (fire) {
+                dispatchMs=(float)((Time.realtimeSinceStartupAsDouble-sampleBegan)*1000);
+                goodClicks++;clickMs=1000*(Time.unscaledTime-pressTime);
                 input.Click(); clickedAt=Time.unscaledTime;
-                Debug.Log("V55CLICK source="+input.InputMode+" pointer="+input.pointer+" action="+key);
+                Debug.Log("V55CLICK source="+input.InputMode+" pointer="+input.pointer+" action="+key+" holdMs="+clickMs+" dispatchMs="+dispatchMs);
             }
             return fire;
         }
@@ -56,7 +63,7 @@ namespace Koenji
                 chair?L("起身","立つ","Stand up"):L("选择地面传送","床を選んで移動","Teleport to floor"),
                 held?L("放下手中物品","手から離す","Put down"):L("回到站台起点","出発点へ","Return to start"),
                 held?L("使用手中物品","使う","Use item"):L("保存旅程","旅を保存","Save journey"),
-                TutorialActive?L("跳过教学","ガイドを省略","Skip tutorial"):L("操作帮助","操作ガイド","Controls"),
+                TutorialActive?L("跳过教学","ガイドを省略","Skip tutorial"):L("掌心 · 练习与设置","手のひら · 練習","Palm · Practice"),
                 L("主菜单 · 探索","メインメニュー","Main menu"),L("继续探索","探索に戻る","Continue")
             };
         }
@@ -78,7 +85,7 @@ namespace Koenji
                             Save(); Hint(L("请转向邮局柜台","窓口の方を向いてください","Turn towards the counter")); return;
                         }
                         if(post.page>=6 && post.page<10) return;
-                        post.Drive(true,true,lang,Vector3.Distance(EyeFloor,post.transform.position),volMaster/5f,volMaster*volSfx/25f);
+                        post.Drive(true,true,lang,Vector3.Distance(EyeFloor,post.transform.position),volMaster*musicLevel/25f,volMaster*volSfx/25f);
                         PressPost(post.page==3?(slot==0?-1:1):0); return;
                     case 2: ShowPanel(1); return;
                     case 3: ShowControls(); return;
@@ -98,7 +105,7 @@ namespace Koenji
                 case 4: ToggleMenu(); if(chair) Stand(); else { warpArmed=true; Hint(L("轻捏地面青色落点","青い着地点でピンチ","Pinch the teal landing point")); } break;
                 case 5: ToggleMenu(); if(held) Drop(); else Home(); break;
                 case 6: if(held) { ToggleMenu(); UseItem(); } else ManualSave(); break;
-                case 7: if(TutorialActive) { ToggleMenu(); SkipTutorial(); } else ShowControls(); break;
+                case 7: if(TutorialActive) { ToggleMenu(); SkipTutorial(); } else ShowPanel(7); break;
             }
         }
         void ManualSave()

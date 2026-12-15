@@ -22,6 +22,8 @@ if(!$InputOnly) {
     Invoke-StationEditor 'play' 'V55Art.Regression' '' '^KOENJI PLAY OK'
 }
 Invoke-StationEditor 'input' 'V55InputProof.Run' '' '^V55INPUT PASS'
+if(!(Select-String -LiteralPath "$dest/input.log" -Pattern '^V55LESSON PASS 10') -or
+   !(Select-String -LiteralPath "$dest/input.log" -Pattern '^V55GESTURE PASS simulated only')){ throw 'Incomplete hand proof' }
 if($Build){
     Invoke-StationEditor 'art' 'V55Art.Prepare' '-quit' '^V55ART final'
     Invoke-StationEditor 'bake' 'V55Art.BakeTrees' '-quit' '^V55GROVE near='
