@@ -132,6 +132,23 @@ namespace Koenji.Editor
         }
         [MenuItem("高円寺/4  生成本地 Android APK")]
         public static void Apk()=>Build(false);
+        public static void ApkFirstTrip(){
+            buildVersion="5.5.1"; buildCode=551; buildApkName="Koenji-XR-V5.5.1.apk";
+            var output=Path.Combine(Output,buildApkName);
+            if(File.Exists(output))throw new IOException("Protect existing candidate "+output);
+            if(!AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/TidePost.prefab")
+                || !AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Resources/Brand/Reunion55.png"))
+                throw new Exception("Missing V5.5 Tide assets");
+            var version=PlayerSettings.bundleVersion;
+            var code=PlayerSettings.Android.bundleVersionCode;
+            try { Build(false); }
+            finally {
+                PlayerSettings.bundleVersion=version;
+                PlayerSettings.Android.bundleVersionCode=code;
+                AssetDatabase.SaveAssets();
+            }
+            Debug.Log("V55FIRST APK "+output+" bytes="+new FileInfo(output).Length);
+        }
         public static void ApkV55(){
             buildVersion="5.5.0"; buildCode=550; buildApkName="Koenji-XR-V5.5.apk";
             if (!AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/TidePost.prefab")

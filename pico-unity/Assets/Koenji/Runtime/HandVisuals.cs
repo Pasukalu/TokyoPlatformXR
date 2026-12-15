@@ -376,8 +376,8 @@ namespace Koenji
             preview55.enabled=state.preview;
             if(!training){target55.enabled=false;lesson=-1;}
             if(socket55.enabled){
-                SetLoop(socket55,state.socket+Vector3.up*.021f,x,y,t.ringRadius*.78f);
-                socket55.startColor=socket55.endColor=Color.Lerp(ColIdle,new Color(1,.72f,.27f),state.fraction);
+                SetLoop(socket55,state.socket+Vector3.up*.021f,x,y,t.ringRadius);
+                socket55.startColor=socket55.endColor=state.fraction>1?ColWarp:Color.Lerp(ColIdle,new Color(1,.72f,.27f),state.fraction);
             }
             if(marker55.enabled){
                 SetLoop(marker55,state.gripValid?state.gripPoint:state.marker+Vector3.up*.021f,x,y,state.gripValid?.055f:.012f);

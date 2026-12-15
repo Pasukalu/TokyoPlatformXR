@@ -58,6 +58,8 @@ namespace Koenji.Editor
             int falseHits=0,misses=0,opens=0,closes=0,takes=0,drops=0,clicks=0;
             int downAt=-1,upAt=-1,openAt=-1,takeAt=-1,dropAt=-1;
             for(int j=0;j<20;j++){
+                // Ticket is dropped at the simulated hand. Clear it before testing the independent wrist gesture.
+                g.ResetItems();
                 bool left=j%2==0;
                 input.leftTracked=left; input.rightTracked=!left;
                 input.hand=true;input.gaze=false;input.pointer=left?1:2;
@@ -95,8 +97,7 @@ namespace Koenji.Editor
                 if(!g.MenuOpen)closes++;
                 BothOff();
                 g.ResetItems();var col=g.FindSite("Item_Ticket_2026");
-                float stale=(at-col.bounds.center).magnitude;Physics.SyncTransforms();
-                if(j<3)Debug.Log("V55FIXTURE reset "+j+" stale="+stale+" synced="+(at-col.bounds.center).magnitude);
+                Check((at-col.bounds.center).magnitude>.25f,"reset clears hand space");
                 col.transform.position+=at-col.bounds.center;Physics.SyncTransforms();
                 Check((at-col.bounds.center).magnitude<.001f,"fixture ticket centre");
                 input.leftTracked=left;input.rightTracked=!left;
@@ -126,6 +127,38 @@ namespace Koenji.Editor
             Debug.Log("V55GESTURE simulated Hz=90 trials=20 opens="+opens+" closes="+closes+" UI="+clicks+" takes="+takes+" drops="+drops+" false="+falseHits+" miss="+misses+
                 " framesAfterThreshold wrist="+openAt+" indexDown="+downAt+" indexUp="+upAt+" take="+takeAt+" drop="+dropAt);
             Check(opens==20 && closes==20 && clicks==20 && takes==20 && drops==20 && falseHits==0 && misses==0,"repeated interactions");
+            // A passing palm, head sway, a closed hand returning to tracking and a competing
+            // near object must not open a menu. Only an intentional inward stroke may open it.
+            var wristTest=new GestureIntent();
+            var sample=new Vector3[9];
+            Palm(sample,true,at,x,y);
+            var pose=HandPose55.Read(sample,true,true,cam.position,t);
+            var space=new HandContext55{eye=cam.position,right=x,forward=cam.forward,pointingHand=1};
+            void HoldFor(int n){
+                for(int j=0;j<n;j++){
+                    wristTest.Step(pose,default,space,t,dt);
+                    if(wristTest.fired!=HandEvent55.None)throw new Exception("unexpected wrist event");
+                }
+            }
+            HoldFor(10);Check(!wristTest.consumed,"brief palm");
+            space.nearLeft=1; HoldFor(56);Check(!wristTest.consumed,"item before wrist");
+            space.nearLeft=0;space.ui=true;HoldFor(60);Check(!wristTest.consumed,"UI before wrist");
+            space.ui=false;HoldFor(65);Check(wristTest.ringVisible,"wrist armed");
+            space.eye+=x*t.ringShift;pose.wrist+=x*t.ringShift;HoldFor(24);
+            pose=default;HoldFor(1);Check(!wristTest.ringVisible,"wrist lost");
+            var missingThumb=511 & ~(1<<2);
+            Palm(sample,true,at,x,y,true);
+            pose=HandPose55.Read(sample,false,true,cam.position,t,missingThumb);
+            Check(pose.grabOnly && pose.fist && !pose.spread && !pose.facing,"limited pose");
+            Check(!HandPose55.Read(sample,false,true,cam.position,t,missingThumb & ~(1<<1)).valid,"missing palm");
+            space.nearLeft=1;HoldFor(50);Check(wristTest.action==HandAction55.None,"closed reentry");
+            Palm(sample,true,at,x,y);
+            pose=HandPose55.Read(sample,true,true,cam.position,t);HoldFor(14);
+            Palm(sample,true,at,x,y,true);
+            pose=HandPose55.Read(sample,false,true,cam.position,t,missingThumb);
+            HoldFor(10);wristTest.Step(pose,default,space,t,dt);
+            Check(wristTest.fired==HandEvent55.Take,"occluded thumb after open");
+            Debug.Log("V55WRIST PASS short palm, near, UI, sway, loss, closed reentry and partial fist");
             var a=new GestureIntent();var ctx=new HandContext55{eye=cam.position,right=x,forward=cam.forward,motion=true,snap=true};
             var neutral=new HandPose55 {valid=true,indexGap=.068f,midGap=.077f,pinkGap=.11f,thumb=at,middle=at,palm=at};
             HandPose55 l=neutral,r=neutral;

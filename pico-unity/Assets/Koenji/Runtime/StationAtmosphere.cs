@@ -269,6 +269,7 @@ namespace Koenji
             future = next;
             board.Display(future, lang, Goals());
             day.SetActive(!future); ruins.SetActive(future);
+            tutorialShownStep=-99;
             train.gameObject.SetActive(!future);
             if (puddleAmb) { if (future) puddleAmb.Play(); else puddleAmb.Stop(); }
             Show(terminal, "Lamp_2026", !future); Show(terminal, "Lamp_2126", future);
@@ -299,6 +300,15 @@ namespace Koenji
         public void BeginTransit()
         {
             if (Crossing) return;
+            CancelPointer();
+            if(!future && PostFootprint(EyeFloor)) {
+                if(MenuOpen)ToggleMenu();
+                Hint(L("前方是未来邮局，请先移到旁边空地。","未来の郵便局と重なります。通路に移動してください。","The future post office occupies this spot. Move to clear floor first."),5f);
+                return;
+            }
+            board.ShowTutorial(false);
+            if(tutorialBeacon)tutorialBeacon.SetActive(false);
+            if(tutorialFocus)tutorialFocus.SetActive(false);
             board.Open(false); photo = warpArmed = false;
             if (chair) Stand();
             if (held && held.name != "Item_Flashlight" && held.name != "Item_ICCard")

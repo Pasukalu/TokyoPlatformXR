@@ -17,7 +17,10 @@ function Invoke-TestHeadset {
             if($case -eq 'changed' -and $state.reads -gt 0){return '99'}
             return '17'
         }
-        'shell dumpsys package ' {return "versionCode=550 versionName=5.5.0"}
+        'shell dumpsys package ' {
+            if($case -eq 'candidate'){return 'versionCode=551 versionName=5.5.1'}
+            return "versionCode=550 versionName=5.5.0"
+        }
         'shell dumpsys power' {
             if($case -eq 'sleep' -and $state.reads -gt 1){return 'mWakefulness=Asleep'}
             return 'mWakefulness=Awake'
@@ -39,14 +42,16 @@ function Invoke-TestHeadset {
         default {throw "Unexpected operation $line"}
     }
 }
-foreach($case in 'warning','sleep','changed','complete'){
+foreach($case in 'warning','sleep','changed','complete','candidate','mismatch'){
     $state=@{launched=$false;reads=0}
     $failure=$null
     try {
-        & "$testRoot/tools/v55-device.ps1" -Device SIM -Adb Invoke-TestHeadset -Mode Hands -Slot 1234 -ObserveSeconds 1 | Out-Null
+        & "$testRoot/tools/v55-device.ps1" -FirstTrip:($case -in 'candidate','mismatch') -Device SIM -Adb Invoke-TestHeadset -Mode Hands -Slot 1234 -ObserveSeconds 1 | Out-Null
     } catch { $failure=$_.Exception.Message }
     $folder=(Get-ChildItem "$testRoot/logs/V55" -Directory -Filter 'device-*' | Sort-Object Name -Descending | Select-Object -First 1).FullName
-    if($case -eq 'complete'){
+    if($case -eq 'mismatch'){
+        if($state.launched -or $failure -ne 'Expected 5.5.1 / 551'){throw 'Wrong version not rejected before launch'}
+    } elseif($case -in 'complete','candidate'){
         if($failure){throw $failure}
         $done=Get-Content "$folder/observed.json" -Raw|ConvertFrom-Json
         if(!$done.ForegroundChecked -or $done.Seconds -lt 1 -or !(Select-String -LiteralPath "$folder/events.log" -SimpleMatch 'n=3')){throw 'Missing final sample'}

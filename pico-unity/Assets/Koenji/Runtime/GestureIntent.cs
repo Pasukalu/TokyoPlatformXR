@@ -10,6 +10,7 @@ namespace Koenji
         public float cutoff=2.6f, positionBeta=14, directionBeta=9;
         public float chordClose=.027f, chordOpen=.046f, engage=.115f, release=.065f, cooldown=.25f;
         public float facing=.54f, upwards=.46f, palmHold=.52f, ringWait=.42f, ringShift=.084f, ringRadius=.045f;
+        public float wristSettle=.15f,wristMotion=.028f,wristMaxDepth=.62f,grabSlack=.036f,grabGrace=.055f;
         public float reach=.103f, touch=.029f, pushTime=.12f, fistRatio=.86f, openRatio=1.25f;
         public float deadZone=.028f, fullStroke=.118f, snapStroke=.072f, turnRate=57f;
         public float gain=1.32f, response=23f, clickGrace=.085f, lostHold=.45f;
@@ -17,12 +18,15 @@ namespace Koenji
 
     public struct HandPose55
     {
-        public bool valid, spread, fist, pointing, facing, upward;
+        public bool valid, spread, fist, pointing, facing, upward, grabOnly;
         public Vector3 palm,wrist,index,thumb,middle,little;
         public float midGap, pinkGap, indexGap;
-        public static HandPose55 Read(Vector3[] p,bool tracked,bool left,Vector3 eye,GestureTuning t)
+        public static HandPose55 Read(Vector3[] p,bool tracked,bool left,Vector3 eye,GestureTuning t,int mask=0)
         {
-            if(!tracked || p.Length<9) return default;
+            // An occluded thumb cannot confirm a click. The palm and three curled
+            // fingertips can still maintain an already armed near grab.
+            const int core=(1<<0)|(1<<1)|(1<<3)|(1<<4)|(1<<7)|(1<<8);
+            if(p.Length<9 || !tracked && ((mask&core)!=core || (mask&96)==0))return default;
             Vector3 across=p[7]-p[8], along=(p[7]+p[8])*.5f-p[0];
             var normal=Vector3.Cross(across,along)*(left?1:-1);
             if(normal.sqrMagnitude<.0000001f || (p[1]-eye).sqrMagnitude>1.5f) return default;
@@ -30,6 +34,10 @@ namespace Koenji
             float size=Mathf.Clamp(across.magnitude,.052f,.091f);
             float a=(p[3]-p[1]).magnitude/size,b=(p[4]-p[1]).magnitude/size;
             float c=(p[5]-p[1]).magnitude/size,d=(p[6]-p[1]).magnitude/size;
+            if(!tracked) {
+                bool curl=a<t.fistRatio && b<t.fistRatio && ((mask&32)==0 || c<t.fistRatio) && ((mask&64)==0 || d<t.fistRatio);
+                return new HandPose55{valid=true,palm=p[1],wrist=p[0],grabOnly=true,fist=curl};
+            }
             return new HandPose55 {
                 valid=true,palm=p[1],wrist=p[0],thumb=p[2],index=p[3],middle=p[4],little=p[6],
                 midGap=(p[2]-p[4]).magnitude,pinkGap=(p[2]-p[6]).magnitude,indexGap=(p[2]-p[3]).magnitude,
@@ -49,6 +57,7 @@ namespace Koenji
         public int nearLeft,nearRight,touchLeft,touchRight;
         public Vector3 eye,right,forward;
         public bool indexDown;
+        public int pointingHand;
     }
 
     // Independent of the input backend. A pose must return to neutral after cancellation.
@@ -63,10 +72,13 @@ namespace Koenji
         public bool consumed, ringVisible, preview, gripValid;
         public int losses,recoveries;
         bool hadLeft,hadRight,armedLeft,armedRight,snapped,contactLock,gripLost;
+        float wristL,wristR;
+        Vector3 previousL,previousR,wristStart;
         float elapsed,offTime,cool,quietLeft,quietRight,lossTime;
         Vector3 origin,axisX,axisZ,stroke;
         public void Reset()
         {
+            wristL=wristR=0;
             action=HandAction55.None; owner=target=0; elapsed=offTime=quietLeft=quietRight=0;
             armedLeft=armedRight=snapped=gripLost=false;
             move=default; turn=0; preview=ringVisible=gripValid=consumed=false; fired=HandEvent55.None;
@@ -93,6 +105,17 @@ namespace Koenji
             return p.valid && !p.fist && gap<t.chordClose && gap+.009f<p.indexGap &&
                     gap+.006f<(pink?p.midGap:p.pinkGap);
         }
+        static bool WristReady(HandPose55 p,HandContext55 c,GestureTuning t,int side,float dt,ref float time,ref Vector3 basePoint)
+        {
+            var delta=p.wrist-c.eye;
+            bool candidate=p.valid && p.spread && p.facing && !p.upward && !p.grabOnly &&
+                !c.ui && !c.menu && !c.held && !c.indexDown && (c.pointingHand==0 || c.pointingHand==side) &&
+                (side==1?c.nearLeft:c.nearRight)==0 &&
+                Vector3.Dot(delta,c.forward)>.12f && delta.sqrMagnitude<t.wristMaxDepth*t.wristMaxDepth;
+            if(!candidate){time=0;return false;}
+            if(time==0 || (basePoint-delta).sqrMagnitude>t.wristMotion*t.wristMotion){basePoint=delta;time=0;}
+            time+=dt;return time>=t.wristSettle;
+        }
         public void Step(HandPose55 l,HandPose55 r,HandContext55 c,GestureTuning t,float dt)
         {
             fired=HandEvent55.None; consumed=ringVisible=preview=gripValid=false; move=default;turn=fraction=0;
@@ -104,6 +127,8 @@ namespace Koenji
             Neutral(l,ref armedLeft,ref quietLeft,dt,t); Neutral(r,ref armedRight,ref quietRight,dt,t);
             if(c.touchLeft==0 && c.touchRight==0 && (l.valid || r.valid)) contactLock=false;
             if(cool>0){cool-=dt;return;}
+            bool wl=WristReady(l,c,t,1,dt,ref wristL,ref previousL);
+            bool wr=WristReady(r,c,t,2,dt,ref wristR,ref previousR);
             if(action==HandAction55.None) {
                 // Index clicks win on ordinary UI. The only menu chord is the right pinky close.
                 bool a=armedLeft && l.valid,b=armedRight && r.valid;
@@ -113,17 +138,21 @@ namespace Koenji
                 else if(c.menu || c.ui || c.held)return;
                 else if(!contactLock && !c.indexDown && a && l.pointing && c.touchLeft!=0)Start(HandAction55.Contact,1,c.touchLeft);
                 else if(!contactLock && !c.indexDown && b && r.pointing && c.touchRight!=0)Start(HandAction55.Contact,2,c.touchRight);
-                else if(a && l.facing && !l.fist && (l.spread || l.indexGap<t.indexAssist) && !l.upward)
+                else if(a && (wl || l.facing && !l.fist && l.indexGap<t.indexAssist && !l.upward && c.nearLeft==0))
                     Start(l.indexGap<t.indexAssist?HandAction55.Palm:HandAction55.Wrist,1);
                 else if(c.indexDown)return;
                 else if(c.motion && a && l.upward && Chord(l,false,t))Start(HandAction55.Move,1);
                 else if(c.motion && b && Chord(r,false,t))Start(HandAction55.Turn,2);
-                else if(b && r.facing && r.spread && !r.upward)Start(HandAction55.Wrist,2);
+                else if(b && wr)Start(HandAction55.Wrist,2);
                 else return;
                 var initial=owner==1?l:r;
                 axisX=c.right; axisZ=c.forward;
                 if(action==HandAction55.Preview)placement=c.eye+c.forward*1.35f;
-                if(action==HandAction55.Wrist) socket=initial.wrist+axisX*(owner==1?t.ringShift:-t.ringShift);
+                if(action==HandAction55.Wrist){
+                    wristStart=initial.wrist-c.eye;
+                    socket=initial.wrist+axisX*(owner==1?t.ringShift:-t.ringShift);
+                    elapsed=Mathf.Min(t.wristSettle,t.ringWait*.65f);
+                }
                 // Head-relative coordinates keep virtual locomotion out of the gesture signal.
                 origin=(initial.thumb+initial.middle)*.5f-c.eye; stroke=Vector3.zero;
             }
@@ -139,11 +168,15 @@ namespace Koenji
                 if(offTime>=t.release) Stop(t,HandEvent55.Drop);
                 return;
             }
+            if(p.grabOnly && action!=HandAction55.Grab){Stop(t);return;}
             if(!p.valid || (c.menu || c.ui || c.held) && action!=HandAction55.Preview){Stop(t);return;}
             consumed=true; fraction=Mathf.Clamp01(elapsed/Mathf.Max(t.engage,.01f));
             switch(action) {
                 case HandAction55.Grab:
-                    if(!p.fist || (owner==1?c.nearLeft:c.nearRight)!=target){Stop(t);break;}
+                    int nearby=owner==1?c.nearLeft:c.nearRight;
+                    if(nearby!=target || p.spread){Stop(t);break;}
+                    if(!p.fist){elapsed-=dt;offTime+=dt;if(offTime>t.grabGrace)Stop(t);break;}
+                    offTime=0;
                     if(elapsed>=t.engage){ action=HandAction55.Carry; fired=HandEvent55.Take; gripPoint=p.palm; gripValid=true; }
                     break;
                 case HandAction55.Contact:
@@ -151,6 +184,7 @@ namespace Koenji
                     if(elapsed>=t.pushTime){contactLock=true;Stop(t,HandEvent55.Touch);}
                     break;
                 case HandAction55.Wrist:
+                    if((owner==1?c.nearLeft:c.nearRight)!=0 || c.pointingHand!=0 && c.pointingHand!=owner){Stop(t);break;}
                     if(owner==2 && p.facing && Chord(p,true,t) && !c.indexDown) {
                         Start(HandAction55.Preview,2);
                         placement=c.eye+c.forward*1.35f; break;
@@ -163,12 +197,16 @@ namespace Koenji
                     if(owner==1 && p.indexGap<t.indexAssist){Start(HandAction55.Palm,1);break;}
                     if(!p.spread || c.indexDown){Stop(t);break;}
                     ringVisible=true; marker=p.wrist;fraction=Mathf.Clamp01(elapsed/t.ringWait);
-                    if(elapsed<t.ringWait) socket=p.wrist+axisX*(owner==1?t.ringShift:-t.ringShift);
+                    if(elapsed<t.ringWait) wristStart=p.wrist-c.eye;
+                    socket=c.eye+wristStart+axisX*(owner==1?t.ringShift:-t.ringShift);
                     var other=owner==1?r:l;
-                    if(other.valid && other.pointing && Vector3.Distance(other.index,p.wrist)<t.ringRadius) {
+                    if(elapsed>=t.ringWait && other.valid && other.pointing && Vector3.Distance(other.index,p.wrist)<t.ringRadius) {
                         Start(HandAction55.Push,owner);break;
                     }
-                    offTime=elapsed>=t.ringWait && Vector3.Distance(marker,socket)<t.ringRadius?offTime+dt:0;
+                    float inward=Vector3.Dot(marker-c.eye-wristStart,axisX)*(owner==1?1:-1);
+                    bool aligned=inward>=t.ringShift*.53f && Vector3.Distance(marker,socket)<t.ringRadius;
+                    offTime=elapsed>=t.ringWait && aligned?offTime+dt:0;
+                    if(offTime>0)fraction=1f+offTime/t.engage;
                     if(offTime>=t.engage)Stop(t,HandEvent55.Main);
                     break;
                 case HandAction55.Push:

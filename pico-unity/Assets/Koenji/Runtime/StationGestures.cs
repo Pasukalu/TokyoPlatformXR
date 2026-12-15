@@ -62,14 +62,19 @@ namespace Koenji
             RefreshMenu();
         }
 
-        int NearGrab(HandPose55 p)
+        int hoverProp;
+        int NearGrab(HandPose55 p,int side)
         {
-            if(!p.valid || !p.fist)return 0;
+            if(!p.valid || held || MenuOpen || Crossing || photo)return 0;
             if(trainingStep>=0) return trainingStep==4 && (p.palm-practicePoint).sqrMagnitude<.0225f?1:0;
-            int hit=0;float best=gestureSettings.reach;
+            bool tracking=intent.action==HandAction55.Grab && intent.owner==side;
+            int hit=0;float best=gestureSettings.reach+(tracking?gestureSettings.grabSlack:0);
+            float reach2=best*best;
             for(int i=0;i<props.Count;i++) {
+                if(tracking && i+1!=intent.target)continue;
                 var col=props[i].collider;
                 if(!col.enabled || !col.gameObject.activeInHierarchy) continue;
+                if(col.bounds.SqrDistance(p.palm)>reach2)continue;
                 float d=(col.ClosestPoint(p.palm)-p.palm).magnitude;
                 if(d<best){best=d;hit=i+1;}
             }
@@ -98,12 +103,23 @@ namespace Koenji
         bool ResolveHands() => SampleHands(Time.unscaledDeltaTime);
         bool SampleHands(float sampleTime)
         {
-            leftPose=HandPose55.Read(input.leftPoints,input.leftTracked,true,Head.position,gestureSettings);
-            rightPose=HandPose55.Read(input.rightPoints,input.rightTracked,false,Head.position,gestureSettings);
+            leftPose=HandPose55.Read(input.leftPoints,input.leftTracked,true,Head.position,gestureSettings,input.leftMask);
+            rightPose=HandPose55.Read(input.rightPoints,input.rightTracked,false,Head.position,gestureSettings,input.rightMask);
             bool lesson=trainingStep>=0;
             bool ui=click.Pressed || board.ChipPoint(input.ray,out _)>=0 || photo || Crossing || endingActive || warpArmed;
             if(!lesson && !MenuOpen && !ui)
                 ui=input.LeftReady && board.ChipPoint(input.LeftRay,out _)>=0 || input.RightReady && board.ChipPoint(input.RightRay,out _)>=0;
+            int leftNear=NearGrab(leftPose,1),rightNear=NearGrab(rightPose,2);
+            int activeSide=input.hand?(input.pointer==1 || input.pointer==11?1:2):0;
+            int near=activeSide==1?leftNear:activeSide==2?rightNear:0;
+            if(!lesson && store.Isolated && near!=hoverProp)Debug.Log("V55NEAR prop="+near+" hand="+activeSide);
+            hoverProp=lesson?0:near;
+            // Curling fingers can produce an index press before the fist is closed.
+            // Only transfer a pending press on this same object and same hand.
+            if(!lesson && near>0 && (activeSide==1?leftPose.fist:rightPose.fist) &&
+               click.Owns(props[near-1].t.name,input.pointer)){
+                click.Cancel();ui=board.ChipPoint(input.ray,out _)>=0 || warpArmed;
+            }
             var prev=intent.action;
             Vector3 ahead=Flat(Head.forward);
             var context=new HandContext55 {
@@ -111,7 +127,7 @@ namespace Koenji
                 ui=ui,menu=MenuOpen,held=lesson?trainingStep==5:HasItem,
                 motion=lesson?trainingStep==6 || trainingStep==7:gestureWalk && !chair && !PostPlaying,
                 snap=snap,training=lesson,indexDown=input.indexActive,
-                nearLeft=NearGrab(leftPose),nearRight=NearGrab(rightPose),
+                nearLeft=leftNear,nearRight=rightNear,pointingHand=activeSide,
                 touchLeft=Contact(leftPose),touchRight=Contact(rightPose)
             };
             if(lesson && trainingStep<4)context.ui=true;
@@ -143,13 +159,17 @@ namespace Koenji
                     case HandEvent55.Touch: Touch(ContactTarget(intent.target));break;
                 }
             }
+            if(!lesson && (intent.fired==HandEvent55.Drop || intent.fired==HandEvent55.Take)) RefreshGuideAfterInteraction();
             handVis.Render(input,false,false,false,false,Head.position,"");
             string cue="";
             switch(intent.action){
-                case HandAction55.Wrist:cue=L("腕上圆点移入金环 · 主菜单","手首の点を輪へ","Move wrist dot into ring · Menu");break;
+                case HandAction55.Wrist:cue=intent.fraction<1
+                    ? L("保持手腕平稳 · 等待金环","手首を止めて輪を待つ","Hold wrist still until the ring lights up")
+                    : L("青点移入金环 · 稍停打开","点を輪へ移して止める","Move dot into ring and hold");break;
                 case HandAction55.Preview:cue=MenuOpen?L("松开关闭","離して閉じる","Release to close"):L("松开放置掌心菜单","離して配置","Release to place palm menu");break;
                 case HandAction55.Palm:case HandAction55.Push:cue=L("保持 · 主菜单","そのまま · メニュー","Hold · Menu");break;
-                case HandAction55.Grab:case HandAction55.Carry:
+                case HandAction55.Grab:cue=L("握住片刻拿起","握ったまま少し待つ","Hold your fist to pick up");break;
+                case HandAction55.Carry:
                     cue=(!intent.gripValid && intent.action==HandAction55.Carry)?
                         L("物品已保留 · 请抬手","持ち物を保持 · 手を上げて","Item safe · Raise hand"):
                         (held?Title(held.name):"")+L(" · 张手放下"," · 開いて置く"," · Open to drop");break;

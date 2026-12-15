@@ -18,6 +18,24 @@ namespace Koenji
         readonly Text title, year, quest, progress, help, status, viewfinderLabel, timerBig;
         readonly Image dot, bar, flashOverlay;
         readonly RectTransform objective, tutorialCard, menuChip, skipChip;
+        readonly Image guideButton,hereButton;
+        readonly Text guideLabel,hereLabel;
+        public Vector3 GuidePoint => guideButton.rectTransform.TransformPoint(guideButton.rectTransform.rect.center);
+        public bool GuideVisible => guideButton.gameObject.activeInHierarchy;
+        public Vector3 HerePoint => hereButton.rectTransform.TransformPoint(hereButton.rectTransform.rect.center);
+        public void Guide(string label,string here)
+        {
+            guideButton.gameObject.SetActive(label.Length>0);
+            hereButton.gameObject.SetActive(here.Length>0);
+            hereLabel.text=here;
+            guideLabel.text=label; GuideHover(-1,false);
+        }
+        public void GuideHover(int chip,bool pressed)
+        {
+            var colour=chip==2?(pressed?orange:green):ink;
+            hereButton.color=chip==3?(pressed?orange:green):ink;
+            if(guideButton.color!=colour)guideButton.color=colour;
+        }
         readonly Text objectiveText, objectiveSub, tutorialTitle, tutorialBody, tutorialProgress, menuChipText, skipChipText;
         readonly Image menuChipBg, skipChipBg, utilTutorial, utilReset;
         readonly Text utilTutorialText, utilResetText;
@@ -256,6 +274,14 @@ namespace Koenji
             tutorialTitle = Type(tutorialCard, "", 28, 7, 554, 56, 34, paper);
             tutorialProgress = Type(tutorialCard, "", 590, 8, 282, 55, 24, C("FFDA91"), TextAnchor.MiddleRight);
             tutorialBody = Type(tutorialCard, "", 30, 83, 840, 146, 31, ink, TextAnchor.MiddleLeft);
+            guideButton=Box(tutorialCard,0,257,486,90,ink,roundPill);
+            Box(guideButton.rectTransform,20,22,46,46,gold,roundPill);
+            Type(guideButton.rectTransform,"›",20,18,46,46,36,paper,TextAnchor.MiddleCenter);
+            guideLabel=Type(guideButton.rectTransform,"",78,3,386,84,32,paper,TextAnchor.MiddleCenter);
+            hereButton=Box(tutorialCard,508,257,392,90,ink,roundPill);
+            hereLabel=Type(hereButton.rectTransform,"",8,3,376,84,31,paper,TextAnchor.MiddleCenter);
+            hereButton.gameObject.SetActive(false);
+            guideButton.gameObject.SetActive(false);
             tutorialCard.gameObject.SetActive(false);
 
             // Authentic 35mm Rangefinder Viewfinder (rule-of-thirds hairline grid + center focus brackets + 3-2-1 timer!)
@@ -379,6 +405,7 @@ namespace Koenji
         public void ShowTutorial(bool show, string title = "", string body = "", string progress = "", bool showSkip = true)
         {
             if (tutorialCard.gameObject.activeSelf != show) tutorialCard.gameObject.SetActive(show);
+            guideButton.gameObject.SetActive(false);hereButton.gameObject.SetActive(false);
             if (show)
             {
                 if (tutorialTitle.text != title) tutorialTitle.text = title;
@@ -511,13 +538,13 @@ namespace Koenji
         public int ChipPoint(Ray ray,out Vector3 point)
         {
             point=default;
-            for(int i=0;i<2;i++) {
-                var t=i==0?menuChip:skipChip;
+            for(int i=0;i<4;i++) {
+                var t=i==0?menuChip:i==1?skipChip:i==2?guideButton.rectTransform:hereButton.rectTransform;
                 if(!t.gameObject.activeInHierarchy) continue;
                 var plane=new UnityEngine.Plane(t.forward,t.position);
                 if(plane.Raycast(ray,out float d) && d<2f) {
-                    var p=ray.GetPoint(d); var xy=t.InverseTransformPoint(p);
-                    if(Mathf.Abs(xy.x)<=t.rect.width*.55f && Mathf.Abs(xy.y)<=t.rect.height*.76f) { point=p; return i; }
+                    var p=ray.GetPoint(d); Vector2 xy=(Vector2)t.InverseTransformPoint(p)-t.rect.center;
+                    if(Mathf.Abs(xy.x)<=t.rect.width*(i>=2?.5f:.55f) && Mathf.Abs(xy.y)<=t.rect.height*.76f) { point=p; return i; }
                 }
             }
             return -1;

@@ -45,6 +45,7 @@ namespace Koenji
         public bool LeftReady => leftSignal.Valid;
         public bool RightReady => rightSignal.Valid;
         public bool allowWristShortcuts;
+        public int leftMask,rightMask;
         public void Suspend()
         {
             leftSignal.Reset(); rightSignal.Reset(); handOwner=0; waitOpen=true;
@@ -62,6 +63,7 @@ namespace Koenji
             bool aim=PXR_HandTracking.GetAimState(side,ref state) && (state.aimStatus & HandAimStatus.AimRayValid)!=0;
             bool jointsOk=PXR_HandTracking.GetJointLocations(side,ref joints) && joints.isActive!=0 &&
                           joints.jointLocations!=null && joints.jointLocations.Length>=(int)HandJoint.JointMax;
+            int mask=0;
             skeleton=tips=jointsOk;
             if(jointsOk) for(int i=0;i<KeyJoints.Length;i++) {
                 var j=joints.jointLocations[KeyJoints[i]];
@@ -69,9 +71,10 @@ namespace Koenji
                 bool tracked=(j.locationStatus & flags)==flags;
                 var value=origin.TransformPoint(j.pose.Position.ToVector3());
                 tracked &= (value-head.position).sqrMagnitude<3.24f;
-                if(tracked) points[i]=value;
+                if(tracked){points[i]=value;mask|=1<<i;}
                 else { skeleton=false; if(i==2 || i==3) tips=false; }
             }
+            if(side==HandType.HandLeft)leftMask=mask;else rightMask=mask;
             Ray pointing=new Ray(head.position,head.forward);
             if(aim) {
                 var pose=state.aimRayPose;
@@ -118,6 +121,7 @@ namespace Koenji
 
             nearValid=wristDropVisible=handTrackingActive=handLost=false; pinchStrength=0; pointer=0;
             hand = false; gaze = true; pinching = false; holdingWalk = false;
+            leftMask=rightMask=0;
             leftTracked = false; rightTracked = false; palmMenuVisible = false;
             float handTurn = 0f;
 

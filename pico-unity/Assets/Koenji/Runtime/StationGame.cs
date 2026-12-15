@@ -457,7 +457,7 @@ namespace Koenji
             {
                 ConfigureTracking(); dwell = 0; menuDwell = skipDwell = 0f; startDwell = 0f;
                 originRetry = Time.time + 1f;
-                if (started && !atStartGate) Hint(L("已恢复旅程  ·  手部丢失时请抬起双手，或用视线打开右上菜单", "旅を再開  ·  手が見えない時は両手を上げるか、右上メニューを視線で", "Journey resumed  ·  raise hands if tracking drops, or gaze at the top-right MENU"), 4f);
+                if (started && !atStartGate) Hint(L("已恢复旅程  ·  手部丢失时请抬起一只手，或用视线打开右上菜单", "旅を再開  ·  手が見えない時は片手を上げるか、右上メニューを視線で", "Journey resumed  ·  raise one hand if tracking drops, or gaze at the top-right MENU"), 4f);
                 Debug.Log("V5RESUME app pause=false era=" + (future ? 2126 : 2026));
             }
         }
@@ -752,7 +752,7 @@ namespace Koenji
         public bool Clear(Vector3 p)
         {
             if (Mathf.Abs(p.x) > 3.18f || Mathf.Abs(p.z) > 53.05f) return false;
-            if (future && post && Mathf.Abs(p.x+1.9f)<1.26f && p.z>3.56f && p.z<5.22f) return false;
+            if (future && PostFootprint(p)) return false;
             p.y = 0;
             return !Physics.CheckCapsule(p + Vector3.up * .25f, p + Vector3.up * 1.57f, Radius, Solid, QueryTriggerInteraction.Ignore);
         }
@@ -1588,7 +1588,9 @@ namespace Koenji
         }
         void ShowTutorialStep()
         {
-            if (tutorialStep == tutorialShownStep || board == null) return;
+            var next=NextGuideAction();
+            if(board==null || tutorialStep==tutorialShownStep && shownAction==next && (next==GuideAction.None || board.GuideVisible))return;
+            shownAction=next;
             tutorialShownStep = tutorialStep; tutorialShownAt = Time.unscaledTime;
             string title, body, prog;
             switch (tutorialStep)
@@ -1601,39 +1603,30 @@ namespace Koenji
                     prog = "01 / 07  ·  " + L("开始", "はじめる", "Begin"); break;
                 case 1:
                     title = L("菜单就在手边", "メニューは手元に", "Your Menu Is Always At Hand");
-                    body = L("抬起非惯用手，用惯用手食指轻捏腕边「菜单」。\n单手/手柄：看右上「菜单」、站台终端或按菜单键。\n「旅程」标签写着下一步目标。",
-                             "利き手でない手を上げ、利き手の人差し指で手首の「メニュー」をピンチ。\n片手/コントローラ：右上「メニュー」、端末、メニューボタンでも可。\n「旅程」タブに次の目標があります。",
-                             "Raise your non-dominant hand and pinch its wrist MENU with your dominant index.\nOne-hand / controller: gaze top-right MENU, use the terminal, or press Menu.\nThe Journey tab shows your next goal.");
+                    body=L("一只手指向右上「菜单」，捏合再松开。\n也可让头朝向按钮，停留到按钮变橙。","片手で右上を狙いピンチして離す。\n顔を向けて待っても開きます。","Pinch and release MENU at top right.\nOr face the button until it turns orange.");
                     prog = "02 / 07  ·  " + L("打开菜单", "メニューを開く", "Open Menu"); break;
                 case 2:
                     title = L("走到站台中央", "ホーム中央へ", "Step Onto the Platform");
-                    body = L("看向地面橙色光环，捏合一次传送。\n手柄左摇杆 / WASD 也可移动。",
-                             "床のオレンジの輪を見てピンチで移動。\n左スティック / WASD でも歩けます。",
-                             "Look at the orange floor ring and pinch once to teleport.\nLeft stick / WASD also walks.");
+                    body=L("指向空地，落点变青后捏合再松开。\n向橙环移动约 1.2 米，或选「原地继续」。","床の青い印でピンチして離します。\n輪へ1.2m進むか、その場で続けます。","Pinch and release on clear floor. Move 1.2 m\ntowards the orange ring or choose Stay here.");
                     prog = "03 / 07  ·  " + L("传送 / 步行", "移動", "Teleport / Walk"); break;
                 case 3:
                     title = L("环顾百年站台", "百年のホームを見渡す", "Look Around");
-                    body = L("自然转头看看四周；或捏合腕边「← / →」。\n单手时直接转头即可；追踪丢失可用视线菜单。",
-                             "自然に首を向けて見渡す。手首の「← / →」でも旋回可。\n片手なら首を向けるだけ。追跡が切れても視線メニューは使えます。",
-                             "Look around naturally, or pinch the wrist ← / →.\nOne-hand: just turn your head. Gaze menu works if tracking drops.");
+                    body=L("向左或右看约 20°。\n不想转头时，选「原地继续」。","左右どちらかに20°ほど顔を向けるか、\nその場で続けます。","Look about 20° to either side,\nor choose Stay here.");
                     prog = "04 / 07  ·  " + L("转向", "旋回", "Turn"); break;
                 case 4:
                     title = L("从售货机取一罐咖啡", "自販機でコーヒーを買う", "Grab a Coffee");
-                    body = L("看向售货机「咖啡」按钮并捏合；\n走近伸手（34cm）或手柄扳机/左键也可。",
-                             "自販機の「コーヒー」ボタンを見てピンチ。\n近づいて手を伸ばす（34cm）か、トリガー/左クリックでも可。",
-                             "Look at the vending machine's COFFEE button and pinch.\nOr reach in within 34 cm; trigger / left-click also works.");
+                    body=L("请靠近售货机。","自販機に近づきます。","Approach the vending machine.");
                     prog = "05 / 07  ·  " + L("拾取", "つかむ", "Grab"); break;
                 case 5:
                     title = L("把咖啡罐放下", "コーヒーを置く", "Put It Down");
-                    body = L("用惯用手食指捏合腕边「放下」；\n也可轻捏中指、张开手放低，或菜单「旅程」放下。",
-                             "利き手の人差し指で手首の「置く」をピンチ。\n中指ピンチ、手を開いて下ろす、メニュー「旅程」でも可。",
-                             "Pinch the wrist DROP with your dominant index.\nAlso: middle pinch, open/lower your hand, or Menu → Journey → Drop.");
+                    body="";
                     prog = "06 / 07  ·  " + L("放下", "置く", "Drop"); break;
                 case 6:
                     title = L("穿越到 2126", "2126年へ渡る", "Travel to 2126");
-                    body = L("打开菜单（腕边/右上/终端/手柄菜单键），\n选择「时空穿越 2126」。",
-                             "メニュー（手首/右上/端末/メニューボタン）を開き、\n「2126年へ渡る」を選択。",
-                             "Open the menu (wrist / top-right / terminal / controller Menu)\nand choose 'Travel to 2126'.");
+                    if(next==GuideAction.ClearAisle) {
+                        title=L("这里将是未来邮局","ここは未来の郵便局","Future post office here");
+                        body=L("当前落点与邮局重叠。\n请自行离开或选择下方按钮，再穿越。","郵便局と重なります。移動してから\n時代を渡りましょう。","Step aside or use the button to clear the\npost office before travelling.");
+                    } else body=L("轻捏下方按钮再松开，前往百年后的站台。","下のボタンで百年後のホームへ。","Pinch and release below to visit the platform a century later.");
                     prog = "07 / 07  ·  " + L("时空穿越", "時代移動", "Era Transit"); break;
                 case 8:
                     title = L("拾起十枚残响", "十の残響を集めよう", "Gather the Ten Echoes");
@@ -1646,19 +1639,17 @@ namespace Koenji
                              "Ten echoes return; a century's gap closes.\nKōenji's dusk and summer meet on the same Chūō Line.\n\nHear the last letter at the Tide Post.");
                     prog = L("残響  ·  A PASUKALU ORIGINAL", "残響  ·  A PASUKALU ORIGINAL", "Echoes  ·  A PASUKALU ORIGINAL"); break;
             }
-            if(tutorialStep==1) body=L("一只手指向右上「菜单」，捏合再松开。\n也可让头朝向按钮，停留到按钮变橙。","片手で右上を狙いピンチして離す。\n顔を向けて待っても開きます。","Pinch and release MENU at top right.\nOr face the button until it turns orange.");
-            if(tutorialStep==2) body=L("指向前方地面。出现青色落点后捏合、松开。\n移动一米以上，跟随橙色光环。","前方の床の青い印でピンチして離す。\nオレンジの輪まで1m以上移動。","Aim at clear floor. Pinch and release on teal.\nMove over one metre towards the orange ring.");
-            if(tutorialStep==4) body=L("靠近售货机，指向咖啡键。\n光点变青后，捏合再松开取饮料。","自販機のコーヒーを狙う。\n青い印でピンチして離す。","Point at Coffee on the vending machine.\nWhen the dot turns teal, pinch and release.");
-            if(tutorialStep==5) body=L("轻捏右上菜单，选择「放下手中物品」。","右上のメニューで「手から離す」を選ぶ。","Open MENU and choose Put down.");
+            if(tutorialStep==4 || tutorialStep==5)SetDrinkPrompt(ref title,ref body);
             if(tutorialStep==8 && memories!=0) body=Goals();
             if(tutorialStep==8) body+="\n"+L("捏合并松开结束教学","ピンチして離すと終了","Pinch and release to finish");
             board.ShowTutorial(true, title, body, prog, true);
+            board.Guide(GuideLabel,next==GuideAction.Approach?HereLabel:"");
             voiceHintStep = -1;
             PlayTutorialVoice(tutorialStep);
         }
         void PlayTutorialVoice(int step, bool force = false)
         {
-            if (voiceSrc == null || lang==1 || step==1 || step==2 || step==4 || step==5 || step==8) return;
+            if (voiceSrc == null || step==3 || step==6 && shownAction==GuideAction.ClearAisle || lang==1 || step==1 || step==2 || step==4 || step==5 || step==8) return;
             if (!force && voiceStep == step && voiceSrc.isPlaying) return;
             // Offline recordings: zh + en. Japanese currently falls back to the English guide voice (on-screen JA text remains).
             string code = lang == 0 ? "zh" : "en";
@@ -1683,7 +1674,7 @@ namespace Koenji
                 case 0: msg = L("轻捏拇指与食指即可开始；手部未追踪时可注视「跳过引导」或重新抬手", "親指と人差し指を合わせて開始。追跡できない時は「ガイドをスキップ」を注視", "Pinch thumb + index to begin; if tracking is unavailable, gaze at Skip Guide or raise one open hand"); break;
                 case 1: msg = L("备用方式：看右上「菜单」、站台终端，或按手柄菜单键", "代替：右上「メニュー」、端末、またはコントローラのメニューボタン", "Fallback: gaze at top-right MENU, use the terminal, or press the controller menu button"); break;
                 case 2: msg = L("备用方式：手柄左摇杆 / WASD 移动；或看向地面光环再捏合", "代替：左スティック / WASD で移動、または床の輪を見てピンチ", "Fallback: left stick / WASD, or look at the floor ring and pinch"); break;
-                case 4: msg = L("备用方式：走近售货机再瞄准咖啡按钮；手柄扳机/鼠标左键亦可；或注视右下跳过", "代替：自販機に近づきコーヒーボタンを狙う。トリガー/左クリックも可。右下でスキップ", "Fallback: step closer to the vending machine and aim at Coffee; trigger/left-click also works; or gaze Skip Guide"); break;
+                case 4: msg = GuideLabel; break;
                 case 5: msg = L("轻捏右上「菜单」，再选「放下手中物品」。","右上メニュー → 手から離す。","Pinch MENU, then choose Put down."); break;
                 case 6: msg = L("备用方式：站台终端「2126」按钮、手柄菜单键，或右上「菜单」", "代替：端末の「2126」ボタン、コントローラのメニューボタン、右上「メニュー」", "Fallback: terminal 2126 button, controller menu button, or top-right MENU"); break;
                 default: msg = ""; break;
@@ -1744,6 +1735,12 @@ namespace Koenji
                 return;
             }
             if (tutorialStep < 0) return;
+            if(photo){
+                tutorialShownStep=-99;
+                board.ShowTutorial(false);
+                if(tutorialBeacon)tutorialBeacon.SetActive(false);
+                return;
+            }
             if (MenuOpen)
             {
                 tutorialShownStep=-99;
@@ -1763,6 +1760,7 @@ namespace Koenji
                 else { tutorialStep = 6; tutorialShownStep = -99; }
                 return;
             }
+            AdvanceDrinkStep();
             ShowTutorialStep();
             float since = Time.unscaledTime - tutorialStepAt;
             float failAt = tutorialStep == 0 ? 8f : tutorialStep == 1 ? 9f : tutorialStep == 2 ? 6f : tutorialStep == 4 ? 10f : tutorialStep == 5 ? 9f : tutorialStep == 6 ? 10f : 999f;
@@ -1789,12 +1787,6 @@ namespace Koenji
                     if (Mathf.Abs(Mathf.DeltaAngle(tutorialStartYaw, Head.eulerAngles.y)) > 18f)
                     { tutorialStep = 4; tutorialStepAt = Time.unscaledTime; tutorialShownStep = -99; }
                     break;
-                case 4:
-                    if (HasItem && item!=null && item.can) { tutorialStep = 5; tutorialStepAt = Time.unscaledTime; tutorialShownStep = -99; }
-                    break;
-                case 5:
-                    if (!HasItem) { tutorialStep = 6; tutorialStepAt = Time.unscaledTime; tutorialShownStep = -99; }
-                    break;
                 case 6:
                     if (Future) { tutorialStep = 7; tutorialStepAt = Time.unscaledTime; tutorialShownStep = -99; }
                     break;
@@ -1819,10 +1811,10 @@ namespace Koenji
             board.ShowMenuChip(true);
             var mp = board.MenuChipWorld;
             float md = Vector3.Dot(Head.forward, (mp - Head.position).normalized);
-            if (md > .996f && !input.pressed) menuDwell += dt; else menuDwell = 0f;
+            if (md > .996f && !input.pressed && !input.handLost) menuDwell += dt; else menuDwell = 0f;
             if (menuDwell > .8f) { menuDwell=0; OpenQuick(); return; }
             float sd = 0f;
-            if (TutorialActive)
+            if (TutorialActive && board.TutorialShown)
             {
                 var sp = board.SkipChipWorld;
                 sd = Vector3.Dot(Head.forward, (sp - Head.position).normalized);
@@ -2064,7 +2056,7 @@ namespace Koenji
         }
         void TickTutorialFocus()
         {
-            if (!TutorialActive || MenuOpen || endingActive || photo || atStartGate)
+            if (!TutorialActive || MenuOpen || Crossing || endingActive || photo || atStartGate)
             {
                 if (tutorialFocus && tutorialFocus.activeSelf) tutorialFocus.SetActive(false);
                 return;
@@ -2074,8 +2066,8 @@ namespace Koenji
             {
                 case 1: p = board.MenuChipWorld; r = .17f; show = true; break;
                 case 4:
-                    var vc = Site("Btn_Drink_Coffee");
-                    if (vc) { var c4 = vc.GetComponent<Collider>(); p = c4 ? c4.bounds.center : vc.position; r = .105f; show = true; }
+                    var vc = CoffeeButton;
+                    if (vc && !held) { p=vc.bounds.center; r=.085f; show=true; }
                     break;
                 case 5:
                     if (input.wristDropVisible) { p = input.dropPos; r = .085f; show = true; }
@@ -2087,7 +2079,10 @@ namespace Koenji
             }
             if (!show) { if (tutorialFocus && tutorialFocus.activeSelf) tutorialFocus.SetActive(false); return; }
             EnsureTutorialFocus();
-            tutorialFocus.transform.position = p;
+            var toTarget=p-Head.position;
+            // The loop lies in local XY. Pull it in front of the protruding vending keys.
+            tutorialFocus.transform.position = tutorialStep==4 ? p-toTarget.normalized*Mathf.Min(.12f,toTarget.magnitude*.16f) : p;
+            if(toTarget.sqrMagnitude>.0001f) tutorialFocus.transform.rotation=Quaternion.LookRotation(toTarget,Vector3.up);
             tutorialFocus.transform.localScale = Vector3.one * (r / .12f) * (1f + .07f * Mathf.Sin(Time.unscaledTime * 4f));
             if (!tutorialFocus.activeSelf) tutorialFocus.SetActive(true);
         }
@@ -2100,7 +2095,7 @@ namespace Koenji
             lr.sharedMaterial = new Material(Shader.Find("Sprites/Default"));
             lr.startColor = new Color(.32f, 1f, .84f, .95f); lr.endColor = new Color(1f, .82f, .42f, .95f);
             lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; lr.receiveShadows = false;
-            for (int i = 0; i < 32; i++) { float a = i * Mathf.PI * 2f / 31f; lr.SetPosition(i, new Vector3(Mathf.Cos(a) * .12f, 0f, Mathf.Sin(a) * .12f)); }
+            for (int i = 0; i < 32; i++) { float a = i * Mathf.PI * 2f / 32f; lr.SetPosition(i, new Vector3(Mathf.Cos(a) * .12f, Mathf.Sin(a) * .12f, 0f)); }
             tutorialFocus = go; go.SetActive(false);
         }
         void Update()
@@ -2213,6 +2208,10 @@ namespace Koenji
                 return;
             }
 
+            PointAndAct(ray,dt);
+        }
+        void PointAndAct(Ray ray,float dt)
+        {
             int cmd = -1; Collider target = null;
             Vector3 dot = ray.GetPoint(1.7f);
             bool landing = false;
@@ -2230,7 +2229,7 @@ namespace Koenji
             }
             bool teleport=landing && (warpArmed || input.hand && !held);
             lastHit=MenuOpen?(cmd<0?"menu":("key "+cmd)):chip>=0?"quick":target?target.name:teleport?"floor":"-";
-            string key=MenuOpen?(cmd>=0?"button"+cmd:""):chip>=0?(chip==0?"menu":"skip"):
+            string key=MenuOpen?(cmd>=0?"button"+cmd:""):chip>=0?(chip==0?"menu":chip==1?"skip":chip==3?"guide-here":GuideKey):
                 target?target.name:teleport?"warp":chair?"stand":held?"use":"";
             if(input.began) pressPoint=dot;
             if(key=="warp" && click.Pressed && (dot-pressPoint).sqrMagnitude>1.44f) key="";
@@ -2239,6 +2238,7 @@ namespace Koenji
             lastKey=key;
             bool fire=ReleasedOn(key) || dwell>1.25f;
             if(fire) dwell=-100;
+            if(board.GuideVisible) board.GuideHover(chip,click.Owns(key,input.pointer));
 
             if (handVis)
             {
@@ -2249,22 +2249,26 @@ namespace Koenji
             board.Cursor(MenuOpen || chip>=0 || target || teleport || !input.gaze || warpArmed || !XRSettings.isDeviceActive, dot, key!="", click.Pressed?1:dwell/1.25f,click.Pressed,Time.unscaledTime-clickedAt<.22f);
             string tip=target?Title(target.name):held?Title(held.name):"";
             if(post && target==post.center) tip=TideGoal();
+            if(chip==2)tip=GuideLabel;
+            if(chip==3)tip=HereLabel;
+            if(hoverProp>0 && target && props[hoverProp-1].collider==target)
+                tip+=L(" · 握拳拿起，张手放下"," · 握って取り、開いて置く"," · Make a fist to take, open to drop");
             if(teleport) tip=L("传送","移動","Teleport");
             if(click.Pressed) tip=L("松开确认 · 移开取消","離して決定 · 外すと取消","Release to confirm · move away to cancel");
             bool quiet=PostPlaying && !MenuOpen && chip<0 && !input.handLost && !saveFailed && !click.Pressed;
             if(quiet && !target && !teleport) board.Cursor(false,default,false,0);
-            bool showInfo=subtitles && Time.unscaledTime<noticeUntil && !click.Pressed;
+            bool showInfo=subtitles && Time.unscaledTime<noticeUntil && !click.Pressed && (click.Cancelled || !target && chip<0);
             board.Caption(quiet?"":saveFailed?L("未保存 · 请检查存储空间","未保存 · 空き容量を確認","Unsaved · check storage"):MenuOpen?(resetConfirmUntil>Time.unscaledTime || click.Cancelled?info:""):showInfo?info:tip,showInfo);
             if(chip>=0) {
-                if(fire) { if(chip==0) OpenQuick(); else SkipTutorial(); }
+                if(fire) { if(chip==0) OpenQuick(); else if(chip==1) SkipTutorial(); else UseGuideAction(chip==3); }
                 return;
             }
             if (MenuOpen) { if (fire && cmd >= 0) Command(cmd); return; }
-            if (input.drop && held) Drop();
+            if (input.drop && held) { Drop(); RefreshGuideAfterInteraction(); }
             else if (input.use && held) UseItem();
             else if (landing && (input.warp || fire && (warpArmed || input.hand && !held))) { Place(fire?pressPoint:dot); warpArmed = false; Save(); }
             else if (input.warp) { warpArmed = !warpArmed; }
-            else if (fire && target) Touch(target);
+            else if (fire && target) { Touch(target); RefreshGuideAfterInteraction(); }
             else if (fire && chair) Stand();
             else if (fire && held && !warpArmed) UseItem();
         }

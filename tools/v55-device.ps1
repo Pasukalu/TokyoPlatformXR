@@ -2,6 +2,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$Device,
+    [switch]$FirstTrip,
     [ValidateSet('Install','Hands','Verify','Walk','Grove')][string]$Mode='Hands',
     [ValidateRange(0,7200)][int]$ObserveSeconds=0,
     [int]$Slot=(Get-Random -Minimum 10000 -Maximum 10000000),
@@ -9,7 +10,10 @@ param(
 )
 $ErrorActionPreference='Stop'
 $pkg='com.pasukalu.tokyoplatform.xr'
-$apk=Join-Path $PSScriptRoot '../builds/UNITY-XR/Koenji-XR-V5.5.apk'
+$expected=if($FirstTrip){'5.5.1'}else{'5.5.0'}
+$code=if($FirstTrip){551}else{550}
+$apkName=if($FirstTrip){'Koenji-XR-V5.5.1.apk'}else{'Koenji-XR-V5.5.apk'}
+$apk=Join-Path $PSScriptRoot "../builds/UNITY-XR/$apkName"
 $dir=Join-Path $PSScriptRoot ('../logs/V55/device-'+(Get-Date -Format 'yyyyMMdd-HHmmss'))
 New-Item -ItemType Directory -Path $dir | Out-Null
 function Invoke-Headset {
@@ -29,7 +33,7 @@ if($Mode -eq 'Install') {
 }
 $version=Invoke-Headset shell dumpsys package $pkg | Select-String 'versionName=|versionCode='
 $version | Set-Content "$dir/version.txt"
-if(($version -join ' ') -notmatch 'versionCode=550\b' -or ($version -join ' ') -notmatch 'versionName=5\.5\.0\b') { throw 'V5.5 is not installed' }
+if(($version -join ' ') -notmatch "versionCode=$code\b" -or ($version -join ' ') -notmatch "versionName=$([regex]::Escape($expected))(?:\s|$)") { throw "Expected $expected / $code" }
 @("model=$(Invoke-Headset shell getprop ro.product.model)",
   "build=$(Invoke-Headset shell getprop ro.build.display.id)",
   "android=$(Invoke-Headset shell getprop ro.build.version.release)",
@@ -61,7 +65,7 @@ function Read-Scenario {
         throw "Lost foreground. $power. Collection incomplete."
     }
     if(([string](Invoke-Headset shell pidof $pkg)).Trim() -ne $script:processId) {throw 'Changed process. Collection incomplete.'}
-    $events=Invoke-Headset logcat -d -v threadtime "--pid=$script:processId" -s Unity:I | Select-String 'V55|V5PERF|V5READY|V5INPUT|V5RESUME|V5POSTURE|V5TEST|KOENJI ERA|GROVE|Exception' | ForEach-Object {$_.Line}
+    $events=Invoke-Headset logcat -d -v threadtime "--pid=$script:processId" -s Unity:I | Select-String 'V55|V5TUTORIAL|V5PERF|V5READY|V5INPUT|V5RESUME|V5POSTURE|V5TEST|KOENJI ERA|GROVE|Exception' | ForEach-Object {$_.Line}
     $events | Set-Content $script:receipt
     return $events -join [Environment]::NewLine
 }

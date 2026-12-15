@@ -41,7 +41,10 @@ namespace Koenji.Editor
                 Canvas.ForceUpdateCanvases();
                 cam.Render(); RenderTexture.active = rt;
                 tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); tex.Apply();
-                File.WriteAllBytes(Path.Combine(SessionState.GetString("V55.shots",KoenjiBuild.Output), file + ".png"), tex.EncodeToPNG());
+                var captureDir=System.Environment.GetEnvironmentVariable("V55_PROOF_DIR");
+                if(string.IsNullOrEmpty(captureDir))captureDir=SessionState.GetString("V55.shots",KoenjiBuild.Output);
+                Directory.CreateDirectory(captureDir);
+                File.WriteAllBytes(Path.Combine(captureDir,file+".png"),tex.EncodeToPNG());
                 var pixels = tex.GetPixels32(); long dark = 0, light = 0, pink = 0;
                 foreach (var c in pixels) { if (c.r + c.g + c.b < 40) dark++; if (c.r + c.g + c.b > 755) light++; if (c.r > 242 && c.b > 242 && c.g < 16) pink++; }
                 Debug.Log($"KOENJI IMAGE {file} dark={dark} white={light} pink={pink} pixels={pixels.Length}");

@@ -62,6 +62,7 @@ namespace Koenji
         int owner;
         float miss;
         public bool Pressed => captured!=null;
+        public bool Owns(string key,int pointer)=>owner==pointer && captured==key;
         public bool Cancelled {get; private set;}
         public void Cancel() { captured=null; miss=0; }
         public bool Step(string key,int pointer,bool began,bool released,bool held,float dt)
