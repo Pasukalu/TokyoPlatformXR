@@ -28,6 +28,11 @@ namespace TokyoPlatform.Udon
         public const double EXACT_ECLIPSE_FREEZE_LOSS = 11.995;
         public const double TRAIN_CYCLE_SECONDS = 42.0;
 
+        // 留出一次同步的时间，再从服务器时钟的同一刻开始 3、2、1、快门。
+        private const double PHOTO_LEAD_SECONDS = 0.5;
+        private const double PHOTO_CUE_WINDOW = 0.2;
+        private const int PHOTO_SHUTTER_CUE = 3;
+
         [Header("Era Scene Roots")]
         public GameObject era2026Root;
         public GameObject era2126Root;
@@ -65,6 +70,7 @@ namespace TokyoPlatform.Udon
         [UdonSynced] public float syncedTransitionDuration = FULL_CINEMATIC_DURATION;
         [UdonSynced] public double syncedTrainTimeOffset = 0.0;
         [UdonSynced] public int syncedPhotoCountdownSeq = 0;
+        [UdonSynced] public double syncedPhotoRequestTime = 0.0;
 
         // ---- 本地对账与幂等守卫 ----
         private int _appliedEra = -1;
@@ -77,6 +83,8 @@ namespace TokyoPlatform.Udon
         private int _lastCinematicEndSeq = -1;
         private int _lastSafetySeq = -1;
         private int _lastPhotoCountdownSeq = 0;
+        private double _localPhotoRequestTime;
+        private int _nextPhotoCue = -1;
         private int _serializationRetryCount = 0;
 
         void Start()
@@ -87,6 +95,8 @@ namespace TokyoPlatform.Udon
 
         void Update()
         {
+            if (_nextPhotoCue >= 0) TickPhotoCountdown();
+
             // 统一在 12.15s 准点执行场景切换，同时保持 STATE_TRANSITIONING 至 14.65s 结束，避免时间轴脱节
             if (syncedTransitionState == STATE_TRANSITIONING && syncedSequenceId > _highestCompletedSeq)
             {
@@ -180,7 +190,7 @@ namespace TokyoPlatform.Udon
         public void RequestGroupPhotoCountdown()
         {
             if (Networking.IsOwner(gameObject)) OwnerTriggerPhotoCountdown();
-            else SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(NetRequestGroupPhotoCountdown));
+            else if (_nextPhotoCue < 0) SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(NetRequestGroupPhotoCountdown));
         }
 
         public void NetRequestToggleEra() { if (Networking.IsOwner(gameObject)) OwnerHandleSwitchRequest(syncedCurrentEra == ERA_2026 ? ERA_2126 : ERA_2026); }
@@ -200,6 +210,13 @@ namespace TokyoPlatform.Udon
 
         private void OwnerTriggerPhotoCountdown()
         {
+            double now = Networking.GetServerTimeInSeconds();
+            double age = Networking.CalculateServerDeltaTime(now, syncedPhotoRequestTime);
+            // 同一轮只受理一次，包括其他玩家同时点击或倒计时中途换 Owner。
+            if (syncedPhotoCountdownSeq > 0 && age >= -PHOTO_LEAD_SECONDS &&
+                age < PHOTO_LEAD_SECONDS + PHOTO_SHUTTER_CUE + PHOTO_CUE_WINDOW) return;
+
+            syncedPhotoRequestTime = now;
             syncedPhotoCountdownSeq++;
             RequestSerialization();
             CheckPhotoCountdownLocal();
@@ -284,16 +301,40 @@ namespace TokyoPlatform.Udon
 
         private void CheckPhotoCountdownLocal()
         {
-            if (syncedPhotoCountdownSeq > _lastPhotoCountdownSeq)
-            {
-                _lastPhotoCountdownSeq = syncedPhotoCountdownSeq;
-                if (personalMenuController != null) personalMenuController.StartLocalGroupPhotoCountdown();
-            }
+            if (syncedPhotoCountdownSeq <= _lastPhotoCountdownSeq) return;
+            _lastPhotoCountdownSeq = syncedPhotoCountdownSeq;
+            _localPhotoRequestTime = syncedPhotoRequestTime;
+            double age = Networking.CalculateServerDeltaTime(Networking.GetServerTimeInSeconds(), _localPhotoRequestTime);
+            // 晚加入会收到最后一次序号。快门已过则整轮静音，不补播。
+            _nextPhotoCue = age >= -PHOTO_LEAD_SECONDS && age < PHOTO_LEAD_SECONDS + PHOTO_SHUTTER_CUE ? 0 : -1;
+        }
+
+        private void TickPhotoCountdown()
+        {
+            double elapsed = Networking.CalculateServerDeltaTime(Networking.GetServerTimeInSeconds(), _localPhotoRequestTime)
+                             - PHOTO_LEAD_SECONDS;
+            if (elapsed < _nextPhotoCue) return;
+
+            // 低帧率、挂起恢复和迟到的同步包都只播当前节拍，绝不连播错过的音效。
+            int cue = _nextPhotoCue;
+            while (cue < PHOTO_SHUTTER_CUE && elapsed >= cue + 1) cue++;
+            _nextPhotoCue = cue == PHOTO_SHUTTER_CUE ? -1 : cue + 1;
+            if (elapsed - cue < PHOTO_CUE_WINDOW && personalMenuController != null)
+                personalMenuController.PlayGroupPhotoCue(cue == PHOTO_SHUTTER_CUE);
         }
 
         public override void OnOwnershipTransferred(VRCPlayerApi player)
         {
-            if (Networking.IsOwner(gameObject) && syncedTransitionState == STATE_TRANSITIONING)
+            bool isOwner = Networking.IsOwner(gameObject);
+            // 迟到的旧快照不能让新 Owner 回退到上一轮，或重复使用刚刚接收的序号。
+            if (isOwner && syncedPhotoCountdownSeq < _lastPhotoCountdownSeq)
+            {
+                syncedPhotoCountdownSeq = _lastPhotoCountdownSeq;
+                syncedPhotoRequestTime = _localPhotoRequestTime;
+                RequestSerialization();
+            }
+
+            if (isOwner && syncedTransitionState == STATE_TRANSITIONING)
             {
                 _activeOwnerTransitionSeq = syncedSequenceId;
                 double now = Networking.GetServerTimeInSeconds();
