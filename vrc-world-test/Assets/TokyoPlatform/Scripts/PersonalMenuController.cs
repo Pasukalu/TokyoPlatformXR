@@ -320,21 +320,18 @@ namespace TokyoPlatform.Udon
         public void OnBtnCycleWeather() { PlayClick(); if (envController != null) envController.CycleWeatherMode(); RefreshCurrentPage(); }
         public void OnBtnPlayMelody() { PlayClick(); if (trainController != null) trainController.PlayStationMelodyPreview(); }
         public void OnBtnCallNextTrain() { PlayClick(); if (eraController != null) eraController.RequestCallNextTrain(); }
-        public void OnBtnGroupPhotoCountdown() { PlayClick(); if (eraController != null) eraController.RequestGroupPhotoCountdown(); }
-
-        public void StartLocalGroupPhotoCountdown()
+        public void OnBtnGroupPhotoCountdown()
         {
-            if (audioSettings != null) audioSettings.PlayUiClick();
-            SendCustomEventDelayedSeconds(nameof(_PhotoTick2), 1.0f);
-            SendCustomEventDelayedSeconds(nameof(_PhotoTick1), 2.0f);
-            SendCustomEventDelayedSeconds(nameof(_PhotoShutter), 3.0f);
+            // 第一次提示音由共享时间轴触发，按钮自身不额外响一声。
+            if (eraController != null) eraController.RequestGroupPhotoCountdown();
         }
-        public void _PhotoTick2() { if (audioSettings != null) audioSettings.PlayUiClick(); }
-        public void _PhotoTick1() { if (audioSettings != null) audioSettings.PlayUiClick(); }
-        public void _PhotoShutter()
+
+        public void PlayGroupPhotoCue(bool shutter)
         {
-            if (audioSettings != null && cameraShutterClip != null) audioSettings.PlayItemSfx(cameraShutterClip);
-            else if (audioSettings != null) audioSettings.PlayEraChime();
+            if (audioSettings == null) return;
+            if (!shutter) audioSettings.PlayUiClick();
+            else if (cameraShutterClip != null) audioSettings.PlayItemSfx(cameraShutterClip);
+            else audioSettings.PlayEraChime();
         }
 
         private void PlayClick()
