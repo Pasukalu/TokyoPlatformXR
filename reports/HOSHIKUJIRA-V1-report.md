@@ -93,7 +93,9 @@ pwsh -File tools/hoshikujira.ps1 -Stage TestDesktop,TestDuo,TestVR -Tag release0
 pwsh -File tools/hoshikujira-bundle.ps1 -Head (git -C E:/TokyoPlatformXR-git rev-parse HEAD)
 ```
 
-`tools/hoshikujira.ps1` 一次只运行一个 Unity，导出目录必须不存在，Sim/QAExport 产生的 `QA_*.unity` 与 ClientSim 玩家数据在阶段结束后归档或清理。日志目录已存在时拒绝覆盖。
+`tools/hoshikujira.ps1` 一次只运行一个 Unity，导出目录必须不存在，Sim/QAExport 产生的 `QA_*.unity` 与 ClientSim 玩家数据在阶段结束后归档或清理。日志目录已存在时拒绝覆盖。本轮证据采集完成后，脚本补了一行：镜像内没有 `research/ASTRA-02-worktree` 时改用 `vrc-world-test`，开发目录行为不变。
+
+镜像按既有约定同步：世界资产、6 个 Hoshikujira 程序资产、`STATUS.md`、`docs/ASSET-LICENSES.md`、`THIRD_PARTY_NOTICES.md`、`handover/HOSHIKUJIRA-V1.md`、两个 `tools` 脚本与 `reports/HOSHIKUJIRA-V1-*.md`。提交 `3214336` 仅为本地提交。
 
 ## 阻塞与下一步
 

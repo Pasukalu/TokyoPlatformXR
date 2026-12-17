@@ -1,6 +1,6 @@
 param(
     [string]$Head = '',
-    [string[]]$StageLogs = @('Compose-v1a','Stills-v1a','Proof-v1a','Sim-v1a','Export-release01','TestDesktop-release01','TestDuo-release01'),
+    [string]$StageLogs = 'Compose-v1a,Stills-v1a,Proof-v1a,Sim-v1a,Export-release01,TestDesktop-release01,TestDuo-release01,TestVR-release01',
     [string]$Task = 'HOSHIKUJIRA-V1'
 )
 
@@ -21,6 +21,8 @@ $zip = Join-Path $repo "reports/$Task-review-bundle.zip"
 if (Test-Path $zip) { throw "Bundle already exists: $zip" }
 if (-not (Test-Path 'E:\XR-Dev')) { New-Item -ItemType Directory -Force -Path 'E:\XR-Dev' | Out-Null }
 New-Item -ItemType Directory -Force -Path $staging | Out-Null
+trap { Remove-Item $staging -Recurse -Force -ErrorAction SilentlyContinue; break }
+$logs = $StageLogs -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ }
 
 function Add-File([string]$relative) {
     $source = Join-Path $repo $relative
@@ -44,7 +46,7 @@ Add-File 'tools/hoshikujira-bundle.ps1'
 foreach ($d in $docs) { Add-File $d }
 
 # Evidence: commands, exit codes, structured results, HOSHI log lines and selected frames.
-foreach ($name in $StageLogs) {
+foreach ($name in $logs) {
     $dir = Join-Path $repo "logs/Hoshikujira/$name"
     if (-not (Test-Path $dir)) { throw "Missing log folder: $name" }
     foreach ($f in @('command.txt','exit.txt','proof.json','sim.json','slot.txt','dependencies.txt','local-path.txt')) {
@@ -98,6 +100,7 @@ try {
     $bad = @()
     foreach ($entry in $archive.Entries) {
         $name = $entry.FullName -replace '\\','/'
+        if ($name -eq "reports/$Task-MANIFEST.json") { continue }
         $item = $expected.files | Where-Object { $_.path -eq $name }
         if (-not $item) { $bad += "unexpected $name"; continue }
         $stream = $entry.Open()
@@ -109,7 +112,10 @@ try {
     $names = $archive.Entries | ForEach-Object { $_.FullName }
     $missing = $expected.files | Where-Object { $_.path -notin $names }
     foreach ($m in $missing) { $bad += "missing $($m.path)" }
-    $forbidden = $names | Where-Object { $_ -match '(?i)(\.vrcw$|/Works/|/Library/|/Sound/.*\.wav$|/Art/.*\.png$|unity\.log$|ClientSimStorage|/backups/)' }
+    $forbidden = $archive.Entries | Where-Object {
+        $_.FullName -match '(?i)(\.vrcw$|/Library/|/Sound/.*\.wav$|/Art/.*\.png$|unity\.log$|ClientSimStorage|/backups/)' -or
+        ($_.Length -gt 2MB -and $_.FullName -match '(?i)\.asset$')
+    } | ForEach-Object { $_.FullName }
     foreach ($f in $forbidden) { $bad += "excluded file present $f" }
     $zipSha = (Get-FileHash $zip -Algorithm SHA256).Hash
     $zipBytes = (Get-Item $zip).Length

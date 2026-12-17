@@ -1,0 +1,322 @@
+# HOSHIKUJIRA-V1 · 审查包文件清单
+
+从 reports/HOSHIKUJIRA-V1-report.md 进入主报告。包含源码增量、文档、命令与退出码、结构化验证结果、
+HOSHI 日志摘录和筛选后的截图。不含世界包、大型二进制素材、原始日志、缓存、备份和玩家数据。
+
+MANIFEST.json 对除自身以外的 315 项记录文件长度及 SHA-256，verify.json 覆盖整个压缩包。
+
+- docs/ASSET-LICENSES.md
+- evidence/Compose-v1a-hoshi.txt
+- evidence/Export-release01-hoshi.txt
+- evidence/Proof-v1a-hoshi.txt
+- evidence/release01-receipt.json
+- evidence/Sim-v1a-hoshi.txt
+- evidence/Stills-v1a-hoshi.txt
+- evidence/TestDesktop-release01-hoshi.txt
+- evidence/TestDuo-release01-hoshi.txt
+- evidence/TestVR-release01-hoshi.txt
+- handover/HOSHIKUJIRA-V1.md
+- logs/Hoshikujira/Compose-v1a/command.txt
+- logs/Hoshikujira/Compose-v1a/exit.txt
+- logs/Hoshikujira/Export-release01/command.txt
+- logs/Hoshikujira/Export-release01/exit.txt
+- logs/Hoshikujira/Export-release01/local-path.txt
+- logs/Hoshikujira/Proof-v1a/command.txt
+- logs/Hoshikujira/Proof-v1a/dependencies.txt
+- logs/Hoshikujira/Proof-v1a/exit.txt
+- logs/Hoshikujira/Proof-v1a/proof.json
+- logs/Hoshikujira/Sim-v1a/Between.jpg
+- logs/Hoshikujira/Sim-v1a/Close.jpg
+- logs/Hoshikujira/Sim-v1a/command.txt
+- logs/Hoshikujira/Sim-v1a/Dawn.jpg
+- logs/Hoshikujira/Sim-v1a/English.jpg
+- logs/Hoshikujira/Sim-v1a/exit.txt
+- logs/Hoshikujira/Sim-v1a/FifthNote.jpg
+- logs/Hoshikujira/Sim-v1a/Japanese.jpg
+- logs/Hoshikujira/Sim-v1a/PhotoOff.jpg
+- logs/Hoshikujira/Sim-v1a/Ready.jpg
+- logs/Hoshikujira/Sim-v1a/sim.json
+- logs/Hoshikujira/Sim-v1a/slot.txt
+- logs/Hoshikujira/Sim-v1a/Tutti.jpg
+- logs/Hoshikujira/Sim-v1a/Zenith.jpg
+- logs/Hoshikujira/Stills-v1a/Arrival.jpg
+- logs/Hoshikujira/Stills-v1a/command.txt
+- logs/Hoshikujira/Stills-v1a/Conductor.jpg
+- logs/Hoshikujira/Stills-v1a/exit.txt
+- logs/Hoshikujira/Stills-v1a/Floor.jpg
+- logs/Hoshikujira/Stills-v1a/Intro.jpg
+- logs/Hoshikujira/Stills-v1a/IntroGuide.jpg
+- logs/Hoshikujira/Stills-v1a/Mixer.jpg
+- logs/Hoshikujira/Stills-v1a/MixerAuto.jpg
+- logs/Hoshikujira/Stills-v1a/Night.jpg
+- logs/Hoshikujira/Stills-v1a/Plan.jpg
+- logs/Hoshikujira/Stills-v1a/Sea.jpg
+- logs/Hoshikujira/TestDesktop-release01/command.txt
+- logs/Hoshikujira/TestDesktop-release01/exit.txt
+- logs/Hoshikujira/TestDuo-release01/command.txt
+- logs/Hoshikujira/TestDuo-release01/exit.txt
+- logs/Hoshikujira/TestVR-release01/command.txt
+- logs/Hoshikujira/TestVR-release01/exit.txt
+- reports/HOSHIKUJIRA-V1-report.md
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Art.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Art/Canopy.png.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Art/Current.png.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Art/Firmament.png.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Art/Imprint.png.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Art/Lexicon.png.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Art/Marquee.png.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Art/Meridian.png.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Art/Overture.png.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Art/Record.png.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Arboretum.cs
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Arboretum.cs.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Assembly.cs
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Assembly.cs.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Cetacean.cs
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Cetacean.cs.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Delivery.cs
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Delivery.cs.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Ensemble.cs
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Ensemble.cs.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Estuary.cs
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Estuary.cs.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Etching.cs
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Etching.cs.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Foundry.cs
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Foundry.cs.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Galleries.cs
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Galleries.cs.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Installation.cs
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Installation.cs.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Press.cs
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Press.cs.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Programs.cs
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Programs.cs.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Proof.cs
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Proof.cs.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Rehearsal.cs
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Rehearsal.cs.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Rotunda.cs
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Rotunda.cs.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Studio.cs
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Editor/Studio.cs.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/HKCharm.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/HKCharm.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/HKCharm.cs
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/HKCharm.cs.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/HKCheck.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/HKCheck.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/HKCheck.cs
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/HKCheck.cs.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/HKConductor.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/HKConductor.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/HKConductor.cs
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/HKConductor.cs.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/HKKey.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/HKKey.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/HKKey.cs
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/HKKey.cs.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/HKRoom.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/HKRoom.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/HKRoom.cs
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/HKRoom.cs.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/HKSound.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/HKSound.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/HKSound.cs
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/HKSound.cs.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Hoshikujira.unity
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Hoshikujira.unity.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Shaders.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Shaders/Almanac.cginc
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Shaders/Almanac.cginc.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Shaders/Halo.shader
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Shaders/Halo.shader.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Shaders/Horizon.cginc
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Shaders/Horizon.cginc.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Shaders/Legend.shader
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Shaders/Legend.shader.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Shaders/Porcelain.shader
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Shaders/Porcelain.shader.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Shaders/Relief.shader
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Shaders/Relief.shader.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Shaders/Silk.shader
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Shaders/Silk.shader.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Shaders/Sky.shader
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Shaders/Sky.shader.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Shaders/Touch.shader
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Shaders/Touch.shader.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Shaders/Water.shader
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Shaders/Water.shader.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Sound.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Sound/cylinder0.wav.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Sound/cylinder1.wav.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Sound/cylinder2.wav.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Sound/cylinder3.wav.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Sound/cylinder4.wav.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Sound/cylinder5.wav.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Sound/cylinder6.wav.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Sound/cylinder7.wav.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Sound/cylinder8.wav.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Sound/dawn.wav.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Sound/dusk.wav.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Sound/ebb.wav.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Sound/note0.wav.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Sound/note1.wav.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Sound/note2.wav.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Sound/note3.wav.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Sound/note4.wav.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Sound/note5.wav.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Sound/note6.wav.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Sound/recall.wav.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Sound/sounding0.wav.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Sound/sounding1.wav.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Sound/touch0.wav.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Sound/touch1.wav.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Sound/touch2.wav.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Sound/touch3.wav.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/01 The navigator.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/02 The calf.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/02 The calf.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Aeolian harp.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Aeolian harp.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Amethyst coast.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Amethyst coast.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Aois gallery.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Argon.mat.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Ascent.mat.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Boat stand -1.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Boat stand -1.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Boat stand 1.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Boat stand 1.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Brass conductor.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Brass conductor.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Cardinal portal 0.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Cardinal portal 0.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Cardinal portal 1.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Cardinal portal 1.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Cardinal portal 2.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Cardinal portal 2.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Cardinal portal 3.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Cardinal portal 3.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Catenary and crown.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Cherry.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Cherry.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Cloisonne.mat.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Distal.mat.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Echo.mat.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/First collection.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/First collection.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Fishing villages 2.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Fishing villages 2.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Fishing villages 5.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Fishing villages 5.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Fishing villages 8.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Fishing villages 8.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Four gangways.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Four gangways.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Gallery rails 0.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Gallery rails 0.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Gallery rails 1.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Gallery rails 1.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Gallery rails 2.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Gallery rails 2.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Gallery rails 3.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Gallery rails 3.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Glass celesta.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Glass celesta.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Hand boat -1.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Hand boat -1.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Hand boat 1.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Hand boat 1.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/High water.mat.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/House of departures.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Key wind.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Key wind.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Legends.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Legends.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Letterpress.mat.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Light pools.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Light pools.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Lilies -1.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Lilies -1.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Lilies 1.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Lilies 1.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Living lights.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Living lights.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Meridian floor.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Meridian floor.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Midwater.mat.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Mio and Aoi.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Mio and Aoi.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Mios gallery.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Momiji.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Momiji.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Museum print.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Museum print.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Observation deck lamps.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Observation deck lamps.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Odawara arcade.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Odawara arcade.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Pacific.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Pacific.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Pier plaque.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Pier plaque.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Pier shadows.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Planetarium.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Planetarium.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Platform bells.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Platform bells.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Pocket star -1.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Pocket star -1.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Pocket star 1.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Pocket star 1.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Pollen.mat.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Porcelain vessels -1.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Porcelain vessels -1.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Porcelain vessels 1.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Porcelain vessels 1.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Pressed petals.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Pressed petals.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Railway of hours.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Railway of hours.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Red maple.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Red maple.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Reed beds -1.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Reed beds -1.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Reed beds 1.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Reed beds 1.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Reed organ.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Reed organ.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Resonance.mat.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Sea fireflies.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Sea fireflies.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Selector 0.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Selector 0.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Selector 1.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Selector 1.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Selector 2.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Selector 2.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Shellac side A.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Shellac side A.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Shibori.mat.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Somei.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Somei.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Stars lifting.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Stars lifting.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Underside.mat.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Velvet seats and signposts.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Velvet seats and signposts.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Votive boats.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Votive boats.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Walkable chord.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Walkable chord.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Wisteria -1.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Wisteria -1.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Wisteria 1.asset
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Wisteria 1.asset.meta
+- research/ASTRA-02-worktree/vrc-world-test/Assets/Hoshikujira/Works/Wood and champleve.mat.meta
+- STATUS.md
+- tools/hoshikujira-bundle.ps1
+- tools/hoshikujira.ps1
