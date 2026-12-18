@@ -28,6 +28,39 @@ public static class GrovePress {
             if(indices.TryGetValue(a,out int index))return index;
             index=p.Count; indices[a]=index;p.Add(a.p);n.Add(a.n);c.Add(a.c);u.Add(a.u);return index;
         }
+        // Preserve whole connected leaf islands. Removing isolated triangles would
+        // create tears in the silhouette. Limit discarded area and triangle count per tile.
+        public Mesh Far(string label) {
+            int[] parent=new int[p.Count];
+            for(int j=0;j<p.Count;j++)parent[j]=j;
+            int Root(int ix) {
+                while(parent[ix]!=ix) { parent[ix]=parent[parent[ix]]; ix=parent[ix]; }
+                return ix;
+            }
+            for(int i=0;i<tris.Count;i+=3) {
+                int a=Root(tris[i]); parent[Root(tris[i+1])]=a; parent[Root(tris[i+2])]=a;
+            }
+            var areas=new Dictionary<int,float>(); var count=new Dictionary<int,int>();
+            float total=0;
+            for(int i=0;i<tris.Count;i+=3) {
+                int a=tris[i],key=Root(a);
+                float size=.5f*Vector3.Cross(p[tris[i+1]]-p[a],p[tris[i+2]]-p[a]).magnitude;
+                if(!areas.ContainsKey(key)) {areas[key]=0; count[key]=0;}
+                areas[key]+=size; count[key]++; total+=size;
+            }
+            var order=new List<int>(areas.Keys);
+            order.Sort((a,b)=>{int diff=areas[a].CompareTo(areas[b]);return diff==0?a.CompareTo(b):diff;});
+            var omit=new HashSet<int>(); float removed=0; int dropped=0;
+            foreach(int j in order) {
+                if(removed+areas[j]>.115f*total || (dropped+count[j])*3>tris.Count*.43f) break;
+                omit.Add(j); removed+=areas[j]; dropped+=count[j];
+            }
+            farInput+=total; farRemoved+=removed; farDropped+=dropped;
+            if(dropped==0) return null;
+            var far=new Cell();
+            foreach(int j in tris) if(!omit.Contains(Root(j))) far.tris.Add(far.Add(new V(p[j],n[j],u[j],c[j])));
+            return far.Bake(label+"_Far");
+        }
         public Mesh Bake(string label){
             var m=new Mesh{name=label};
             if (p.Count>65534)m.indexFormat=IndexFormat.UInt32;
@@ -54,7 +87,11 @@ public static class GrovePress {
         UnityEngine.Object.DestroyImmediate(tex);
     }
     static float Area(V a,V b,V c){return Vector3.Cross(b.p-a.p,c.p-a.p).magnitude*.5f;}
+    static double farInput,farRemoved;
+    static int farDropped;
     public static void Bake() {
+        farInput=farRemoved=farDropped=0;
+        var distant=new List<Mesh>();
         EditorSceneManager.OpenScene("Assets/Station.unity");
         var trees=GameObject.Find("WorldRoot").transform.Find("Era2126");
         var meshes=new List<Mesh>();var names=new List<string>();
@@ -94,11 +131,14 @@ public static class GrovePress {
             source++;
             foreach(var pair in cells) {
                 if(pair.Value.tris.Count==0)continue;
-                names.Add(renderer.name);meshes.Add(pair.Value.Bake(renderer.name+"_"+pair.Key.x+"_"+pair.Key.y));
+                string label=renderer.name+"_"+pair.Key.x+"_"+pair.Key.y;
+                names.Add(renderer.name);meshes.Add(pair.Value.Bake(label));
+                distant.Add(pair.Value.Far(label));
             }
         }
         if (next!=tri || meshes.Count==0 || input<=output || output<input*.25)throw new Exception("Grove output invalid");
         var dataAsset=ScriptableObject.CreateInstance<GroveTiles>();
+        dataAsset.distant=distant.ToArray();
         dataAsset.parents=names.ToArray();dataAsset.sections=meshes.ToArray();
         var shade=AssetDatabase.LoadAssetAtPath<Shader>("Assets/Tide/GroveCanopy.shader");
         if (!shade || ShaderUtil.ShaderHasError(shade))throw new Exception("Canopy shader");
@@ -108,7 +148,9 @@ public static class GrovePress {
         const string path="Assets/Resources/TideGrove.asset";
         AssetDatabase.CreateAsset(dataAsset,path);
         foreach(var m in meshes) AssetDatabase.AddObjectToAsset(m,dataAsset);
+        foreach(var m in distant) if(m) AssetDatabase.AddObjectToAsset(m,dataAsset);
         AssetDatabase.AddObjectToAsset(dataAsset.canopy,dataAsset);
+        Debug.Log("V55GROVE near="+tri+" far="+(tri-farDropped)+" dropped="+farDropped+" discardedAreaRatio="+(farRemoved/farInput));
         AssetDatabase.SaveAssets();
         Debug.Log("GROVE original="+source+" sections="+meshes.Count+" tri="+tri+" -> "+next+" area="+input+" -> "+output+" removed="+(1-output/input));
     }

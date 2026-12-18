@@ -1,5 +1,7 @@
 # 技术架构（TECHNICAL-ARCHITECTURE）
 
+> 本文记录 WP 阶段的导出管线、Spatial 实验与早期 VRChat 架构。现行 Unity 工程位置和验证入口见[路线图](ROADMAP.md)及[开发约定](../AGENTS.md)。旧版路径和存档字段只用于历史对照。
+
 ## 1. 目录结构
 
 ```

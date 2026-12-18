@@ -152,21 +152,24 @@ namespace Koenji
             held = null; item = null;
             if (torch) torch.enabled = false;
             foreach (var p in props) Restore(p);
+            Physics.SyncTransforms(); // Immediately invalidate the previous near-grab locations.
         }
         void Take(Prop p)
         {
-            if (held) Drop();
+            if (held) ReleaseItem(false);
             held = p.t; item = p; PhysicsMode(p, false); p.collider.enabled = false;
             Sound("sfx_paper_rustle", held.position, .45f);
             Hint(Title(held.name) + (input.hand
-                ? L("  /  食指捏合使用 · 腕边「放下」", "  /  人差し指で使う・手首の「置く」", "  /  Index pinch: Use · Wrist DROP")
+                ? L("  /  捏合空处使用 · 菜单「放下」", "  /  人差し指で使う・手首の「置く」", "  /  Pinch empty space to use · Menu to drop")
                 : L("  /  点击使用 · 握把/G 放下", "  /  選択で使う・グリップで置く", "  /  Select: Use · Grip/G: Drop")));
         }
-        public void Drop()
+        public void Drop()=>ReleaseItem(true);
+        void ReleaseItem(bool deliberate)
         {
             if (!held) return;
             var p = item;
             held = null; item = null;
+            if(deliberate && tutorialStep==5 && p.can)AdvanceDrinkStep(true);
             Vector3 at = p.t.position;
             if (at.y < .12f || Mathf.Abs(at.x) > 3.22f || Mathf.Abs(at.z) > 53.06f || Physics.CheckSphere(at, .08f, Solid, QueryTriggerInteraction.Ignore))
             { Restore(p); if (p.t.name == "Item_Flashlight" && torch) torch.enabled = false; return; }
@@ -189,37 +192,56 @@ namespace Koenji
                 Debug.Log("V5ITEMRECOVER " + nm);
                 return;
             }
+            if(MenuOpen || trainingStep>=0) return;
+            if(intent.action==HandAction55.Carry && !intent.gripValid) return;
             var ray = input.ray;
             var at = ray.GetPoint(input.gaze ? .48f : .18f);
             if (input.gaze) at += Head.right * .105f - Head.up * .13f;
+            if(intent.gripValid) at=intent.gripPoint;
+            else if(input.hand && input.nearValid) at=input.pinchPoint+ray.direction*.047f;
             Quaternion q = input.grip;
             if (item.can) q *= Quaternion.Euler(-10, 0, 0);
             else if (held.name != "Item_Flashlight") q *= Quaternion.Euler(-69, 180, 0);
-            held.SetPositionAndRotation(at, q);
+            float follow=input.hand?1f-Mathf.Exp(-24f*Time.unscaledDeltaTime):1f;
+            if ((at-held.position).sqrMagnitude>.18f) follow=1f;
+            held.SetPositionAndRotation(Vector3.Lerp(held.position,at,follow),Quaternion.Slerp(held.rotation,q,follow));
         }
         Collider Pick(Ray ray, ref Vector3 dot)
         {
-            // Pure hand-tracking direct proximity grab: reach out within 30 cm to interact naturally!
-            if (input.hand && (input.rightTracked || input.leftTracked))
+            // Near grab only with tracked thumb and index. A distant large collider must not steal the ray.
+            if (input.hand && input.nearValid)
             {
-                Collider near = null; float nearD = 0.34f;
+                Collider near = null; float nearD = gestureSettings.reach;
+                float reach2=nearD*nearD;
                 foreach (var kv in interactive)
                 {
                     var c = kv.Value;
                     if (!c || !c.enabled || !c.gameObject.activeInHierarchy) continue;
+                    if(c.bounds.SqrDistance(input.pinchPoint)>reach2)continue;
                     float d = Vector3.Distance(input.pinchPoint, c.ClosestPoint(input.pinchPoint));
+                    if(click.Owns(c.name,input.pointer) && d<gestureSettings.reach) {near=c;break;}
                     if (d < nearD) { nearD = d; near = c; }
                 }
                 if (near) { dot = near.bounds.center; return near; }
+                if(hoverProp>0 && !held && !click.Pressed) {
+                    var close=props[hoverProp-1].collider;
+                    if(close.enabled && close.gameObject.activeInHierarchy) { dot=close.bounds.center;return close; }
+                }
             }
-            float max = 3.2f;
+            float max = 4.5f;
             if (Physics.Raycast(ray, out var wall, max, Solid, QueryTriggerInteraction.Ignore)) max = wall.distance + .29f;
             int n = Physics.SphereCastNonAlloc(ray, input.hand ? .075f : .038f, hits, max, 1 << 8, QueryTriggerInteraction.Collide);
             Collider best = null; float score = 99;
             for (int i = 0; i < n; i++)
             {
                 var h = hits[i]; var c = h.collider;
-                float x = h.distance + Vector3.Cross(c.bounds.center - ray.origin, ray.direction).magnitude * .47f;
+                float radial=Vector3.Cross(c.bounds.center-ray.origin,ray.direction).magnitude;
+                float x=h.distance+radial*.47f;
+                if(input.hand && c.name.StartsWith("Btn_Drink_",System.StringComparison.Ordinal)){
+                    x+=radial*2.5f;
+                    if(click.Owns(c.name,input.pointer))x-=.10f;
+                }
+                if(h.distance>3.2f && (!post || c!=post.center && c!=post.waves && c!=post.wheels)) continue;
                 if (x >= score || h.distance < .015f) continue;
                 score = x; best = c; dot = ray.GetPoint(h.distance + .018f);
             }
@@ -351,8 +373,8 @@ namespace Koenji
                 case "Btn_Language": CycleLanguage(); Hint(Title(n)); break;
                 case "Btn_Comfort": CycleQuality(); break;
                 case "EchoRing": TouchEchoRing(); break;
-                case "TideSea": if(post) post.Press(-1); break;
-                case "TideRail": if(post) post.Press(1); break;
+                case "TideSea": PressPost(-1); break;
+                case "TideRail": PressPost(1); break;
                 default: ToggleMenu(); break;
             }
         }

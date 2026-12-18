@@ -18,6 +18,24 @@ namespace Koenji
         readonly Text title, year, quest, progress, help, status, viewfinderLabel, timerBig;
         readonly Image dot, bar, flashOverlay;
         readonly RectTransform objective, tutorialCard, menuChip, skipChip;
+        readonly Image guideButton,hereButton;
+        readonly Text guideLabel,hereLabel;
+        public Vector3 GuidePoint => guideButton.rectTransform.TransformPoint(guideButton.rectTransform.rect.center);
+        public bool GuideVisible => guideButton.gameObject.activeInHierarchy;
+        public Vector3 HerePoint => hereButton.rectTransform.TransformPoint(hereButton.rectTransform.rect.center);
+        public void Guide(string label,string here)
+        {
+            guideButton.gameObject.SetActive(label.Length>0);
+            hereButton.gameObject.SetActive(here.Length>0);
+            hereLabel.text=here;
+            guideLabel.text=label; GuideHover(-1,false);
+        }
+        public void GuideHover(int chip,bool pressed)
+        {
+            var colour=chip==2?(pressed?orange:green):ink;
+            hereButton.color=chip==3?(pressed?orange:green):ink;
+            if(guideButton.color!=colour)guideButton.color=colour;
+        }
         readonly Text objectiveText, objectiveSub, tutorialTitle, tutorialBody, tutorialProgress, menuChipText, skipChipText;
         readonly Image menuChipBg, skipChipBg, utilTutorial, utilReset;
         readonly Text utilTutorialText, utilResetText;
@@ -40,11 +58,12 @@ namespace Koenji
         bool startLoading;
 
         // Restrained Japanese railway palette (washi cream, deep slate-teal, Chuo vermilion, enamel forest)
-        readonly Color ink = C("10243B"), frame = C("061629"), paper = C("FFF4DF"), cardBg = C("F3E5CB");
-        readonly Color green = C("145660"), orange = C("E64B29"), mist = C("E4E7DF"), tabIdle = C("1A3853"), gold = C("B87E1E"), rule = C("C8D0C6");
+        readonly Color ink = C("123B36"), frame = C("0B2727"), paper = C("FFF4DF"), cardBg = C("F3E5CB");
+        readonly Color green = C("125F58"), orange = C("BF481F"), mist = C("E0E8DC"), tabIdle = C("234C45"), gold = C("B87E1E"), rule = C("C8D0C6");
         static Color C(string hex) { ColorUtility.TryParseHtmlString("#" + hex, out var c); return c; }
         public bool Visible => sheet.gameObject.activeSelf;
         int hover = -1, currentTab;
+        public Vector3 StartWorld => startCard.position;
         public Vector3 MenuChipWorld => menuChip.position;
         public Vector3 SkipChipWorld => skipChip.position;
         public Vector3 StartCardWorld => startCard.position;
@@ -233,7 +252,7 @@ namespace Koenji
             diagPanel.gameObject.SetActive(false);
 
             // World-space gaze beacons: they stay where you look, and re-center only when you look away.
-            menuChip = Plane("菜单键", null, 238, 64, .00080f, 53);
+            menuChip = Plane("菜单键", null, 238, 64, .00108f, 53);
             menuChip.position = eye.transform.position + eye.transform.forward * 1.15f + eye.transform.up * .34f + eye.transform.right * .22f;
             menuChip.rotation = eye.transform.rotation;
             menuChipBg = Box(menuChip, 0, 0, 238, 64, ink, roundPill);
@@ -246,16 +265,23 @@ namespace Koenji
             skipChipText = Type(skipChip, "跳过引导", 0, 0, 250, 62, 23, paper, TextAnchor.MiddleCenter);
             skipChip.gameObject.SetActive(false);
 
-            tutorialCard = Plane("新手引导", eye.transform, 920, 460, .00102f, 56);
-            tutorialCard.localPosition = new Vector3(0, 0, 1.08f);
-            Box(tutorialCard, 0, 0, 920, 460, new Color(.039f, .086f, .099f, .97f), roundBox);
-            Box(tutorialCard, 12, 12, 896, 436, paper, roundBox);
-            Box(tutorialCard, 12, 12, 896, 86, ink, roundBox);
-            Part<Image>(tutorialCard, 12, 92, 896, 8, orange);
-            tutorialTitle = Type(tutorialCard, "", 42, 24, 820, 62, 36, paper);
-            tutorialBody = Type(tutorialCard, "", 46, 126, 828, 232, 31, ink, TextAnchor.UpperLeft, false);
-            tutorialProgress = Type(tutorialCard, "", 46, 372, 560, 44, 22, green, TextAnchor.MiddleLeft, false);
-            Type(tutorialCard, "捏合开始/继续  ·  注视右下「跳过引导」可随时跳过", 580, 372, 300, 44, 17, C("5D6E63"), TextAnchor.MiddleRight);
+            // A short ticket card above the action. Keep the central view and landing ring clear.
+            tutorialCard = Plane("新手引导", eye.transform, 900, 246, .00092f, 56);
+            tutorialCard.localPosition = new Vector3(-.245f, .34f, 1.24f);
+            Box(tutorialCard, 0, 0, 900, 246, ink, roundBox);
+            Box(tutorialCard, 6, 72, 888, 168, paper, roundBox);
+            Part<Image>(tutorialCard, 6, 68, 888, 6, orange);
+            tutorialTitle = Type(tutorialCard, "", 28, 7, 554, 56, 34, paper);
+            tutorialProgress = Type(tutorialCard, "", 590, 8, 282, 55, 24, C("FFDA91"), TextAnchor.MiddleRight);
+            tutorialBody = Type(tutorialCard, "", 30, 83, 840, 146, 31, ink, TextAnchor.MiddleLeft);
+            guideButton=Box(tutorialCard,0,257,486,90,ink,roundPill);
+            Box(guideButton.rectTransform,20,22,46,46,gold,roundPill);
+            Type(guideButton.rectTransform,"›",20,18,46,46,36,paper,TextAnchor.MiddleCenter);
+            guideLabel=Type(guideButton.rectTransform,"",78,3,386,84,32,paper,TextAnchor.MiddleCenter);
+            hereButton=Box(tutorialCard,508,257,392,90,ink,roundPill);
+            hereLabel=Type(hereButton.rectTransform,"",8,3,376,84,31,paper,TextAnchor.MiddleCenter);
+            hereButton.gameObject.SetActive(false);
+            guideButton.gameObject.SetActive(false);
             tutorialCard.gameObject.SetActive(false);
 
             // Authentic 35mm Rangefinder Viewfinder (rule-of-thirds hairline grid + center focus brackets + 3-2-1 timer!)
@@ -331,6 +357,8 @@ namespace Koenji
 
         public void Display(bool future, int lang, string step)
         {
+            menuChipText.text=lang==0?"菜单  ·  捏合":lang==1?"メニュー · ピンチ":"MENU · PINCH";
+            skipChipText.text=lang==0?"跳过教学":lang==1?"スキップ":"SKIP GUIDE";
             display.text = future ? "2126" : "2026";
             route.text = step;
             service.text = lang == 0 ? "高圆寺 4 号站台  ·  中央线快速 东京行  |  请站在黄色安全线内" :
@@ -347,6 +375,12 @@ namespace Koenji
             if (trainLive && trainLive.text != statusLine) trainLive.text = statusLine;
         }
 
+        public void SetArchive(bool unlocked) {
+            if (unlocked && chapter.texture==cover.texture) {
+                var art=Resources.Load<Texture2D>("Brand/Reunion55");
+                if(art) chapter.texture=art;
+            } else if(!unlocked) chapter.texture=cover.texture;
+        }
         public void SetUtilityText(string tutorial, string reset)
         {
             if (utilTutorialText && utilTutorialText.text != tutorial) utilTutorialText.text = tutorial;
@@ -371,6 +405,7 @@ namespace Koenji
         public void ShowTutorial(bool show, string title = "", string body = "", string progress = "", bool showSkip = true)
         {
             if (tutorialCard.gameObject.activeSelf != show) tutorialCard.gameObject.SetActive(show);
+            guideButton.gameObject.SetActive(false);hereButton.gameObject.SetActive(false);
             if (show)
             {
                 if (tutorialTitle.text != title) tutorialTitle.text = title;
@@ -468,13 +503,24 @@ namespace Koenji
         }
 
         // Keep gaze targets in the user's comfortable field of view only when they are not being looked at.
+        bool postalLayout;
+        public void UsePostLayout(bool enabled)
+        {
+            if(enabled==postalLayout) return;
+            postalLayout=enabled;
+            objective.localPosition=enabled?new Vector3(-.17f,.50f,1.20f):new Vector3(-.17f,.245f,1.20f);
+            caption.localPosition=new Vector3(0,enabled?-.53f:-.335f,1.25f);
+            PlaceGazeChips(eye.transform,false,true);
+        }
         public void PlaceGazeChips(Transform head, bool showSkip, bool force = false)
         {
             Vector3 fwd = Vector3.ProjectOnPlane(head.forward, Vector3.up).normalized;
             if (fwd.sqrMagnitude < .1f) fwd = head.forward;
             // Unity is left-handed: screen-right = up × forward (for a -Z-facing head this is world -X).
             Vector3 right = Vector3.Cross(Vector3.up, fwd).normalized;
-            PlaceChip(menuChip, head, head.position + fwd * 1.18f + right * .23f + Vector3.up * .34f, force);
+            PlaceChip(menuChip,head,head.position+(postalLayout
+                ? fwd*.99f+right*.50f+Vector3.up*.33f
+                : fwd*.94f+right*.32f+Vector3.up*.225f),force);
             if (showSkip) PlaceChip(skipChip, head, head.position + fwd * 1.12f + right * .28f - Vector3.up * .30f, force);
         }
         void PlaceChip(RectTransform chip, Transform head, Vector3 desired, bool force = false)
@@ -482,21 +528,66 @@ namespace Koenji
             Vector3 to = chip.position - head.position;
             float dist = to.magnitude;
             float dot = dist > .01f ? Vector3.Dot(head.forward, to / dist) : 1f;
-            if (force || dist > 3.2f || dot < .90f)
+            if (force || dist > 1.6f || dist < .55f || dot < (postalLayout?.76f:.845f))
             {
                 chip.position = desired;
                 chip.rotation = Quaternion.LookRotation(desired - head.position, Vector3.up);
             }
         }
 
+        public int ChipPoint(Ray ray,out Vector3 point)
+        {
+            point=default;
+            for(int i=0;i<4;i++) {
+                var t=i==0?menuChip:i==1?skipChip:i==2?guideButton.rectTransform:hereButton.rectTransform;
+                if(!t.gameObject.activeInHierarchy) continue;
+                var plane=new UnityEngine.Plane(t.forward,t.position);
+                if(plane.Raycast(ray,out float d) && d<2f) {
+                    var p=ray.GetPoint(d); Vector2 xy=(Vector2)t.InverseTransformPoint(p)-t.rect.center;
+                    if(Mathf.Abs(xy.x)<=t.rect.width*(i>=2?.5f:.55f) && Mathf.Abs(xy.y)<=t.rect.height*.76f) { point=p; return i; }
+                }
+            }
+            return -1;
+        }
         public void Open(bool visible)
         {
             sheet.gameObject.SetActive(visible); hover = -1;
             if (!visible) return;
+            SetObjective(""); ShowMenuChip(false); ShowTutorial(false); Caption("",false);
             var dir = Vector3.ProjectOnPlane(eye.transform.forward, Vector3.up).normalized;
             if (dir.sqrMagnitude < .5f) dir = eye.transform.parent.forward;
             sheet.position = eye.transform.position + dir * 1.43f - Vector3.up * .058f;
             sheet.rotation = Quaternion.LookRotation(dir, Vector3.up);
+        }
+
+        RectTransform practiceTicket;
+        Image ticketSeal;
+        public void PracticeTicket(bool show,bool held,Vector3 center)
+        {
+            if(show && !practiceTicket) {
+                practiceTicket=Plane("乗車練習券",null,380,192,.00027f,51);
+                Box(practiceTicket,0,0,380,192,paper,roundBox);
+                Box(practiceTicket,0,0,380,49,ink,roundBox);
+                Type(practiceTicket,"JC   07      KŌENJI    /    04",17,4,348,39,24,paper);
+                Type(practiceTicket,"2026  →  2126",18,53,255,80,39,ink);
+                for(int j=0;j<7;j++)Box(practiceTicket,274,58+j*18,2,10,gold);
+                ticketSeal=Box(practiceTicket,290,80,70,70,orange,roundPill);
+                Type(practiceTicket,"百",290,80,70,70,40,paper,TextAnchor.MiddleCenter);
+                Box(practiceTicket,20,134,232,3,orange);
+                Type(practiceTicket,"高 円 寺         17 : 18",21,139,230,40,22,green);
+            }
+            if(!practiceTicket)return;
+            practiceTicket.gameObject.SetActive(show);
+            if(!show)return;
+            practiceTicket.SetPositionAndRotation(center,eye.transform.rotation);
+            ticketSeal.color=held?green:orange;
+        }
+        public void PlaceAction(Vector3 point)
+        {
+            Vector3 away=Vector3.ProjectOnPlane(point-eye.transform.position,Vector3.up);
+            if(away.sqrMagnitude<.8f || away.sqrMagnitude>3.5f) return;
+            sheet.position=point;
+            sheet.rotation=Quaternion.LookRotation(away,Vector3.up);
         }
 
         public void Paint(int tab, bool future, int stamps, int recycle, string[] tabNames, string[] lines,
@@ -552,7 +643,7 @@ namespace Koenji
             {
                 if (!keys[i].gameObject.activeSelf) continue;
                 bool hov = (hover == (i==0 ? 16 : i+4));
-                bool primary = (currentTab == 0 && i == 0) || ((currentTab == 1 || currentTab == 2) && i == 8);
+                bool primary = (currentTab == 5 && i == 1) || (currentTab == 6 && i == 0) || (currentTab == 0 && i == 0) || ((currentTab == 1 || currentTab == 2) && i == 8);
                 bool closeBtn = (i == 9);
                 keys[i].color = hov ? orange : primary ? green : closeBtn ? ink : mist;
                 labels[i].color = (hov || primary || closeBtn) ? paper : ink;
@@ -599,7 +690,7 @@ namespace Koenji
             flashOverlay.color = new Color(1f, 0.98f, 0.94f, Mathf.Clamp01(flashAlpha));
         }
 
-        public void Cursor(bool show, Vector3 p, bool valid, float held)
+        public void Cursor(bool show, Vector3 p, bool valid, float held,bool pressed=false,bool confirmed=false)
         {
             if (marker.gameObject.activeSelf != show) marker.gameObject.SetActive(show);
             if (!show) return;
@@ -608,7 +699,7 @@ namespace Koenji
             marker.rotation = eye.transform.rotation;
             float sc = .00073f * Vector3.Distance(eye.transform.position, p);
             if (Mathf.Abs(marker.localScale.x - sc) > 1e-5f) marker.localScale = Vector3.one * sc;
-            Color dc = valid ? new Color(.28f, .96f, .80f) : paper;
+            Color dc = confirmed ? gold : pressed ? orange : valid ? new Color(.28f, .96f, .80f) : paper;
             if (dot.color != dc) dot.color = dc;
             Vector2 sd = new Vector2(40 * Mathf.Clamp01(held), 4);
             if (bar.rectTransform.sizeDelta != sd) bar.rectTransform.sizeDelta = sd;

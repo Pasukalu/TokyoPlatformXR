@@ -53,7 +53,8 @@ Shader "Pasukalu/TidePost" {
       return half4(c,1);
     }
     if(_Mode>.5){
-      if(_Page>0)uv.y=1-(_Page-1+1-uv.y)/11;
+      // Keep bilinear filtering on this sheet of the eleven-page letter atlas.
+      if(_Page>0)uv.y=1-(_Page-clamp(uv.y,.008,.992))/11;
       return half4(tex2D(_MainTex,uv).rgb*i.color.rgb,1);
     }
     half3 n=normalize(i.wn); half3 eye=normalize(_WorldSpaceCameraPos-i.wp);
@@ -64,8 +65,10 @@ Shader "Pasukalu/TidePost" {
     half3 H=normalize(light+eye);
     half3 tex=tex2D(_MainTex,uv).rgb;
     half metal=step(.5,uv.x)*step(.5,uv.y);
-    half shine=pow(saturate(dot(n,H)),36);
-    half3 c=tex*i.color.rgb*(.66+f*.71);
+    half fibre=saturate(dot(tex,half3(.24,.68,.08)));
+    half shine=pow(saturate(dot(n,H)),lerp(13.+fibre*9.,48.,metal));
+    half3 c=tex*i.color.rgb*(.62+f*.71);
+    c*=lerp(.955+fibre*.12,1.,metal);
     c+=half3(.93,.53,.28)*(shine*(.08+.65*metal)+rim*(.044+.28*metal));
     c+=half3(.016,.029,.048)*saturate(n.y+.33);
     if(i.color.a<.5)c=half3(1.9,1.05,.42)*i.color.rgb;
