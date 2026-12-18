@@ -1,4 +1,31 @@
-# Tokyo Platform XR
+# 星鯨楽堂（Hoshikujira）· Tokyo Platform XR
+
+> **当前活跃项目：星鯨楽堂（Hoshikujira · VRChat 世界）** — 本仓库后续仅持续更新与推送星鯨楽堂；原有 **Tokyo Platform XR** 的两条轨道（PICO 旗舰版 `UNITY-XR-V5.5` 与 VRChat 主线 `TideCandidate`）已归档，不再继续更新。
+
+## 活跃项目：星鯨楽堂（HOSHIKUJIRA-V1 · 2026-12-18）
+
+- **场景入口**：`vrc-world-test/Assets/Hoshikujira/Hoshikujira.unity`（Unity 2022.3.22f1c1 + VRChat Worlds SDK + UdonSharp；生成器 `Assets/Hoshikujira/Editor`）。
+- **本地正式包**：`builds/Hoshikujira/release01/Hoshikujira.vrcw`（41,696,851 B，SHA256 `9864E900DC696A622B819EBCFD61337C638C71AF6737338B6F0C7D1D15F71FC8`，回执 `qa=false`；不提交到 Git）。
+- **本轮内容**：个人设置 `PlayerData` 持久化、首次到访三步引导、长音频内存压缩、画质自动档。
+- **已验证**：Editor（Compose / Stills / Proof / Sim；Sim 35 步、44 次按键）与 ClientSim（首次引导四状态、设置写入读回、画质三档循环）。
+- **未验证**：VRChat 客户端、PCVR、多人、晚加入（SDK 未登录，退出码 `6`）。
+- **文档与复跑**：[`reports/HOSHIKUJIRA-V1-report.md`](reports/HOSHIKUJIRA-V1-report.md) · [`handover/HOSHIKUJIRA-V1.md`](handover/HOSHIKUJIRA-V1.md) · `pwsh -File tools/hoshikujira.ps1`。
+- **发行前待办**：确认 `TokyoPlatform/Audio/train_wheel_loop.wav`、`Hoshikujira/Art/*.png`、`Hoshikujira/Sound/*.wav` 的生成来源。
+
+---
+
+## 已归档项目（不再更新）：Tokyo Platform XR
+
+以下两条历史轨道保留在仓库中作为归档参考，不再继续更新或推送新版本：
+
+| 轨道 | 归档版本 | 状态 | 文档 / 备注 |
+|---|---|---|---|
+| **PICO Space Pro** (`pico-unity`) | `UNITY-XR-V5.5` (5.5.1 / 551) | **已归档**（2026-12-15） | 候选 APK 本地已构建未安装，未做 551 真机验收；见 [`reports/UNITY-XR-V5.5-FirstTrip-report.md`](reports/UNITY-XR-V5.5-FirstTrip-report.md) |
+| **VRChat TideCandidate** (`vrc-world-test/Assets/Tide`) | `V5.4 Tide Post` | **已归档** | 保持原状态，客户端/PCVR/多人/晚加入未验证；见 [`handover/UNITY-XR-V5.4.md`](handover/UNITY-XR-V5.4.md) |
+
+---
+
+## 历史说明（归档）
 
 **高円寺駅 2026 ⇄ 2126** — An interactive, bilingual (中文 / English) fan-made XR tribute to [norio/tokyo-platform](https://github.com/norio/tokyo-platform), rebuilt as two native-quality targets:
 
@@ -8,8 +35,8 @@
 > Fan project. Original concept, code and assets: **norio / tokyo-platform**, MIT, commit `77e10dba6e52ea762614c1d0130e032cb2667e5c`. See [License & credits](#license--credits).  
 > 非官方同人作品。原作与 MIT 许可见仓库内 `upstream/tokyo-platform/LICENSE`、`LICENSE` 与 `THIRD_PARTY_NOTICES.md`。
 
-**Current public release:** [V4.5 — UNITY-XR](https://github.com/Pasukalu/TokyoPlatformXR/releases/tag/v4.5)  
-**Current source snapshot:** **UNITY-XR V5.4 — 潮汐邮局 / Tide Post** (PICO 5.4.0 + VRChat `TideCandidate.unity`; local builds, not uploaded to PICO/VRChat yet)
+**Archived public release:** [V4.5 — UNITY-XR](https://github.com/Pasukalu/TokyoPlatformXR/releases/tag/v4.5)  
+**Archived source snapshot:** **UNITY-XR V5.4 — 潮汐邮局 / Tide Post** (PICO 5.4.0 + VRChat `TideCandidate.unity`; local builds, not uploaded to PICO/VRChat)
 
 ---
 
