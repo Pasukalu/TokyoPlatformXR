@@ -20,9 +20,11 @@ namespace Hoshi
         public int language,volume,page,answer,detail,guide;
         public bool calm,lite,photo,invited,visited;
         public float dusk,elapsed,height;
-        private bool demo,autoLite,loaded,touched;
+        private bool demo,autoLite,loaded;
+        // Bits of the existing packed settings changed locally before restoration.
+        private int pendingSettings;
         private int demoPoint;
-        private float nextNote,litUntil,closeHint,slow,probe;
+        private float nextNote,litUntil,closeHint,slow;
         private int keyLit=-1;
         private int idTime,idKeys,idView,idRead,idStars,idNotes,idArc,idDesk,idGuide,idAuto;
         private float localTime,pace;
@@ -48,7 +50,6 @@ namespace Hoshi
             idDesk=VRCShader.PropertyToID("_UdonHKDesk");
             idGuide=VRCShader.PropertyToID("_UdonHKGuide");
             idAuto=VRCShader.PropertyToID("_UdonHKAuto");
-            loaded=Restore();
             sound._Level(volume);
             Preferences();
             started=true;
@@ -57,21 +58,33 @@ namespace Hoshi
         // Language, volume, detail, motion and photo choices live in this player's
         // own PlayerData. They are never written to a synced variable. A key that
         // does not exist yet, or holds an unknown layout, keeps the defaults.
-        private bool Restore()
+        public override void OnPlayerRestored(VRCPlayerApi player)
         {
-            var me=Networking.LocalPlayer;
-            if(!Utilities.IsValid(me)||!PlayerData.HasKey(me,"Hoshi.Settings"))return false;
-            int packed=PlayerData.GetInt(me,"Hoshi.Settings");
-            if(packed<0)return false;
-            int l=packed&3,v=(packed>>2)&3,d=(packed>>4)&3;
-            if(l>2||v>2||d>2)return false;
-            language=l;volume=v;detail=d;calm=((packed>>6)&1)!=0;photo=((packed>>7)&1)!=0;
-            visited=PlayerData.GetBool(me,"Hoshi.Visited");
-            return true;
+            if(!Utilities.IsValid(player)||!player.isLocal||loaded)return;
+            loaded=true;
+            int saved;
+            if(PlayerData.TryGetInt(player,"Hoshi.Settings",out saved)&&saved>=0&&saved<=255
+                &&(saved&3)<3&&((saved>>2)&3)<3&&((saved>>4)&3)<3){
+                // Keep the choices the player can already see, but restore the rest.
+                int merged=(saved&~pendingSettings)|(Packed()&pendingSettings);
+                language=merged&3;volume=(merged>>2)&3;detail=(merged>>4)&3;
+                calm=(merged&64)!=0;photo=(merged&128)!=0;
+            }
+            if(pendingSettings!=0)Store();
+            pendingSettings=0;
+            // A visitor can finish the guide without ever touching a setting.
+            bool wasVisited=PlayerData.GetBool(player,"Hoshi.Visited");
+            if(visited&&!wasVisited)PlayerData.SetBool("Hoshi.Visited",true);
+            visited=visited||wasVisited;
+            if(started){sound._Level(volume);Preferences();}
+        }
+        private int Packed()
+        {
+            return language|(volume<<2)|(detail<<4)|(calm?64:0)|(photo?128:0);
         }
         private void Store()
         {
-            PlayerData.SetInt("Hoshi.Settings",language|(volume<<2)|(detail<<4)|(calm?64:0)|(photo?128:0));
+            PlayerData.SetInt("Hoshi.Settings",Packed());
         }
         private void Preferences()
         {
@@ -82,6 +95,7 @@ namespace Hoshi
         }
         private void OnControl(int code)
         {
+            int changed=code==4?3:code==5?12:code==6?48:code==7?64:code==8?128:0;
             if(code==4)language=(language+1)%3;
             if(code==5){volume=(volume+1)%3;sound._Level(volume);}
             // Detail has three positions: full, light, automatic. The first two
@@ -90,11 +104,12 @@ namespace Hoshi
             if(code==7){calm=!calm;steering=true;}
             if(code==8)photo=!photo;
             if(code==9){
-                if(!mirror.activeSelf&&detail!=0){detail=0;autoLite=false;}
+                if(!mirror.activeSelf){changed=48;detail=0;autoLite=false;}
                 mirror.SetActive(!mirror.activeSelf);
             }
-            touched=true;
-            Store();
+            if(changed!=0){
+                if(loaded)Store();else pendingSettings|=changed;
+            }
             Preferences();
             sound._Bell();
         }
@@ -202,12 +217,6 @@ namespace Hoshi
         private void Update()
         {
             if(!started)return;
-            // Stored choices can arrive after Start on a slow join. Take them once,
-            // and never over a choice the player has already made in this visit.
-            if(!loaded&&!touched&&Time.time<10f&&Time.time>=probe){
-                probe=Time.time+1f;
-                if(Restore()){sound._Level(volume);Preferences();}
-            }
             float dt=Mathf.Min(.12f,Time.deltaTime);
             // Automatic detail: a sustained frame time under about 46 FPS lowers the
             // detail once. It never raises detail again on its own.
@@ -227,7 +236,7 @@ namespace Hoshi
             elapsed=flying?Mathf.Clamp(conductor._Seconds(conductor.flightZero)-1.2f,-1.2f,58.6f):0;
             // First visit only: the directions plate lights the step the player is
             // on and the visit is remembered once the crossing has been seen.
-            if(!visited&&flying&&elapsed>16f){visited=true;PlayerData.SetBool("Hoshi.Visited",true);}
+            if(!visited&&flying&&elapsed>16f){visited=true;if(loaded)PlayerData.SetBool("Hoshi.Visited",true);}
             guide=visited?-1:flying?2:ready?1:0;
             float musicTime=bits==0?0:conductor._Seconds(conductor.loopZero);
             float clock=(float)(Networking.GetServerTimeInSeconds()%96.0);

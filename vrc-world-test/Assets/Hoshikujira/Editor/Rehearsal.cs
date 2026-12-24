@@ -141,6 +141,9 @@ namespace Hoshi
                     Next(.69f);return;
                 }
                 if(step==1){
+                    // Early interactions apply locally; writing their merged values waits
+                    // for ClientSim's local restored event, not a fixed time after spawn.
+                    if(!room.GetProgramVariable<bool>("loaded"))return;
                     Expect(room.GetProgramVariable<int>("language")==1 && room.GetProgramVariable<int>("volume")==1,"Local debounce");
                     Expect(room.GetProgramVariable<bool>("calm")&&!objects.labels[0].activeSelf&&
                         objects.expensive.All(x=>!x.activeSelf),"Personal toggles");

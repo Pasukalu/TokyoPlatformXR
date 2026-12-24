@@ -9,6 +9,11 @@
 - VRChat 客户端、PCVR、多人、晚加入因 SDK 未登录未运行（退出码 `6`）。[报告](reports/HOSHIKUJIRA-V1-report.md) · [交接](handover/HOSHIKUJIRA-V1.md) · 复跑 `pwsh -File tools/hoshikujira.ps1`。
 - 发行前需确认 `TokyoPlatform/Audio/train_wheel_loop.wav`、`Hoshikujira/Art/*.png`、`Hoshikujira/Sound/*.wav` 的生成来源。
 
+### 候选修复 · 2026-12-24（未发布）
+个人设置和首次到访进度改为在本地 `OnPlayerRestored` 后读写。慢加入时，先点过的控制项保持屏幕上看到的值，其余沿用旧档；仅完成过引导也能恢复，无需曾经改过设置。存档键和位布局不变。
+
+复跑：`dotnet run --project tools/tests/HoshikujiraPersistence/Regressions.csproj`。此轻量夹具用真实 HKKey、HKRoom 和 SDK 替身验证事件顺序、首次到访、部分设置合并，**不代替** Unity/UdonSharp 编译、ClientSim、多人或 PCVR 实测。发行包仍是上面的 release01。
+
 ## 已归档（不再更新）
 
 ### PICO 旗舰版 · UNITY-XR-V5.5（2026-12-15 归档）

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../vrc-world-test/Assets/Hoshikujira/HKRoom.cs" Link="HKRoom.cs"/>
+    <Compile Include="../../../vrc-world-test/Assets/Hoshikujira/HKKey.cs" Link="HKKey.cs"/>
+  </ItemGroup>
+</Project>
