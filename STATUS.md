@@ -14,6 +14,8 @@
 
 复跑：`dotnet run --project tools/tests/HoshikujiraPersistence/Regressions.csproj`。此轻量夹具用真实 HKKey、HKRoom 和 SDK 替身验证事件顺序、首次到访、部分设置合并，**不代替** Unity/UdonSharp 编译、ClientSim、多人或 PCVR 实测。发行包仍是上面的 release01。
 
+QA 清理仅归档本轮 `slot.txt` 指明的场景、meta 和对应 ClientSim PlayerData；其他测试槽保留，缺失或无效收据时不动文件。可用 `pwsh -File tools/tests/hoshikujira-qa-cleanup.ps1` 离线验证（模拟 Unity 启动，使用真实临时目录和文件）。
+
 ## 已归档（不再更新）
 
 ### PICO 旗舰版 · UNITY-XR-V5.5（2026-12-15 归档）

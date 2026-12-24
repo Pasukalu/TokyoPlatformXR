@@ -3,7 +3,8 @@ param(
     [string]$Tag = '',
     [string]$Dest = '',
     [string]$Slot = '',
-    [switch]$KeepQA
+    [switch]$KeepQA,
+    [string]$UnityPath = 'D:/Program Files/Unity 2022.3.22f1c1/Editor/Unity.exe'
 )
 
 # 星鯨楽堂 | The Whale Song Pavilion — deterministic editor pipeline.
@@ -18,7 +19,7 @@ $allowed = 'Compose','Stills','Proof','Sim','Inspect','Export','QAExport','TestD
 $stages = $Stage -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ }
 foreach ($s in $stages) { if ($s -notin $allowed) { throw "Unknown stage '$s'. Use one or more of: $($allowed -join ', ')" } }
 $repo = Split-Path -Parent $PSScriptRoot
-$unity = 'D:/Program Files/Unity 2022.3.22f1c1/Editor/Unity.exe'
+$unity = $UnityPath
 $project = Join-Path $repo 'research/ASTRA-02-worktree/vrc-world-test'
 if (-not (Test-Path $project)) { $project = Join-Path $repo 'vrc-world-test' }
 $assets = Join-Path $project 'Assets/Hoshikujira'
@@ -67,19 +68,32 @@ foreach ($s in $stages) {
     }
 
     if ($s -in @('Sim','QAExport') -and -not $KeepQA) {
-        $qa = Get-ChildItem $assets -Filter 'QA_*.unity*' -File -ErrorAction SilentlyContinue
-        if ($qa) {
-            $keep = Join-Path $backups "QA-$stamp"
-            New-Item -ItemType Directory -Force -Path $keep | Out-Null
-            foreach ($f in $qa) {
-                $hash = (Get-FileHash $f.FullName -Algorithm SHA256).Hash
-                Move-Item $f.FullName (Join-Path $keep $f.Name) -Force
-                Write-Output "archived $($f.Name) sha256=$hash"
+        # Studio.TestCopy writes the exact scene it created to this run's fresh
+        # log directory. Do not sweep other slots (including -KeepQA runs).
+        $receipt = Join-Path $logDir 'slot.txt'
+        $scene = if (Test-Path -LiteralPath $receipt -PathType Leaf) { [IO.File]::ReadAllText($receipt).Trim() } else { '' }
+        if ($scene -cmatch '^Assets/Hoshikujira/(?<slot>QA_[0-9a-fA-F]{32})\.unity$') {
+            $slotName = $Matches['slot']
+            $keep = Join-Path $backups "QA-$stamp/$slotName"
+            $files = @(foreach ($name in @("$slotName.unity","$slotName.unity.meta")) {
+                Get-Item -LiteralPath (Join-Path $assets $name) -ErrorAction SilentlyContinue
+            })
+            $stored = Join-Path $project 'ClientSimStorage/PlayerData'
+            if (Test-Path -LiteralPath $stored -PathType Container) {
+                $files += @(Get-ChildItem -LiteralPath $stored -Filter "PlayerData_*_${slotName}.json" -File)
             }
+            if ($files.Count -gt 0) {
+                if (Test-Path -LiteralPath $keep) { throw "QA backup already exists: $keep" }
+                New-Item -ItemType Directory -Path $keep -Force | Out-Null
+                foreach ($f in $files) {
+                    $hash = (Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash
+                    Move-Item -LiteralPath $f.FullName -Destination (Join-Path $keep $f.Name) -ErrorAction Stop
+                    Write-Output "archived $($f.Name) sha256=$hash"
+                }
+            }
+        } else {
+            Write-Warning 'No valid QA slot receipt in this run; scenes and ClientSim saves left untouched.'
         }
-        $stored = Join-Path $project 'ClientSimStorage/PlayerData'
-        Get-ChildItem $stored -Filter 'PlayerData_*_QA_*.json' -File -ErrorAction SilentlyContinue |
-            Remove-Item -Force -ErrorAction SilentlyContinue
     }
 
     if ($code -eq 6) {
