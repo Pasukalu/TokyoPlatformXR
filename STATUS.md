@@ -16,6 +16,8 @@
 
 QA 清理仅归档本轮 `slot.txt` 指明的场景、meta 和对应 ClientSim PlayerData；其他测试槽保留，缺失或无效收据时不动文件。可用 `pwsh -File tools/tests/hoshikujira-qa-cleanup.ps1` 离线验证（模拟 Unity 启动，使用真实临时目录和文件）。
 
+客户端 Stage 未登录时会保留延期退出码 6（包括混合多个 Stage）；延期后遇到真实错误优先报失败。退出码夹具：`pwsh -File tools/tests/hoshikujira-stage-results.ps1`。
+
 ## 已归档（不再更新）
 
 ### PICO 旗舰版 · UNITY-XR-V5.5（2026-12-15 归档）

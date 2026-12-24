@@ -12,7 +12,8 @@ param(
 #   pwsh -File tools/hoshikujira.ps1                       # Compose, Stills, Proof, Sim
 #   pwsh -File tools/hoshikujira.ps1 -Stage Export -Dest builds/Hoshikujira/release01
 #   pwsh -File tools/hoshikujira.ps1 -Stage TestDuo -Slot <sha256 of the exported world>
-# The client stages (Test*) need a signed-in VRChat SDK and stop with exit code 6 otherwise.
+# Client stages need a signed-in VRChat SDK. A run with any deferred client stage
+# finishes the remaining stages and returns 6 (unless a different stage fails).
 
 $ErrorActionPreference = 'Stop'
 $allowed = 'Compose','Stills','Proof','Sim','Inspect','Export','QAExport','TestDesktop','TestDuo','TestJoin','TestVR'
@@ -33,6 +34,7 @@ if (-not (Test-Path $unity)) { throw "Unity editor not found: $unity" }
 if (Get-Process -Name Unity -ErrorAction SilentlyContinue) { throw 'Unity is already running; this script never runs two editors' }
 
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+$deferred = $false
 foreach ($s in $stages) {
     $name = if ([string]::IsNullOrWhiteSpace($Tag)) { "$s-$stamp" } else { "$s-$Tag" }
     $logDir = Join-Path $logs $name
@@ -96,9 +98,11 @@ foreach ($s in $stages) {
         }
     }
 
-    if ($code -eq 6) {
+    if ($s -like 'Test*' -and $code -eq 6) {
+        $deferred = $true
         Write-Output 'Client test deferred: the VRChat SDK is not signed in. Sign in, then repeat this stage.'
         continue
     }
     if ($code -ne 0) { throw "$s failed with exit code $code (see $logDir)" }
 }
+if ($deferred) { exit 6 }
